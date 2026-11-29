@@ -1613,97 +1613,6 @@ end)
 local add = maintab:Folder("Fun Features.", Color3.fromRGB(169, 5, 255), true)
 add:Label("Fun Features: Pretty Fun Features I'd Say.")
 
-local AnimationId = "rbxassetid://106978014114973"
-local safety = Vector3.new(-540, 3, 1274)
-mapFolmain = workspace.map.map.sanam.main
-local floorAie = workspace.map.map.sanam.main.Size
-
-workspace.map.map.sanam.main.Size = Vector3.new(floorAie.X, 2, floorAie.Z)
-workspace.map.map.sanam.main.Position += Vector3.new(0, (floorAie.Y - 2) / 2, 0)
-
-invisState = {
-    active = false,
-    character = nil,
-    humanoid = nil,
-    animationTrack = nil
-}
-
-local function stopInvisibility()
-    if invisState.animationTrack then
-        invisState.animationTrack:Stop()
-        invisState.animationTrack:Destroy()
-        invisState.animationTrack = nil
-    end
-    if invisState.humanoid then
-        invisState.humanoid.CameraOffset = Vector3.new(0, 0, 0)
-    end
-end
-
-local function startInvisibility()
-    stopInvisibility()
-    if not invisState.humanoid then return end
-
-    local anim = Instance.new("Animation")
-    anim.AnimationId = AnimationId
-    local track = invisState.humanoid:LoadAnimation(anim)
-    track.Priority = Enum.AnimationPriority.Action4
-    track.Looped = false
-    track:Play(0)
-    track:AdjustSpeed(0)
-    invisState.animationTrack = track
-end
-
-local function setupCharacter(char)
-    invisState.character = char
-    invisState.humanoid = char:WaitForChild("Humanoid", 5)
-
-    if invisState.active then
-        task.wait(0.1)
-        startInvisibility()
-    end
-end
-RunService.RenderStepped:Connect(function()
-    if not invisState.active then return end
-    if not invisState.humanoid or not invisState.character then return end
-
-    invisState.humanoid.CameraOffset = Vector3.new(0, 0, 0)
-
-    local rootPart = invisState.character:FindFirstChild("HumanoidRootPart")
-    if rootPart then
-        local rayOrigin = rootPart.Position
-        local rayDirection = Vector3.new(0, -500, 0)
-        local raycastResult = Workspace:Raycast(rayOrigin, rayDirection)
-
-        if not raycastResult then
-            rootPart.CFrame = CFrame.new(safety)
-            return
-        end
-        
-        local floorTop = mapFolmain.Position.Y + mapFolmain.Size.Y / 2
-        if rootPart.Position.Y > floorTop + 20 then
-            local _, yaw, _ = rootPart.CFrame:ToOrientation()
-            rootPart.CFrame = CFrame.new(rootPart.Position.X, floorTop + 3, rootPart.Position.Z) * CFrame.Angles(0, yaw, 0)
-            rootPart.AssemblyLinearVelocity = Vector3.zero
-            rootPart.AssemblyAngularVelocity = Vector3.zero
-        end
-    end
-end)
-
-player.CharacterAdded:Connect(setupCharacter)
-
-if player.Character then
-    setupCharacter(player.Character)
-end
-
-add:Toggle("Invisibility (Method: Animation)", "Makes You Almost Fully Invisible To Other Players Using An Animation.", function(v)
-    invisState.active = v
-    if v then
-        startInvisibility()
-    else
-        stopInvisibility()
-    end
-end)
-
 passingState = {
     InfiniteRangePassing = false,
     busy = false
@@ -6956,170 +6865,56 @@ misctab:Toggle("Enable All Dubs / Voicelines", "Enables Dub Voicelines For All S
     })
 end)
 
-local crt = {
-	players = game:GetService("Players"),
-	run_service = game:GetService("RunService"),
-	starter_gui = game:GetService("StarterGui"),
+misctab:Label("Features To Fix In Game Bugs That May Occur.")
 
-	pause_duration = 8,
-	change_window = 3,
-	extra_tp_count = 3,
-	extra_tp_interval = 0.1,
+local vs = {void_y = 2, interval = 0.1, id = 0}
+local lp = game:GetService("Players").LocalPlayer
 
-	enabled = false,
-	heartbeat_conn = nil,
-	text_conns = {},
-	labels = nil,
-	last_change = -math.huge,
-	paused_until = 0,
-	saved_cf = nil,
-
-	was_scriptable = false,
-	session_start = 0,
-	scored_this_session = false,
-	extra_left = 0,
-	extra_started_at = 0,
-	next_extra_at = 0
-}
-
-crt.lp = crt.players.LocalPlayer
-
-function crt.notify(title, text)
-	crt.starter_gui:SetCore("SendNotification", {
-		Title = title,
-		Text = text,
-		Duration = 3
-	})
+local function notify(text)
+	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Void Bug Fix", Text = text, Duration = 3})
 end
 
-function crt.get_text_object(inst)
-	if not inst then return nil end
-	if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
-		return inst
-	end
-	return inst:FindFirstChildWhichIsA("TextLabel", true)
+local function attach(char)
+	vs.root, vs.hum, vs.last = nil, nil, nil
+	local id = vs.id
+	task.spawn(function()
+		local root, hum = char:WaitForChild("HumanoidRootPart", 10), char:WaitForChild("Humanoid", 10)
+		if id == vs.id and root and hum then vs.root, vs.hum = root, hum end
+	end)
 end
 
-function crt.unbind_labels()
-	for _, conn in ipairs(crt.text_conns) do
-		conn:Disconnect()
-	end
-	crt.text_conns = {}
-	crt.labels = nil
-end
+misctab:Toggle("Void Bug Fix", "Protects Against Teleport To Void Bug / Scripts, Disables Permanent Break Ball.", function(state)
+	if state == nil then state = not vs.on end
+	vs.on = state
+	vs.id += 1
+	if vs.conn then vs.conn:Disconnect() vs.conn = nil end
+	vs.root, vs.hum, vs.last = nil, nil, nil
+	if not state then return notify("Disabled.") end
 
-function crt.bind_labels()
-	crt.unbind_labels()
+	local id, logged = vs.id, 0
+	vs.conn = lp.CharacterAdded:Connect(attach)
+	if lp.Character then attach(lp.Character) end
 
-	local gui = crt.lp:FindFirstChild("PlayerGui")
-	local hotbar = gui and gui:FindFirstChild("Hotbar")
-	local away = crt.get_text_object(hotbar and hotbar:FindFirstChild("Away"))
-	local home = crt.get_text_object(hotbar and hotbar:FindFirstChild("Home"))
-	if not (away and home) then return false end
-
-	crt.labels = { away, home }
-	for _, label in ipairs(crt.labels) do
-		table.insert(crt.text_conns, label:GetPropertyChangedSignal("Text"):Connect(function()
-			crt.last_change = os.clock()
-			crt.paused_until = os.clock() + crt.pause_duration
-		end))
-	end
-	return true
-end
-
-function crt.stop()
-	if crt.heartbeat_conn then
-		crt.heartbeat_conn:Disconnect()
-		crt.heartbeat_conn = nil
-	end
-	crt.unbind_labels()
-	crt.saved_cf = nil
-	crt.was_scriptable = false
-	crt.extra_left = 0
-end
-
-function crt.teleport_back(root)
-	root.CFrame = crt.saved_cf
-	root.AssemblyLinearVelocity = Vector3.zero
-	root.AssemblyAngularVelocity = Vector3.zero
-end
-
-function crt.tick()
-	if not crt.labels or not crt.labels[1]:IsDescendantOf(game) or not crt.labels[2]:IsDescendantOf(game) then
-		crt.bind_labels()
-	end
-	if not crt.labels then return end
-
-	local char = crt.lp.Character
-	local root = char and char:FindFirstChild("HumanoidRootPart")
-	local camera = workspace.CurrentCamera
-	if not (root and camera) then return end
-
-	local now = os.clock()
-
-	if camera.CameraType == Enum.CameraType.Scriptable then
-		if not crt.was_scriptable then
-			crt.was_scriptable = true
-			crt.session_start = now
-			crt.extra_left = 0
+	task.spawn(function()
+		while vs.id == id do
+			local root, hum = vs.root, vs.hum
+			if root and root.Parent and hum.Health > 0 then
+				if root.Position.Y < vs.void_y then
+					if vs.last then
+						root.CFrame = vs.last
+						root.AssemblyLinearVelocity = Vector3.zero
+						root.AssemblyAngularVelocity = Vector3.zero
+						task.wait(0.5)
+					end
+				elseif os.clock() - logged >= 0.25 and hum.FloorMaterial ~= Enum.Material.Air then
+					logged, vs.last = os.clock(), root.CFrame
+				end
+			end
+			task.wait(vs.interval)
 		end
+	end)
 
-		if crt.last_change >= crt.session_start - crt.change_window then
-			crt.scored_this_session = true
-		end
-
-		if not crt.saved_cf then return end
-		if now < crt.paused_until then return end
-		if now - crt.last_change <= crt.change_window then return end
-
-		crt.teleport_back(root)
-		return
-	end
-
-	if crt.was_scriptable then
-		crt.was_scriptable = false
-		crt.extra_started_at = now
-		crt.next_extra_at = now
-		crt.extra_left = (crt.scored_this_session or not crt.saved_cf) and 0 or crt.extra_tp_count
-		crt.scored_this_session = false
-	end
-
-	if crt.extra_left > 0 then
-		if crt.last_change >= crt.extra_started_at then
-			crt.extra_left = 0
-		elseif now >= crt.next_extra_at then
-			crt.teleport_back(root)
-			crt.extra_left -= 1
-			crt.next_extra_at = now + crt.extra_tp_interval
-			return
-		else
-			return
-		end
-	end
-
-	crt.saved_cf = root.CFrame
-end
-
-misctab:Toggle("Cutscene Bug Fix", "TURN THIS ON! Fixes The Bug With Getting Teleported Underground After Cutscene.", function(state)
-	if state == nil then
-		crt.enabled = not crt.enabled
-	else
-		crt.enabled = state
-	end
-
-	crt.stop()
-
-	if not crt.enabled then
-		crt.notify("Cutscene Bug Fix", "Disabled.")
-		return
-	end
-
-	crt.last_change = -math.huge
-	crt.paused_until = 0
-
-	crt.heartbeat_conn = crt.run_service.Heartbeat:Connect(crt.tick)
-
-	crt.notify("Cutscene Bug Fix", "Enabled.")
+	notify("Enabled.")
 end)
 
 misctab:Button("Fix Duplicate Ball", "I Don't Know If This Is Still An Issue But Removes Duplicate Balls If Existent.", function()
