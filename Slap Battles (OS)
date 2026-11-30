@@ -581,6 +581,10 @@ getgenv().legitslapaura = {
 	anim_connections = {},
 	track_cache = setmetatable({}, { __mode = "k" }),
 	boxer_index = 0,
+	show_ring = false,
+	ring_connection = nil,
+	ring_folder = nil,
+	ring_adornment = nil,
 	blocked_gloves = {
 		extended = true,
 		dave = true
@@ -803,6 +807,73 @@ local function play_slap_animation(humanoid, glove_name)
 	play_track(animator, id)
 end
 
+local function get_ring_parent()
+	local ok, ui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and ui then
+		return ui
+	end
+	return game:GetService("CoreGui")
+end
+
+local function get_ground_offset(humanoid, my_root)
+	if humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return -(humanoid.HipHeight + my_root.Size.Y / 2)
+	end
+	return -3
+end
+
+local function destroy_ring()
+	local cfg = getgenv().legitslapaura
+	if cfg.ring_connection then
+		cfg.ring_connection:Disconnect()
+		cfg.ring_connection = nil
+	end
+	if cfg.ring_folder then
+		cfg.ring_folder:Destroy()
+		cfg.ring_folder = nil
+		cfg.ring_adornment = nil
+	end
+end
+
+local function create_ring()
+	destroy_ring()
+	local cfg = getgenv().legitslapaura
+	local local_player = game:GetService("Players").LocalPlayer
+
+	local folder = Instance.new("Folder")
+	folder.Name = "legitslapaura_ring"
+	folder.Parent = get_ring_parent()
+
+	local adornment = Instance.new("CylinderHandleAdornment")
+	adornment.Height = 0.05
+	adornment.Color3 = Color3.fromRGB(255, 255, 255)
+	adornment.Transparency = 0.35
+	adornment.AlwaysOnTop = false
+	adornment.ZIndex = 1
+	adornment.Parent = folder
+
+	cfg.ring_folder = folder
+	cfg.ring_adornment = adornment
+
+	cfg.ring_connection = game:GetService("RunService").RenderStepped:Connect(function()
+		local char = local_player.Character
+		local my_root = char and char:FindFirstChild("HumanoidRootPart")
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if not (my_root and humanoid) then
+			adornment.Adornee = nil
+			return
+		end
+
+		local radius = math.max(cfg.max_distance, 0.5)
+		adornment.Adornee = my_root
+		adornment.Radius = radius
+		adornment.InnerRadius = math.max(radius - 0.3, 0)
+		adornment.CFrame = CFrame.new(0, get_ground_offset(humanoid, my_root), 0) * CFrame.Angles(math.rad(90), 0, 0)
+	end)
+end
+
 combat:Toggle("Slap Aura (Legit)", function()
 	getgenv().legitslapaura.enabled = not getgenv().legitslapaura.enabled
 
@@ -946,6 +1017,38 @@ combat:Toggle("Slap Aura (Legit)", function()
 	game:GetService("StarterGui"):SetCore("SendNotification", {
 		Title = "Slap Aura (Legit)",
 		Text = getgenv().legitslapaura.enabled and "Enabled." or "Disabled.",
+		Duration = 3
+	})
+end)
+
+combat:Toggle("Legit Slap Aura Radius", function()
+	local cfg = getgenv().legitslapaura
+	cfg.show_ring = not cfg.show_ring
+
+	if cfg.show_ring then
+		create_ring()
+	else
+		destroy_ring()
+	end
+end)
+
+combat:Textbox("Legit Slap Aura Range", "Max Range Is 13.", function(v)
+	local value = tonumber(v)
+	if not value or value <= 0 then
+		game:GetService("StarterGui"):SetCore("SendNotification", {
+			Title = "Slap Aura (Legit)",
+			Text = "Enter A Number Higher Than 0.",
+			Duration = 3
+		})
+		return
+	end
+
+	value = math.min(value, 13)
+
+	getgenv().legitslapaura.max_distance = value
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Slap Aura (Legit)",
+		Text = "Range: " .. tostring(value) .. ".",
 		Duration = 3
 	})
 end)
@@ -6664,6 +6767,10 @@ local cfg = {
 	anim_lead_time = 0.025,
 	remote_delay = 0.04,
 	anim_id = "rbxassetid://13526154547",
+	show_ring = false,
+	ring_connection = nil,
+	ring_folder = nil,
+	ring_adornment = nil,
 	track_cache = setmetatable({}, { __mode = "k" })
 }
 
@@ -6860,6 +6967,70 @@ local function on_heartbeat()
 	run_slap(char, glove, my_root, humanoid, torso)
 end
 
+local function get_ring_parent()
+	local ok, ui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and ui then
+		return ui
+	end
+	return game:GetService("CoreGui")
+end
+
+local function get_ground_offset(humanoid, my_root)
+	if humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return -(humanoid.HipHeight + my_root.Size.Y / 2)
+	end
+	return -3
+end
+
+local function destroy_ring()
+	if cfg.ring_connection then
+		cfg.ring_connection:Disconnect()
+		cfg.ring_connection = nil
+	end
+	if cfg.ring_folder then
+		cfg.ring_folder:Destroy()
+		cfg.ring_folder = nil
+		cfg.ring_adornment = nil
+	end
+end
+
+local function create_ring()
+	destroy_ring()
+
+	local folder = Instance.new("Folder")
+	folder.Name = "legit_ks_aura_ring"
+	folder.Parent = get_ring_parent()
+
+	local adornment = Instance.new("CylinderHandleAdornment")
+	adornment.Height = 0.05
+	adornment.Color3 = Color3.fromRGB(255, 255, 255)
+	adornment.Transparency = 0.35
+	adornment.AlwaysOnTop = false
+	adornment.ZIndex = 1
+	adornment.Parent = folder
+
+	cfg.ring_folder = folder
+	cfg.ring_adornment = adornment
+
+	cfg.ring_connection = run_service.RenderStepped:Connect(function()
+		local char = local_player.Character
+		local my_root = char and char:FindFirstChild("HumanoidRootPart")
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if not (my_root and humanoid) then
+			adornment.Adornee = nil
+			return
+		end
+
+		local radius = math.max(cfg.max_distance, 0.5)
+		adornment.Adornee = my_root
+		adornment.Radius = radius
+		adornment.InnerRadius = math.max(radius - 0.3, 0)
+		adornment.CFrame = CFrame.new(0, get_ground_offset(humanoid, my_root), 0) * CFrame.Angles(math.rad(90), 0, 0)
+	end)
+end
+
 maintab:Toggle("Slap Aura (Legit)", function()
 	cfg.enabled = not cfg.enabled
 
@@ -6871,6 +7042,50 @@ maintab:Toggle("Slap Aura (Legit)", function()
 	end
 
 	notify("Slap Aura (Legit)", cfg.enabled and "Enabled." or "Disabled.")
+end)
+
+maintab:Toggle("Legit Slap Aura Radius", function()
+	cfg.show_ring = not cfg.show_ring
+
+	if cfg.show_ring then
+		create_ring()
+	else
+		destroy_ring()
+	end
+end)
+
+maintab:Textbox("Legit Slap Aura Range", "Max Range Is 13.", function(v)
+	local value = tonumber(v)
+	if not value or value <= 0 then
+		notify("Slap Aura (Legit)", "Enter A Number Higher Than 0.")
+		return
+	end
+
+	value = math.min(value, 13)
+	cfg.max_distance = value
+	notify("Slap Aura (Legit)", "Range: " .. tostring(value) .. ".")
+end)
+
+local enabled = false
+local lastClick = 0
+local range = 15
+
+game:GetService("RunService").RenderStepped:Connect(function()
+	if not enabled then return end
+	if tick() - lastClick < 1.45 then return end
+
+	local myHRP = (game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart")
+
+	for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
+		if player ~= game:GetService("Players").LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+			if (myHRP.Position - player.Character.HumanoidRootPart.Position).Magnitude <= range then
+				game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, true, nil, 0)
+				game:GetService("VirtualInputManager"):SendMouseButtonEvent(0, 0, 0, false, nil, 0)
+				lastClick = tick()
+				break
+			end
+		end
+	end
 end)
 
 local enabled = false
