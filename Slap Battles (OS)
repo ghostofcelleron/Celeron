@@ -560,24 +560,37 @@ getgenv().legitslapaura = {
 	enabled = false,
 	connection = nil,
 	cached_remotes = {},
-	click_hold_time = 0.02,
 	slap_count = 0,
 	slap_window_start = 0,
-	cooldown_active = false,
-	max_slaps_per_window = 2,
+	busy = false,
+	ready_at = 0,
+	max_slaps_per_window = 3,
 	window_duration = 2,
-	cooldown_time = 0.65,
+	cooldown_time = 0.85,
 	max_distance = 12,
 	y_block_min = 314,
 	y_block_max = 350,
-	flick_tween_time = 0.1,
-	flick_tween_jitter = 0.02,
-	flick_return_time = 0.075,
-	align_responsiveness = 200,
+	flick_tween_time = 0.02,
+	flick_tween_jitter = 0.003,
+	flick_return_time = 0.1,
+	anim_lead_time = 0.025,
+	remote_delay = 0.04,
 	pause_animation_id = "16102747569",
 	pause_duration = 15,
 	paused_until = 0,
-	anim_connections = {}
+	anim_connections = {},
+	track_cache = setmetatable({}, { __mode = "k" }),
+	boxer_index = 0,
+	blocked_gloves = {
+		extended = true,
+		dave = true
+	},
+	anim_ids = {
+		boxer = { "rbxassetid://109511274923523", "rbxassetid://133068451086106" },
+		dual = "rbxassetid://16102850016",
+		stick = "rbxassetid://90524879630106",
+		default = "rbxassetid://13526154547"
+	}
 }
 
 local function find_legit_remotes(glove_name)
@@ -591,6 +604,7 @@ local function find_legit_remotes(glove_name)
 
 	local special_cases = {
 		killstreak = { "KSHit" },
+		default = { "b" },
 		zahando = { "zhramt" },
 		trap = { "traphi" },
 		["god's hand"] = { "Godshand" }
@@ -741,6 +755,54 @@ local function has_spectator(player)
 	return check(player.Character) or check(player:FindFirstChildOfClass("Backpack"))
 end
 
+local function get_track(animator, id)
+	local cache = getgenv().legitslapaura.track_cache
+	local per_animator = cache[animator]
+	if not per_animator then
+		per_animator = {}
+		cache[animator] = per_animator
+	end
+
+	local track = per_animator[id]
+	if not track then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = id
+		track = animator:LoadAnimation(anim)
+		track.Looped = false
+		track.Priority = Enum.AnimationPriority.Action4
+		per_animator[id] = track
+	end
+	return track
+end
+
+local function play_track(animator, id, restart)
+	local track = get_track(animator, id)
+	if restart and track.IsPlaying then
+		track:Stop(0)
+	end
+	track:Play()
+end
+
+local function play_slap_animation(humanoid, glove_name)
+	local cfg = getgenv().legitslapaura
+	local n = string.lower(glove_name or "")
+
+	local id
+	if n == "boxer" then
+		cfg.boxer_index = (cfg.boxer_index % #cfg.anim_ids.boxer) + 1
+		id = cfg.anim_ids.boxer[cfg.boxer_index]
+	elseif n == "dual" then
+		id = cfg.anim_ids.dual
+	elseif n == "stick" then
+		id = cfg.anim_ids.stick
+	else
+		id = cfg.anim_ids.default
+	end
+
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	play_track(animator, id)
+end
+
 combat:Toggle("Slap Aura (Legit)", function()
 	getgenv().legitslapaura.enabled = not getgenv().legitslapaura.enabled
 
@@ -748,12 +810,18 @@ combat:Toggle("Slap Aura (Legit)", function()
 		start_pause_watcher()
 
 		getgenv().legitslapaura.connection = game:GetService("RunService").Heartbeat:Connect(function()
+			local cfg = getgenv().legitslapaura
+
+			if cfg.busy then return end
+
 			local now = os.clock()
-			if now - getgenv().legitslapaura.slap_window_start > getgenv().legitslapaura.window_duration then
-				getgenv().legitslapaura.slap_window_start = now
-				getgenv().legitslapaura.slap_count = 0
+			if now < cfg.ready_at then return end
+
+			if now - cfg.slap_window_start > cfg.window_duration then
+				cfg.slap_window_start = now
+				cfg.slap_count = 0
 			end
-			if getgenv().legitslapaura.slap_count >= getgenv().legitslapaura.max_slaps_per_window or getgenv().legitslapaura.cooldown_active then return end
+			if cfg.slap_count >= cfg.max_slaps_per_window then return end
 
 			if is_paused() then return end
 			if is_ragdolled() then return end
@@ -761,6 +829,16 @@ combat:Toggle("Slap Aura (Legit)", function()
 			local char = game:GetService("Players").LocalPlayer.Character
 			local glove = char and char:FindFirstChildOfClass("Tool")
 			if not glove then return end
+			if cfg.blocked_gloves[string.lower(glove.Name)] then return end
+
+			local backpack = game:GetService("Players").LocalPlayer:FindFirstChildOfClass("Backpack")
+			if backpack then
+				for _, item in ipairs(backpack:GetChildren()) do
+					if item:IsA("Tool") and string.lower(item.Name) == "alchemist" then
+						return
+					end
+				end
+			end
 
 			local my_root = char:FindFirstChild("HumanoidRootPart")
 			if not my_root then return end
@@ -786,14 +864,17 @@ combat:Toggle("Slap Aura (Legit)", function()
 			local torso = closest.Character:FindFirstChild("Torso") or closest.Character:FindFirstChild("UpperTorso") or closest.Character:FindFirstChild("HumanoidRootPart")
 			if not torso then return end
 
-			if dist > getgenv().legitslapaura.max_distance then return end
+			if dist > cfg.max_distance then return end
 			local y = my_root.Position.Y
-			if y >= getgenv().legitslapaura.y_block_min and y <= getgenv().legitslapaura.y_block_max then return end
+			if y >= cfg.y_block_min and y <= cfg.y_block_max then return end
 
-			getgenv().legitslapaura.cooldown_active = true
-			task.delay(getgenv().legitslapaura.cooldown_time, function()
-				getgenv().legitslapaura.cooldown_active = false
-			end)
+			cfg.busy = true
+			cfg.ready_at = os.clock() + cfg.cooldown_time
+
+			pcall(play_slap_animation, humanoid, glove.Name)
+			if cfg.anim_lead_time > 0 then
+				task.wait(cfg.anim_lead_time)
+			end
 
 			local remotes = find_legit_remotes(glove.Name)
 
@@ -801,22 +882,8 @@ combat:Toggle("Slap Aura (Legit)", function()
 			local original_auto_rotate = humanoid.AutoRotate
 			humanoid.AutoRotate = false
 
-			local attachment = Instance.new("Attachment")
-			attachment.Name = "legitslapaura_attachment"
-			attachment.Parent = my_root
-
-			local align = Instance.new("AlignOrientation")
-			align.Name = "legitslapaura_align"
-			align.Mode = Enum.OrientationAlignmentMode.OneAttachment
-			align.Attachment0 = attachment
-			align.MaxTorque = math.huge
-			align.Responsiveness = getgenv().legitslapaura.align_responsiveness
-			align.RigidityEnabled = false
-			align.CFrame = original_rotation
-			align.Parent = my_root
-
-			local jitter = getgenv().legitslapaura.flick_tween_jitter
-			local flick_time = math.max(getgenv().legitslapaura.flick_tween_time + math.random() * jitter, 0.001)
+			local jitter = cfg.flick_tween_jitter
+			local flick_time = math.max(cfg.flick_tween_time + math.random() * jitter, 0.001)
 
 			local state = {
 				get_goal = function()
@@ -832,27 +899,19 @@ combat:Toggle("Slap Aura (Legit)", function()
 				if not my_root.Parent then return end
 				local alpha = math.clamp((os.clock() - state.phase_start) / state.phase_duration, 0, 1)
 				local goal = state.get_goal()
-				align.CFrame = goal
-				if is_shiftlock_active() then
-					my_root.CFrame = CFrame.new(my_root.Position) * state.from_rotation:Lerp(goal, alpha)
-				end
+				my_root.CFrame = CFrame.new(my_root.Position) * state.from_rotation:Lerp(goal, alpha)
+				my_root.AssemblyAngularVelocity = Vector3.zero
 			end)
 
 			task.wait(flick_time)
 
-			local blocked_now = is_ragdolled() or is_paused()
-
-			if not blocked_now then
-				for _, r in ipairs(remotes) do
-					r:FireServer(torso)
-				end
+			if cfg.remote_delay > 0 then
+				task.wait(cfg.remote_delay)
 			end
 
-			if not blocked_now and (y < getgenv().legitslapaura.y_block_min or y > getgenv().legitslapaura.y_block_max) then
-				if glove.Parent == char then
-					glove:Activate()
-					task.wait(getgenv().legitslapaura.click_hold_time)
-					glove:Deactivate()
+			if not (is_ragdolled() or is_paused()) and torso.Parent then
+				for _, r in ipairs(remotes) do
+					r:FireServer(torso)
 				end
 			end
 
@@ -865,18 +924,18 @@ combat:Toggle("Slap Aura (Legit)", function()
 					return original_rotation
 				end
 				state.phase_start = os.clock()
-				state.phase_duration = math.max(getgenv().legitslapaura.flick_return_time, 0.001)
-				task.wait(getgenv().legitslapaura.flick_return_time)
+				state.phase_duration = math.max(cfg.flick_return_time, 0.001)
+				task.wait(cfg.flick_return_time)
 			end
 
 			game:GetService("RunService"):UnbindFromRenderStep(step_name)
-			align:Destroy()
-			attachment:Destroy()
 			if humanoid.Parent then
 				humanoid.AutoRotate = original_auto_rotate
 			end
 
-			getgenv().legitslapaura.slap_count += 1
+			cfg.slap_count += 1
+			cfg.ready_at = math.max(cfg.ready_at, os.clock())
+			cfg.busy = false
 		end)
 	elseif not getgenv().legitslapaura.enabled and getgenv().legitslapaura.connection then
 		getgenv().legitslapaura.connection:Disconnect()
@@ -1611,7 +1670,7 @@ game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(250, 34,
 end)
 
 misctab:Button("The Plate", function()
-game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game:GetService("Workspace").Arena.Plate.CFrame
+game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Arena.Plate.CFrame * CFrame.new(0, (workspace.Arena.Plate.Size.Y / 2) + game.Players.LocalPlayer.Character.Humanoid.HipHeight + (game.Players.LocalPlayer.Character.HumanoidRootPart.Size.Y / 2), 0)
 end)
 
 misctab:Button("Retro Obby", function()
@@ -1904,7 +1963,7 @@ task.spawn(function()
 				GeneralRemote:FireServer(target.Character:FindFirstChild("HumanoidRootPart"))
 			end
 		end
-		task.wait(1.25)
+		task.wait(1.5)
 	end
 end)
 end)
@@ -6859,7 +6918,7 @@ game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(250, 34,
 end)
 
 teletab:Button("The Plate", function()
-game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = game:GetService("Workspace").Arena.Plate.CFrame
+game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Arena.Plate.CFrame * CFrame.new(0, (workspace.Arena.Plate.Size.Y / 2) + game.Players.LocalPlayer.Character.Humanoid.HipHeight + (game.Players.LocalPlayer.Character.HumanoidRootPart.Size.Y / 2), 0)
 end)
 
 teletab:Button("Retro Obby", function()
@@ -7064,7 +7123,7 @@ task.spawn(function()
 				GeneralRemote:FireServer(target.Character:FindFirstChild("HumanoidRootPart"))
 			end
 		end
-		task.wait(1.25)
+		task.wait(1.5)
 	end
 end)
 end)
