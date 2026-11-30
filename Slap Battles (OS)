@@ -6637,6 +6637,242 @@ maintab:Toggle("Slap Aura", function()
 	notify("Slap Aura", auraEnabled and "Enabled." or "Disabled.")
 end)
 
+local players = game:GetService("Players")
+local replicated_storage = game:GetService("ReplicatedStorage")
+local starter_gui = game:GetService("StarterGui")
+local run_service = game:GetService("RunService")
+local user_input_service = game:GetService("UserInputService")
+
+local local_player = players.LocalPlayer
+
+local cfg = {
+	enabled = false,
+	connection = nil,
+	busy = false,
+	ready_at = 0,
+	slap_count = 0,
+	slap_window_start = 0,
+	max_slaps_per_window = 3,
+	window_duration = 2,
+	cooldown_time = 0.85,
+	max_distance = 12,
+	y_block_min = 314,
+	y_block_max = 350,
+	flick_tween_time = 0.02,
+	flick_tween_jitter = 0.003,
+	flick_return_time = 0.1,
+	anim_lead_time = 0.025,
+	remote_delay = 0.04,
+	anim_id = "rbxassetid://13526154547",
+	track_cache = setmetatable({}, { __mode = "k" })
+}
+
+local function notify(title, text, duration)
+	pcall(function()
+		starter_gui:SetCore("SendNotification", {
+			Title = title,
+			Text = text,
+			Duration = duration or 3
+		})
+	end)
+end
+
+local function is_shiftlock_active()
+	return user_input_service.MouseBehavior == Enum.MouseBehavior.LockCenter
+end
+
+local function get_aim_rotation(my_root, torso)
+	local direction = Vector3.new(torso.Position.X - my_root.Position.X, 0, torso.Position.Z - my_root.Position.Z)
+	if direction.Magnitude < 0.001 then
+		return my_root.CFrame.Rotation
+	end
+	return CFrame.lookAt(Vector3.zero, direction)
+end
+
+local function get_camera_rotation(fallback_rotation)
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return fallback_rotation
+	end
+	local look = camera.CFrame.LookVector
+	local flat_look = Vector3.new(look.X, 0, look.Z)
+	if flat_look.Magnitude < 0.001 then
+		return fallback_rotation
+	end
+	return CFrame.lookAt(Vector3.zero, flat_look)
+end
+
+local function is_ragdolled()
+	local model = workspace:FindFirstChild(local_player.Name)
+	if not model then return false end
+	local flag = model:FindFirstChild("Ragdolled")
+	if flag and flag:IsA("ValueBase") then
+		return flag.Value == true
+	end
+	return model:GetAttribute("Ragdolled") == true
+end
+
+local function get_track(animator, id)
+	local per_animator = cfg.track_cache[animator]
+	if not per_animator then
+		per_animator = {}
+		cfg.track_cache[animator] = per_animator
+	end
+
+	local track = per_animator[id]
+	if not track then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = id
+		track = animator:LoadAnimation(anim)
+		track.Looped = false
+		track.Priority = Enum.AnimationPriority.Action4
+		per_animator[id] = track
+	end
+	return track
+end
+
+local function play_slap_animation(humanoid)
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+	get_track(animator, cfg.anim_id):Play()
+end
+
+local function get_closest_target(my_root)
+	local closest, closest_dist = nil, math.huge
+	for _, player in ipairs(players:GetPlayers()) do
+		if player ~= local_player and player.Character then
+			local target_root = player.Character:FindFirstChild("HumanoidRootPart")
+			if target_root then
+				local mag = (target_root.Position - my_root.Position).Magnitude
+				if mag < closest_dist then
+					closest_dist = mag
+					closest = player
+				end
+			end
+		end
+	end
+	return closest, closest_dist
+end
+
+local function run_slap(char, glove, my_root, humanoid, torso)
+	cfg.busy = true
+	cfg.ready_at = os.clock() + cfg.cooldown_time
+
+	pcall(play_slap_animation, humanoid)
+	if cfg.anim_lead_time > 0 then
+		task.wait(cfg.anim_lead_time)
+	end
+
+	local ks_hit = replicated_storage:FindFirstChild("KSHit")
+
+	local original_rotation = my_root.CFrame.Rotation
+	local original_auto_rotate = humanoid.AutoRotate
+	humanoid.AutoRotate = false
+
+	local flick_time = math.max(cfg.flick_tween_time + math.random() * cfg.flick_tween_jitter, 0.001)
+
+	local state = {
+		get_goal = function()
+			return get_aim_rotation(my_root, torso)
+		end,
+		from_rotation = original_rotation,
+		phase_start = os.clock(),
+		phase_duration = flick_time
+	}
+
+	local step_name = "legit_ks_aura_orientation"
+	run_service:BindToRenderStep(step_name, Enum.RenderPriority.Camera.Value + 1, function()
+		if not my_root.Parent then return end
+		local alpha = math.clamp((os.clock() - state.phase_start) / state.phase_duration, 0, 1)
+		local goal = state.get_goal()
+		my_root.CFrame = CFrame.new(my_root.Position) * state.from_rotation:Lerp(goal, alpha)
+		my_root.AssemblyAngularVelocity = Vector3.zero
+	end)
+
+	task.wait(flick_time)
+
+	if cfg.remote_delay > 0 then
+		task.wait(cfg.remote_delay)
+	end
+
+	if ks_hit and not is_ragdolled() and torso.Parent then
+		ks_hit:FireServer(torso)
+	end
+
+	if my_root.Parent then
+		state.from_rotation = my_root.CFrame.Rotation
+		state.get_goal = function()
+			if is_shiftlock_active() then
+				return get_camera_rotation(original_rotation)
+			end
+			return original_rotation
+		end
+		state.phase_start = os.clock()
+		state.phase_duration = math.max(cfg.flick_return_time, 0.001)
+		task.wait(cfg.flick_return_time)
+	end
+
+	run_service:UnbindFromRenderStep(step_name)
+	if humanoid.Parent then
+		humanoid.AutoRotate = original_auto_rotate
+	end
+
+	cfg.slap_count += 1
+	cfg.ready_at = math.max(cfg.ready_at, os.clock())
+	cfg.busy = false
+end
+
+local function on_heartbeat()
+	if cfg.busy then return end
+
+	local now = os.clock()
+	if now < cfg.ready_at then return end
+
+	if now - cfg.slap_window_start > cfg.window_duration then
+		cfg.slap_window_start = now
+		cfg.slap_count = 0
+	end
+	if cfg.slap_count >= cfg.max_slaps_per_window then return end
+
+	if is_ragdolled() then return end
+
+	local char = local_player.Character
+	local glove = char and char:FindFirstChildOfClass("Tool")
+	if not glove then return end
+
+	local my_root = char:FindFirstChild("HumanoidRootPart")
+	if not my_root then return end
+
+	local humanoid = char:FindFirstChildOfClass("Humanoid")
+	if not humanoid then return end
+
+	local target_player, dist = get_closest_target(my_root)
+	if not (target_player and target_player.Character) then return end
+	if dist > cfg.max_distance then return end
+
+	local torso = target_player.Character:FindFirstChild("Torso")
+		or target_player.Character:FindFirstChild("UpperTorso")
+		or target_player.Character:FindFirstChild("HumanoidRootPart")
+	if not torso then return end
+
+	local y = my_root.Position.Y
+	if y >= cfg.y_block_min and y <= cfg.y_block_max then return end
+
+	run_slap(char, glove, my_root, humanoid, torso)
+end
+
+maintab:Toggle("Slap Aura (Legit)", function()
+	cfg.enabled = not cfg.enabled
+
+	if cfg.enabled and not cfg.connection then
+		cfg.connection = run_service.Heartbeat:Connect(on_heartbeat)
+	elseif not cfg.enabled and cfg.connection then
+		cfg.connection:Disconnect()
+		cfg.connection = nil
+	end
+
+	notify("Slap Aura (Legit)", cfg.enabled and "Enabled." or "Disabled.")
+end)
+
 local enabled = false
 local lastClick = 0
 local range = 15
