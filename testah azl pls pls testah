@@ -23,7 +23,6 @@ local win = ui:Create({
 local hometab = win:Tab("Home")
 local maintab = win:Tab("Blatant")
 local maintab2 = win:Tab("Silent")
-local funtab = win:Tab("Movesets")
 local teleporttab = win:Tab("Teleports")
 local exploittab = win:Tab("Exploits")
 local misctab = win:Tab("Others")
@@ -6498,80 +6497,6 @@ mobilessss:Button("Remove Mobile PC Keys", "Removes All Mobile PC Keys.", functi
         if v then v:Destroy() end
     end
     table.clear(getgenv().MobileKeySystem.buttons)
-end)
-
-funtab:Label("Celeron's Movesets, Recommend Using In Normal Servers.")
-
-funtab:Button("Goku Moveset (Req. Isagi)", "Click F4 To Disable.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by celeron!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/goku%20moveset%20(azl)",true))()
-end)
-
-funtab:Button("Aizen Moveset (Req. Isagi)", "Click F4 To Disable.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by celeron!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/aizen%20moveset",true))()
-end)
-
-funtab:Button("Loki Moveset (V2) (Req. Isagi.)", "Click F4 To Disable, Rejoin To Fix Isagi Music.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by celeron!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/loki%20v2"))()
-end)
-
-funtab:Button("Ronaldo Moveset (V3) (Req. Shidou)", "Click F4 To Disable.", function()
-    loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/ronaldov3"))()
-end)
-
-funtab:Label("Daffy's Movesets.")
-
-funtab:Button("Gojo Moveset (Req. Isagi.)", "Click F4 To Disable.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by daffy!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-    loadstring(game:HttpGet("https://pastebin.com/raw/TH8xDy9X"))()
-end)
-
-funtab:Button("Hugo Moveset (Early Access.) (Req. Kunigami)", "Click F4 To Disable, Rejoin To Fix Kunigami Music.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by daffy!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-loadstring(game:HttpGet("https://pastebin.com/raw/ND6yrPyk"))()
-end)
-
-funtab:Button("Naoya Moveset (Req. Sae)", "Click F4 To Disable.", function()
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Credits",
-        Text = "brought to you by daffy!",
-        Duration = 5,
-        Button1 = "OK",
-    })
-    loadstring(game:HttpGet("https://pastebin.com/raw/PDwm0ZcF"))()
 end)
 
 misctab:Button("Infinite Yield", function()
