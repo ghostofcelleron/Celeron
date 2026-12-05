@@ -15,14 +15,6 @@ local buffers = setmetatable({}, {__index = function(_, k) return k end})
 
 NET = (function()
     local Packets = require(game:GetService("ReplicatedStorage"):WaitForChild("packets"))
-    local warned = {}
-
-    local function warnOnce(key, message)
-        if not warned[key] then 
-            warned[key] = true
-            warn("[net shim] " .. message) 
-        end
-    end
 
     local function convertToString(inputData)
         if type(inputData) == "string" then return inputData end
@@ -39,18 +31,20 @@ NET = (function()
 
             for _, primaryAction in ipairs(actionsList) do
                 if type(primaryAction) == "table" then
-                    local success = pcall(Packets.bytenet_use.send, primaryAction)
-                    if not success then 
-                        warnOnce("use_" .. tostring(primaryAction), "bytenet_use execution failed for: '" .. tostring(primaryAction) .. "'") 
-                    end
+                    pcall(function()
+                        Packets.use.send(primaryAction)
+                    end)
                 end
             end
 
         elseif bufferType == "grabball" then
-            local success = pcall(Packets.bytenet_findBall.send, actionsList)
-            if not success then 
-                warnOnce("grab", "bytenet_findBall execution channel failed.") 
-            end
+            pcall(function()
+                if Packets.findBall then
+                    Packets.findBall.send()
+                else
+                    Packets.use.send({"tackle"})
+                end
+            end)
         end
     end
 
