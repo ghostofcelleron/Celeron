@@ -72,11 +72,6 @@ NET = (function()
                 end
             end
             
-        elseif bufferType == "grabball" then
-            local success = pcall(Packets.bytenet_findBall.send, actionsList)
-            if not success then 
-                warnOnce("grab", "bytenet_findBall execution channel failed.") 
-            end
         end
     end
     
@@ -84,6 +79,52 @@ NET = (function()
     return netShim
 end)()
 ---
+
+action_input = {
+    keys = {
+        tackle = Enum.KeyCode.Q,
+        dribble = Enum.KeyCode.E,
+        skill1 = Enum.KeyCode.One,
+        skill2 = Enum.KeyCode.Two,
+        skill3 = Enum.KeyCode.Three,
+        skill4 = Enum.KeyCode.Four,
+        skill5 = Enum.KeyCode.Five
+    },
+    kick_hold_time = 0.05
+}
+
+function press_action_key(key_code)
+    local vim_service = game:GetService("VirtualInputManager")
+    vim_service:SendKeyEvent(true, key_code, false, game)
+    vim_service:SendKeyEvent(false, key_code, false, game)
+end
+
+function click_kick(hold_time)
+    hold_time = math.max(tonumber(hold_time) or action_input.kick_hold_time, 0)
+
+    local vim_service = game:GetService("VirtualInputManager")
+    local camera = workspace.CurrentCamera
+    local size = camera and camera.ViewportSize or Vector2.new(800, 600)
+    local x = size.X / 2
+    local y = size.Y / 2
+    vim_service:SendMouseButtonEvent(x, y, 0, true, game, 0)
+    task.delay(hold_time, function()
+        vim_service:SendMouseButtonEvent(x, y, 0, false, game, 0)
+    end)
+end
+
+function send_action(name, extra)
+    if name == "kick" then
+        click_kick(extra)
+        return
+    end
+    local key_code = action_input.keys[name]
+    if key_code then
+        press_action_key(key_code)
+        return
+    end
+    NET:FireServer(buffer.fromstring(buffers["base"]), {{name}})
+end
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -211,10 +252,7 @@ ballfolder:Toggle("Auto Goal", "Attempts To Steal The Ball And Score.", function
                     local localroot = localplayer.Character:FindFirstChild("HumanoidRootPart")
                     if otherball and otherroot and localroot then
                         localroot.CFrame = otherball.CFrame
-                        NET:FireServer(
-                            buffer.fromstring(buffers["base"]),
-                            {{"tackle"}}
-                        )
+                        send_action("tackle")
                     end
                 end
             end
@@ -235,11 +273,8 @@ ballfolder:Toggle("Auto Goal", "Attempts To Steal The Ball And Score.", function
                     local goal = localplayer.Team.Name == "A" and bgoal or agoal
                     if root and goal then
                         root.CFrame = goal.CFrame
-                        task.wait(0.185)
-                        NET:FireServer(
-                            buffer.fromstring(buffers["base"]),
-                            {{"kick", 20, false, vector.create(0, 1, 0)}}
-                        )
+                        task.wait(0.0625)
+                        send_action("kick")
                     end
                 end
             end)
@@ -280,10 +315,7 @@ ballfolder:Toggle("Always Ball", "Attempts To Always Hold The Ball (zero gravity
                         local otherroot = plr.Character:FindFirstChild("HumanoidRootPart")
                         if otherball and otherroot and root then
                             root.CFrame = otherball.CFrame
-                            NET:FireServer(
-                                buffer.fromstring(buffers["base"]),
-                                {{"tackle"}}
-                            )
+                            send_action("tackle")
                         end
                     end
                 end
@@ -398,10 +430,7 @@ ballfolder:Button("Get Flow (Req. Ball)", "Click To Attempt Getting Flow. Click 
         while flowPartData.flowActive and flow.Value < 100 do
             for i = 1, 25 do
                 if not flowPartData.flowActive or flow.Value >= 100 then break end
-                flowPartData.ByteNetReliable:FireServer(
-                    buffer.fromstring(buffers["base"]),
-                    { { "kick", 1, false, vector.create(0, 1, 0) } }
-                )
+                send_action("kick")
                 task.wait(0.15)
             end
 
@@ -419,10 +448,7 @@ ballfolder:Button("Get Flow (Req. Ball)", "Click To Attempt Getting Flow. Click 
 
             for i = 1, 2 do
                 if not flowPartData.flowActive or flow.Value >= 100 then break end
-                flowPartData.ByteNetReliable:FireServer(
-                    buffer.fromstring(buffers["base"]),
-                    { { "kick", 1, false, vector.create(0, 1, 0) } }
-                )
+                send_action("kick")
                 task.wait(0.12)
             end
 
@@ -481,7 +507,7 @@ ballfolder:Button("Steal Ball", "Repeatedly Attempts To Get The Ball. Click Agai
                     local b = p.Character and p.Character:FindFirstChild("Ball")
                     if b then
                         hrp.CFrame = b.CFrame
-                        flowPartData.ByteNetReliable:FireServer(buffer.fromstring(buffers["base"]), {{"tackle"}})
+                        send_action("tackle")
                     end
                 end
             end
@@ -519,7 +545,7 @@ ballfolder:Button("Bring Ball", "Steals The Ball Then Teleports Back. Click Agai
                     local ob = p.Character and p.Character:FindFirstChild("Ball")
                     if ob then
                         hrp.CFrame = ob.CFrame
-                        flowPartData.ByteNetReliable:FireServer(buffer.fromstring(buffers["base"]), {{"tackle"}})
+                        send_action("tackle")
                     end
                 end
             end
@@ -560,7 +586,7 @@ ballfolder:Button("Steal Ball (Aiku)", "Repeatedly Attempts To Get The Ball Via 
                     local b = p.Character and p.Character:FindFirstChild("Ball")
                     if b then
                         hrp.CFrame = b.CFrame
-                        flowPartData.ByteNetReliable:FireServer(buffer.fromstring(buffers["base"]), {{"skill2"}})
+                        send_action("skill2")
                     end
                 end
             end
@@ -598,7 +624,7 @@ ballfolder:Button("Bring Ball (Aiku)", "Steals The Ball Via Reflex Tackle Then T
                     local ob = p.Character and p.Character:FindFirstChild("Ball")
                     if ob then
                         hrp.CFrame = ob.CFrame
-                        flowPartData.ByteNetReliable:FireServer(buffer.fromstring(buffers["base"]), {{"skill2"}})
+                        send_action("skill2")
                     end
                 end
             end
@@ -850,246 +876,6 @@ breakball:Button("Permanent Break Ball (Req. Ball)", "Breaks The Ball By Placing
     game.Players.LocalPlayer.Character:SetPrimaryPartCFrame(CFrame.new(1, -49999, 1))
 end)
 
-ballmag = maintab2:Folder("Ball Magnet Features.", Color3.fromRGB(169, 5, 255), true)
-ballmag:Label("Original Ball Magnet: Allows You To Grab The Ball From Further Away.")
-
-local ballMagnetState = {
-    active = false,
-    conn = nil,
-    lastFire = 0,
-    fire_intrv = 0.01,
-    radius = 1,
-    hrp = nil,
-    use_bind_held = false,
-    vizEnabled = false,
-    hitbox = nil,
-    vizLoop = nil,
-    bind_key = nil,
-    input_conn = nil,
-    toggle = nil,
-    set_bind = nil,
-    aliases = {
-        ["0"] = "Zero", ["1"] = "One", ["2"] = "Two", ["3"] = "Three", ["4"] = "Four",
-        ["5"] = "Five", ["6"] = "Six", ["7"] = "Seven", ["8"] = "Eight", ["9"] = "Nine",
-        ctrl = "LeftControl", lctrl = "LeftControl", rctrl = "RightControl", control = "LeftControl",
-        shift = "LeftShift", lshift = "LeftShift", rshift = "RightShift",
-        alt = "LeftAlt", lalt = "LeftAlt", ralt = "RightAlt",
-        caps = "CapsLock", esc = "Escape", enter = "Return", del = "Delete", ins = "Insert",
-        bksp = "Backspace", pgup = "PageUp", pgdn = "PageDown",
-        ["-"] = "Minus", ["="] = "Equals", [";"] = "Semicolon", ["'"] = "Quote",
-        [","] = "Comma", ["."] = "Period", ["/"] = "Slash", ["\\"] = "BackSlash",
-        ["["] = "LeftBracket", ["]"] = "RightBracket", ["`"] = "Backquote",
-        num0 = "KeypadZero", num1 = "KeypadOne", num2 = "KeypadTwo", num3 = "KeypadThree",
-        num4 = "KeypadFour", num5 = "KeypadFive", num6 = "KeypadSix", num7 = "KeypadSeven",
-        num8 = "KeypadEight", num9 = "KeypadNine",
-        mouse1 = "MouseButton1", m1 = "MouseButton1",
-        mouse2 = "MouseButton2", m2 = "MouseButton2",
-        mouse3 = "MouseButton3", m3 = "MouseButton3"
-    }
-}
-
-ballMagnetState.set_bind = function(text)
-    text = tostring(text or ""):match("^%s*(.-)%s*$"):lower()
-
-    if text == "" or text == "none" or text == "clear" then
-        ballMagnetState.bind_key = nil
-        game.StarterGui:SetCore("SendNotification", {
-            Title = "Ball Magnet Bind",
-            Text = "Bind Is Currently Unbound.",
-            Duration = 1
-        })
-        return
-    end
-
-    for _, item in ipairs(Enum.KeyCode:GetEnumItems()) do
-        if item.Name:lower() == text or item.Name == ballMagnetState.aliases[text] then
-            ballMagnetState.bind_key = item
-            game.StarterGui:SetCore("SendNotification", {
-                Title = "Ball Magnet Bind",
-                Text = "Bind Set To: " .. item.Name .. ".",
-                Duration = 2
-            })
-            return
-        end
-    end
-
-    for _, item in ipairs(Enum.UserInputType:GetEnumItems()) do
-        if item.Name:lower() == text or item.Name == ballMagnetState.aliases[text] then
-            ballMagnetState.bind_key = item
-            game.StarterGui:SetCore("SendNotification", {
-                Title = "Ball Magnet Bind",
-                Text = "Bind Set To: " .. item.Name .. ".",
-                Duration = 2
-            })
-            return
-        end
-    end
-
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "Ball Magnet Bind",
-        Text = "Invalid Key Detected:'" .. text .. "'. Bind Was Not Bound.",
-        Duration = 3
-    })
-end
-
-ballMagnetState.toggle = function()
-    ballMagnetState.active = not ballMagnetState.active
-
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "Ball Magnet",
-        Text = ballMagnetState.active and "Enabled." or "Disabled.",
-        Duration = 1
-    })
-
-    if ballMagnetState.active then
-        if ballMagnetState.conn then
-            ballMagnetState.conn:Disconnect()
-        end
-
-        ballMagnetState.conn = RunService.Heartbeat:Connect(function()
-            local radius = ballMagnetState.radius or 1
-            if radius < 2 then return end
-
-            local ball = Workspace.Terrain:FindFirstChild("Ball")
-            if not ball then return end
-
-            if ballMagnetState.hrp then
-                local dist = (ballMagnetState.hrp.Position - ball.Position).Magnitude
-
-                if ballMagnetState.use_bind_held then
-                    if not ballMagnetState.bind_key then return end
-                    if ballMagnetState.bind_key.EnumType == Enum.KeyCode then
-                        if not game:GetService("UserInputService"):IsKeyDown(ballMagnetState.bind_key) then return end
-                    elseif ballMagnetState.bind_key.EnumType == Enum.UserInputType then
-                        if not game:GetService("UserInputService"):IsMouseButtonPressed(ballMagnetState.bind_key) then return end
-                    else
-                        return
-                    end
-                end
-
-                if dist <= radius and (time() - ballMagnetState.lastFire) >= ballMagnetState.fire_intrv then
-                    ballMagnetState.lastFire = time()
-                    pcall(function()
-                        NET:FireServer(buffer.fromstring(buffers["grabball"]))
-                    end)
-                end
-            end
-        end)
-    else
-        if ballMagnetState.conn then
-            ballMagnetState.conn:Disconnect()
-            ballMagnetState.conn = nil
-        end
-    end
-end
-
-ballmag:Toggle("Ball Magnet", "Ball Magnet, Uses Set Radius As Range.", function()
-    ballMagnetState.toggle()
-end)
-
-ballmag:Textbox("Ball Magnet Bind", "Enter Key (Example: E, M1, Mouse2). Blank Or None Unbinds.", function(v)
-    ballMagnetState.set_bind(v)
-end)
-
-ballmag:Slider("Ball Magnet Radius", 7, 7, 15, 0.5, function(v)
-    ballMagnetState.radius = v
-end)
-
-ballmag:Toggle("Ball Magnet On Bind Held", "If Enabled, Ball Magnet Only Grabs While The Bind Key Is Held Down.", function()
-    ballMagnetState.use_bind_held = not ballMagnetState.use_bind_held
-
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "Ball Magnet On Bind Held",
-        Text = ballMagnetState.use_bind_held and "Enabled." or "Disabled.",
-        Duration = 1
-    })
-end)
-
-local function setupCharacter(char)
-    ballMagnetState.hrp = char:WaitForChild("HumanoidRootPart", 10)
-end
-
-if Players.LocalPlayer.Character then
-    setupCharacter(Players.LocalPlayer.Character)
-end
-
-Players.LocalPlayer.CharacterAdded:Connect(function(char)
-    setupCharacter(char)
-end)
-
-ballmag:Toggle("Ball Magnet Radius Hitbox", "Shows The Magnet's Radius Hitbox.", function()
-    ballMagnetState.vizEnabled = not ballMagnetState.vizEnabled
-
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "Ball Magnet Radius Hitbox",
-        Text = ballMagnetState.vizEnabled and "Enabled." or "Disabled.",
-        Duration = 1
-    })
-
-    local function removeHitbox()
-        if ballMagnetState.hitbox then
-            ballMagnetState.hitbox:Destroy()
-            ballMagnetState.hitbox = nil
-        end
-    end
-
-    local function stopVizLoop()
-        if ballMagnetState.vizLoop then
-            ballMagnetState.vizLoop:Disconnect()
-            ballMagnetState.vizLoop = nil
-        end
-    end
-
-    if not ballMagnetState.vizEnabled then
-        stopVizLoop()
-        removeHitbox()
-        return
-    end
-
-    stopVizLoop()
-
-    ballMagnetState.vizLoop = RunService.Heartbeat:Connect(function()
-        if not ballMagnetState.vizEnabled or not ballMagnetState.active then
-            removeHitbox()
-            return
-        end
-
-        local terrain = workspace:FindFirstChild("Terrain")
-        local ball = terrain and terrain:FindFirstChild("Ball")
-        if not ball or not ball:IsA("MeshPart") then
-            removeHitbox()
-            return
-        end
-
-        local radius = ballMagnetState.radius or 1
-        if radius < 2 then
-            removeHitbox()
-            return
-        end
-
-        if not ballMagnetState.hitbox then
-            local hitbox = Instance.new("Part")
-            hitbox.Name = "BallMagnetRange"
-            hitbox.Shape = Enum.PartType.Ball
-            hitbox.Material = Enum.Material.Neon
-            hitbox.Color = Color3.fromRGB(15, 155, 155)
-            hitbox.Transparency = 0.9
-            hitbox.CanCollide = false
-            hitbox.CanTouch = false
-            hitbox.CanQuery = false
-            hitbox.Anchored = true
-            hitbox.Massless = true
-            hitbox.Parent = workspace
-            ballMagnetState.hitbox = hitbox
-        end
-
-        local d = radius * 2
-        local hitbox = ballMagnetState.hitbox
-        hitbox.Size = Vector3.new(d, d, d)
-        hitbox.CFrame = ball.CFrame
-    end)
-end)
-
 autodrib = maintab2:Folder("Auto Dribble / Counter Features.", Color3.fromRGB(169, 5, 255), true)
 autodrib:Label("Set The Auto-Counter Number To Your Character's Counter Move.")
 
@@ -1120,7 +906,6 @@ local autoSkillState = {
     keybindSetup = false,
     cooldowns = {},
     showActiveCounters = false,
-    useClosestTeammate = false,
     mCD = 65,
     fireRate = 0.05,
     playerCooldown = 0.33,
@@ -1283,38 +1068,9 @@ local function hasball()
     return localplayer.Character and localplayer.Character:FindFirstChild("Ball") ~= nil
 end
 
-local function getcteammate()
-    local character = localplayer.Character
-    local root = character and character:FindFirstChild("HumanoidRootPart")
-    if not root then return nil end
-    local closest, closestDistSq = nil, math.huge
-    local pPos = root.Position
-    local pTeam = localplayer.Team
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= localplayer and plr.Team == pTeam and plr.Character then
-            local hrp = plr.Character:FindFirstChild("HumanoidRootPart")
-            if hrp then
-                local distSq = (pPos - hrp.Position).Magnitude ^ 2
-                if distSq < closestDistSq then
-                    closestDistSq = distSq
-                    closest = plr
-                end
-            end
-        end
-    end
-    return closest
-end
-
-local function fireSkill(skillName, targetPlayer)
+local function fireSkill(skillName)
     if not hasball() then return end
-    local args
-    if autoSkillState.useClosestTeammate and targetPlayer then
-        local targetChar = targetPlayer.Character
-        args = { buffer.fromstring(buffers["base"]), {{ skillName, targetChar }} }
-    else
-        args = { buffer.fromstring(buffers["base"]), {{ skillName }} }
-    end
-    byteNetReliable:FireServer(unpack(args))
+    send_action(skillName)
 end
 
 local toggleKeys = {"toggleCounter1", "toggleCounter2", "toggleCounter3", "toggleCounter4", "toggleCounter5"}
@@ -1360,18 +1116,16 @@ function montackleanim(animator, targetPlayer)
                 return
             end
 
-            local closestTeammate = autoSkillState.useClosestTeammate and getcteammate() or nil
-
             for _, key in ipairs(toggleKeys) do
                 if autoSkillState[key] then
-                    fireSkill(autoSkillState.autoSkills[key], closestTeammate)
+                    fireSkill(autoSkillState.autoSkills[key])
                 end
             end
             if autoSkillState.toggleTSpecial then
-                fireSkill(autoSkillState.autoSkills["toggleTSpecial"], closestTeammate)
+                fireSkill(autoSkillState.autoSkills["toggleTSpecial"])
             end
             if autoSkillState.toggleDribble then
-                fireSkill(autoSkillState.autoSkills["toggleDribble"], closestTeammate)
+                fireSkill(autoSkillState.autoSkills["toggleDribble"])
             end
 
             autoSkillState.cooldowns[targetPlayer] = now
@@ -1461,11 +1215,6 @@ autodrib:Toggle("Toggle Keybinds", "Allows You To Toggle The Counters Using Bind
     updcounterui()
 end)
 
-autodrib:Toggle("Use Closest Teammate", "When Enabled, Skills Will Target Your Closest Teammate (Pass Based Counters Only).", function()
-    autoSkillState.useClosestTeammate = not autoSkillState.useClosestTeammate
-    notify2("Closest Teammate", autoSkillState.useClosestTeammate and "Enabled." or "Disabled.", 3)
-end)
-
 autodrib:Slider("Counter Radius", 65, 25, 75, 1, function(v)
     autoSkillState.mCD = v
 end)
@@ -1515,10 +1264,7 @@ autogoal:Button("Isagi U-20 Goal", "Attempts To Do Isagi's U-20 Auto Goal By Tel
             hrp.CFrame = CFrame.new(-537, 3, 1549)
         end
         task.wait(0.2)
-        NET:FireServer(
-            buffer.fromstring(buffers["base"]),
-            { { "skill3"} }
-        )
+        send_action("skill3")
     end
 end)
 
@@ -1537,10 +1283,7 @@ autogoal:Button("Nagi Dream Goal", "Attempts To Do Nagi's Control Move Auto Goal
             plr.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
         end
         task.wait(0.2)
-        NET:FireServer(
-            buffer.fromstring(buffers["base"]),
-            { { "skill2", true } }
-        )
+        send_action("skill2")
     end
 end)
 
@@ -1613,179 +1356,9 @@ end)
 local add = maintab:Folder("Fun Features.", Color3.fromRGB(169, 5, 255), true)
 add:Label("Fun Features: Pretty Fun Features I'd Say.")
 
-local AnimationId = "rbxassetid://106978014114973"
-local safety = Vector3.new(-540, 3, 1274)
-mapFolmain = workspace.map.map.sanam.main
-local floorAie = workspace.map.map.sanam.main.Size
-
-workspace.map.map.sanam.main.Size = Vector3.new(floorAie.X, 2, floorAie.Z)
-workspace.map.map.sanam.main.Position += Vector3.new(0, (floorAie.Y - 2) / 2, 0)
-
-invisState = {
-    active = false,
-    character = nil,
-    humanoid = nil,
-    animationTrack = nil
-}
-
-local function stopInvisibility()
-    if invisState.animationTrack then
-        invisState.animationTrack:Stop()
-        invisState.animationTrack:Destroy()
-        invisState.animationTrack = nil
-    end
-    if invisState.humanoid then
-        invisState.humanoid.CameraOffset = Vector3.new(0, 0, 0)
-    end
-end
-
-local function startInvisibility()
-    stopInvisibility()
-    if not invisState.humanoid then return end
-
-    local anim = Instance.new("Animation")
-    anim.AnimationId = AnimationId
-    local track = invisState.humanoid:LoadAnimation(anim)
-    track.Priority = Enum.AnimationPriority.Action4
-    track.Looped = false
-    track:Play(0)
-    track:AdjustSpeed(0)
-    invisState.animationTrack = track
-end
-
-local function setupCharacter(char)
-    invisState.character = char
-    invisState.humanoid = char:WaitForChild("Humanoid", 5)
-
-    if invisState.active then
-        task.wait(0.1)
-        startInvisibility()
-    end
-end
-RunService.RenderStepped:Connect(function()
-    if not invisState.active then return end
-    if not invisState.humanoid or not invisState.character then return end
-
-    invisState.humanoid.CameraOffset = Vector3.new(0, 0, 0)
-
-    local rootPart = invisState.character:FindFirstChild("HumanoidRootPart")
-    if rootPart then
-        local rayOrigin = rootPart.Position
-        local rayDirection = Vector3.new(0, -500, 0)
-        local raycastResult = Workspace:Raycast(rayOrigin, rayDirection)
-
-        if not raycastResult then
-            rootPart.CFrame = CFrame.new(safety)
-            return
-        end
-        
-        local floorTop = mapFolmain.Position.Y + mapFolmain.Size.Y / 2
-        if rootPart.Position.Y > floorTop + 20 then
-            local _, yaw, _ = rootPart.CFrame:ToOrientation()
-            rootPart.CFrame = CFrame.new(rootPart.Position.X, floorTop + 3, rootPart.Position.Z) * CFrame.Angles(0, yaw, 0)
-            rootPart.AssemblyLinearVelocity = Vector3.zero
-            rootPart.AssemblyAngularVelocity = Vector3.zero
-        end
-    end
-end)
-
-player.CharacterAdded:Connect(setupCharacter)
-
-if player.Character then
-    setupCharacter(player.Character)
-end
-
-add:Toggle("Invisibility (Method: Animation)", "Makes You Almost Fully Invisible To Other Players Using An Animation.", function(v)
-    invisState.active = v
-    if v then
-        startInvisibility()
-    else
-        stopInvisibility()
-    end
-end)
-
-passingState = {
-    InfiniteRangePassing = false,
-    busy = false
-}
-
 local plr = Players.LocalPlayer
 local mouse = plr:GetMouse()
 local Camera = workspace.CurrentCamera
-local passpass = NET
-
-local keyToSkill = {
-    [Enum.KeyCode.One]   = "skill1",
-    [Enum.KeyCode.Two]   = "skill2",
-    [Enum.KeyCode.Three] = "skill3",
-    [Enum.KeyCode.Four]  = "skill4",
-}
-
-local function getClosestPlayerToCursor()
-    local mousePos = UserInputService:GetMouseLocation()
-    local closestChar, closestDist = nil, math.huge
-    local char, hum, hrp, screenPos, onScreen, dist
-
-    for _, p in ipairs(Players:GetPlayers()) do
-        if p ~= plr and p.Team == plr.Team then
-            char = p.Character
-            if not char then continue end
-            hum = char:FindFirstChild("Humanoid")
-            hrp = char:FindFirstChild("HumanoidRootPart")
-
-            if hum and hrp and hum.Health > 0 then
-                screenPos, onScreen = Camera:WorldToViewportPoint(hrp.Position)
-                if onScreen then
-                    dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
-                    if dist < closestDist then
-                        closestDist = dist
-                        closestChar = char
-                    end
-                end
-            end
-        end
-    end
-
-    return closestChar
-end
-
-UserInputService.InputBegan:Connect(function(input, gp)
-    if gp then return end
-    if not passingState.InfiniteRangePassing then return end
-    if passingState.busy then return end
-    if plr.Team == game.Teams.lobby then return end
-
-    local skillName = keyToSkill[input.KeyCode]
-    if not skillName then return end
-
-    local targetChar = getClosestPlayerToCursor()
-    if not targetChar then return end
-
-    passingState.busy = true
-
-    passpass:FireServer(
-        buffer.fromstring(buffers["base"]),
-        {
-            {
-                skillName,
-                targetChar
-            }
-        }
-    )
-
-    task.delay(0.1, function()
-        passingState.busy = false
-    end)
-end)
-
-add:Toggle("Infinite Range Passing", "Pass To The Closest Teammate To Your Mouse From Anywhere.", function(v)
-    passingState.InfiniteRangePassing = v
-    StarterGui:SetCore("SendNotification", {
-        Title = "Infinite Pass",
-        Text = v and "Enabled." or "Disabled.",
-        Duration = 5
-    })
-end)
 
 add:Toggle("Auto Break Server (Demon's Contract)", "When Using Demon's Contract With Kunigami, It Will Automatically Reset.", function(v)
     local Players = game:GetService("Players")
@@ -2056,18 +1629,7 @@ oth:Toggle("Spam Brick Sound (5v5 + GK Only.)", "This SHOULD Be Self Explanatory
                     root.CFrame = CFrame.new(targetPos)
                     task.wait(0.1)
 
-                    local args = {
-                        buffer.fromstring(buffers["base"]),
-                        {
-                            {
-                                "kick",
-                                27,
-                                false,
-                                vector.create(0, 1, 0)
-                            }
-                        }
-                    }
-                    NET:FireServer(unpack(args))
+                    send_action("kick")
 
                     task.wait(0.05)
                 end
@@ -3204,7 +2766,7 @@ game:GetService("RunService").RenderStepped:Connect(function()
             end
         end
 
-        NET:FireServer("base", {{"skill" .. auto_activate_state.move_number}})
+        send_action("skill" .. auto_activate_state.move_number)
     end
 end)
 
@@ -3375,7 +2937,7 @@ autoline:Dropdown("Lineup Mode", {"Freeze", "Slowness"}, function(v)
 	end
 end)
 
-autoline:Textbox("Lineup Lock Bind", "Enter Key (Example: E, Q, LeftAlt, m1, m2, m3). Blank Or None Resets To M2.", function(v)
+autoline:Textbox("Lineup Lock Bind", "Enter Key (Example: E, Q, LeftAlt, M2, M3). Blank Or None Resets To M2.", function(v)
 	lineup.set_bind(v)
 	stopCamLock()
 	if isCurrentlyLocked then
@@ -4226,97 +3788,170 @@ end)
 local autopos = maintab2:Folder("Auto Position Features.", Color3.fromRGB(169, 5, 255), true)
 autopos:Label("Auto Position: Automatically Sets Certain Positions.")
 
-local autoPositionState = {
+local targets = {A = Vector3.new(-371, 13, -1599), B = Vector3.new(-196, 13, -1599)}
+local player = game:GetService("Players").LocalPlayer
+local vim = game:GetService("VirtualInputManager")
+local gui_service = game:GetService("GuiService")
+
+local autopick = {
     CF = false,
     GK = false,
+    CF_id = 0,
+    GK_id = 0,
     CFConn = nil,
     GKConn = nil
 }
 
-buffer = buffer or {
-    fromstring = function(str)
-        return str
+local function click(btn)
+    if not btn then return end
+    pcall(function()
+        local abs_pos = btn.AbsolutePosition
+        local abs_size = btn.AbsoluteSize
+        local inset = gui_service:GetGuiInset()
+
+        local click_x = abs_pos.X + (abs_size.X / 2) + inset.X
+        local click_y = abs_pos.Y + (abs_size.Y / 2) + inset.Y
+
+        vim:SendMouseButtonEvent(click_x, click_y, 0, true, game, 0)
+        task.wait(0.05)
+        vim:SendMouseButtonEvent(click_x, click_y, 0, false, game, 0)
+    end)
+end
+
+local function alive(key, id)
+    return autopick[key] and autopick[key .. "_id"] == id
+end
+
+local function get_root()
+    local char = player.Character
+    return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+local function wait_play(key, id)
+    local pgui = player:WaitForChild("PlayerGui", 15)
+    if not pgui then return false end
+
+    local lobby = pgui:WaitForChild("Lobby", 15)
+    local frame = lobby and lobby:WaitForChild("Frame", 15)
+    local play_frame = frame and frame:WaitForChild("Play", 15)
+    local play = play_frame and play_frame:WaitForChild("Button", 15)
+
+    if play then
+        while alive(key, id) do
+            if play.Visible and play.AbsoluteSize.X > 0 then
+                click(play)
+                break
+            end
+            task.wait(0.1)
+        end
     end
-}
 
-local function firePacketsIfNear()
-    local char = game:GetService("Players").LocalPlayer.Character
-    if not char then return end
-    local root = char:FindFirstChild("HumanoidRootPart")
-    if not root then return end
+    return alive(key, id)
+end
 
+local function wait_spawn(key, id)
+    local char = player.Character or player.CharacterAdded:Wait()
+    local root = char:WaitForChild("HumanoidRootPart", 15)
+    if not root then return nil end
 
-    if (root.Position - Vector3.new(-371, 13, -1599)).Magnitude <= 15 or
-       (root.Position - Vector3.new(-196, 13, -1599)).Magnitude <= 15 then
+    while root.Position.Magnitude < 5 do
+        if not alive(key, id) or not root.Parent then return nil end
+        task.wait(0.1)
+    end
 
-        local P = require(game:GetService("ReplicatedStorage"):WaitForChild("packets"))
+    if not alive(key, id) then return nil end
+    return root
+end
 
+local function get_button(side, pos)
+    local pgui = player:FindFirstChild("PlayerGui")
+    local gui = pgui and pgui:FindFirstChild("Select")
+    local frame = gui and gui:FindFirstChild("Frame")
+    local side_frame = frame and frame:FindFirstChild(side)
+    local pos_frame = side_frame and side_frame:FindFirstChild(pos)
+    return pos_frame and pos_frame:FindFirstChild("Button")
+end
 
-        pcall(function() P.bytenet_selectRole.send({index = 1, t = "A"}) end)
-        pcall(function() P.bytenet_selectRole.send({index = 1, t = "B"}) end)
+local function pick(key, id, sides)
+    while alive(key, id) do
+        for _, side in ipairs(sides) do
+            local btn = get_button(side, key)
+            if btn and btn.Visible and btn.AbsoluteSize.X > 0 then
+                task.wait(0.5)
+                if alive(key, id) then
+                    click(btn)
+                end
+                return
+            end
+        end
+        task.wait(0.1)
     end
 end
 
-local function fireGKPackets()
-    local P = require(game:GetService("ReplicatedStorage"):WaitForChild("packets"))
+local function run_cf(id)
+    if not wait_play("CF", id) then return end
 
+    local root = wait_spawn("CF", id)
+    if not root then return end
 
-    pcall(function() P.bytenet_selectRole.send({index = 5, t = "A"}) end)
-    pcall(function() P.bytenet_selectRole.send({index = 5, t = "B"}) end)
+    for side, target in pairs(targets) do
+        if (root.Position - target).Magnitude <= 15 then
+            pick("CF", id, {side})
+            return
+        end
+    end
+end
+
+local function run_gk(id)
+    if not wait_play("GK", id) then return end
+    if not wait_spawn("GK", id) then return end
+
+    pick("GK", id, {"A", "B"})
+end
+
+local function toggle_pick(key, title, runner)
+    local id_key = key .. "_id"
+    local conn_key = key .. "Conn"
+
+    autopick[key] = not autopick[key]
+    autopick[id_key] = (autopick[id_key] or 0) + 1
+
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title,
+        Text = autopick[key] and "Enabled." or "Disabled.",
+        Duration = 1
+    })
+
+    if autopick[conn_key] then
+        autopick[conn_key]:Disconnect()
+        autopick[conn_key] = nil
+    end
+
+    if not autopick[key] then return end
+
+    local id = autopick[id_key]
+
+    autopick[conn_key] = player.CharacterAdded:Connect(function()
+        task.wait(0.3)
+        if alive(key, id) then
+            task.spawn(runner, id)
+        end
+    end)
+
+    task.spawn(function()
+        repeat task.wait() until get_root() or not alive(key, id)
+        if alive(key, id) then
+            runner(id)
+        end
+    end)
 end
 
 autopos:Toggle("Auto Pick CF", "Automatically Picks Center Field Position On Respawn Or Enable.", function()
-    autoPositionState.CF = not autoPositionState.CF
-
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Auto Pick CF",
-        Text = autoPositionState.CF and "Enabled." or "Disabled.",
-        Duration = 1
-    })
-
-    if autoPositionState.CF then
-        autoPositionState.CFConn = game:GetService("Players").LocalPlayer.CharacterAdded:Connect(function()
-            task.wait(0.3)
-            firePacketsIfNear()
-        end)
-
-        task.spawn(function()
-            repeat task.wait() until game:GetService("Players").LocalPlayer.Character and game:GetService("Players").LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            firePacketsIfNear()
-        end)
-    else
-        if autoPositionState.CFConn then
-            autoPositionState.CFConn:Disconnect()
-            autoPositionState.CFConn = nil
-        end
-    end
+    toggle_pick("CF", "Auto Pick CF", run_cf)
 end)
 
 autopos:Toggle("Auto Pick GK", "Automatically Picks Goalkeeper Position On Respawn Or Enable.", function()
-    autoPositionState.GK = not autoPositionState.GK
-
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Auto Pick GK",
-        Text = autoPositionState.GK and "Enabled." or "Disabled.",
-        Duration = 1
-    })
-
-    if autoPositionState.GK then
-        autoPositionState.GKConn = game:GetService("Players").LocalPlayer.CharacterAdded:Connect(function()
-            task.wait(0.3)
-            fireGKPackets()
-        end)
-
-        task.spawn(function()
-            repeat task.wait() until game:GetService("Players").LocalPlayer.Character and game:GetService("Players").LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-            fireGKPackets()
-        end)
-    else
-        if autoPositionState.GKConn then
-            autoPositionState.GKConn:Disconnect()
-            autoPositionState.GKConn = nil
-        end
-    end
+    toggle_pick("GK", "Auto Pick GK", run_gk)
 end)
 
 local autogk = maintab2:Folder("Auto Goalkeeper Features.", Color3.fromRGB(169, 5, 255), true)
@@ -4362,11 +3997,6 @@ NET = (function()
                 end
             end
 
-        elseif bufferType == "grabball" then
-            local success = pcall(Packets.bytenet_findBall.send, actionsList)
-            if not success then
-                warnOnce("grab", "bytenet_findBall execution channel failed.")
-            end
         end
     end
 
@@ -4379,7 +4009,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players           = game:GetService("Players")
 
 local Config = {
-    TackleDistance = _G.TackleDistance or 16,
+    TackleDistance = _G.TackleDistance or 18,
     MaxDist = _G.MaxDist or 80,
     MaxJump = _G.MaxJump or 22,
     SegmentCount = _G.SegmentCount or 150,
@@ -4513,7 +4143,7 @@ local function faceTowards(hrp, point)
 end
 
 local function sendSkill(name)
-    NET:FireServer(buffer.fromstring(buffers.base), { { name } })
+    send_action(name)
 end
 
 local terrain = workspace.Terrain
@@ -4809,12 +4439,7 @@ autogk:Button("Daffy's Auto GK", "Reset Or Click F4 To Disable.", function()
                 gkPlayerState.hum.Jump = false
             end
 
-            gkPlayerState.remote:FireServer(
-                buffer.fromstring(buffers.base),
-                {
-                    { "tackle" }
-                }
-            )
+            send_action("tackle")
         end
     end)
 
@@ -4883,6 +4508,49 @@ end)
 local player = Players.LocalPlayer
 local holdingConnection = nil
 
+local air_dribble_flick = {
+    pitch_degrees = 80,
+    lead_time = 0.03,
+    tail_time = 0.04,
+    busy = false
+}
+
+local function flick_camera_and_kick(root)
+    if air_dribble_flick.busy then return end
+    if not workspace.CurrentCamera then return end
+    air_dribble_flick.busy = true
+
+    local root_look = root.CFrame.LookVector
+    local flat_look = Vector3.new(root_look.X, 0, root_look.Z)
+    if flat_look.Magnitude < 0.001 then
+        flat_look = Vector3.new(0, 0, -1)
+    end
+    flat_look = flat_look.Unit
+
+    local pitch = math.rad(air_dribble_flick.pitch_degrees)
+    local look_direction = flat_look * math.cos(pitch) + Vector3.new(0, math.sin(pitch), 0)
+
+    local current_look = look_direction
+
+    local step_name = "air_dribble_camera_flick"
+    RunService:BindToRenderStep(step_name, Enum.RenderPriority.Camera.Value + 1, function()
+        local camera = workspace.CurrentCamera
+        if not camera then return end
+        local camera_position = camera.CFrame.Position
+        camera.CFrame = CFrame.lookAt(camera_position, camera_position + current_look)
+    end)
+
+    task.spawn(function()
+        task.wait(air_dribble_flick.lead_time)
+        send_action("kick")
+        task.wait(action_input.kick_hold_time + air_dribble_flick.tail_time)
+        current_look = flat_look
+        task.wait(0.05)
+        RunService:UnbindFromRenderStep(step_name)
+        air_dribble_flick.busy = false
+    end)
+end
+
 local function performAirDribble()
     local now = tick()
     if now - airDribbleState.lastKick < cooldown then
@@ -4901,12 +4569,7 @@ local function performAirDribble()
     local track = hum:LoadAnimation(anim)
     track:Play()
 
-    local dir = root.CFrame.LookVector
-    local kickVec = Vector3.new(dir.X * 0.75, 0.65, dir.Z * 0.75)
-
-    NET:FireServer(buffer.fromstring(buffers["base"]), {
-        { "kick", 28, false, kickVec }
-    })
+    flick_camera_and_kick(root)
 end
 
 UserInputService.InputBegan:Connect(function(input, gp)
@@ -4961,6 +4624,8 @@ st_styleconfig = {
 	rin = {length = 180, mindist = 164, maxdist = 182, maxentry = 75, skill = "skill3", aiminset = 4, aimdrop = 4},
 	karasu = {length = 125, mindist = 115, maxdist = 125, maxentry = 100, skill = "skill3", aiminset = 1, aimdrop = -6},
 }
+
+st_styleconfig.masterykaiser = st_styleconfig.kaiser
 st_defaultconfig = {length = 60, mindist = 0, maxdist = 200, maxentry = 75}
 st_currentconfig = st_defaultconfig
 st_currentlinelength = 60
@@ -5115,6 +4780,8 @@ TRJ1|5502|-64006,301,109665|5409,-1898|43|9r6DyuCuz0Gy4BomB1iBiqBmb7XonC0qBpjB-j
 	karasu = [=[TRJ1|8000|-54942,301,119074|-1469,-926|44|r9sDktC8kmH1RmW1hB9f6kBz4Bhb8dtuBrhB8hBx1B9hBwf3yB5cyYroBjeoXnnBjnBobrvB7emSlhB5S-J5SxdyNjbhkB6NxdvX6GxQ7XyFjP3XkErNxX2CtL_ZoBzKtYFlIpRJzF5CBdZAHndnGxCr2B1MnEzd_JtB9U7IXvRjJTnRpKRxUrOT7RjOR9OrNPhQlQPjN1ON_MhQN1MjRLxJhOJrM9TNjKzRJ9J5SJ5H7PH1I_SJhHvQFlIxUH3BvEB,TRJ1|-8000|-54942,301,119074|-1618,-630|44|x9sDygBopnHliB6J3lBlvBqL_wBxvBuK_vB5wBuJrvBl3B6IhzBvtB4F7nBxuBmErmBvoBqCtf_mBgBzcpmBP_Z1mB3BtY1tBhEhaxjBxElSxlBrGjR_hBnHrN5kBrJnMnhB_J9I5hBzLhH1arK3D1cpMtC7Y3IV_a0Dahb-FmCrXqEgCtXkDgC5SsB0B5YEkCtUtB4BnT7C2BhSjEwBvRvFwBvP3FsB5PoBsBpOgCmBxOaoBzLNgBpNhCmB_LvCgBxLMgBtKCepJfYpKHexEDM,TRJ1|5090|-54942,301,119074|-5777,-2529|43|7rtDioCwrmH_cmYxlBnpBogB5yB1sBihB30B51B2kBz7BtlBqX7mBpxBwbjvBziB2Rhf1fqOlajqByQ1fzcyJvTndsIlSrnB6IvVjgBsFlPta0CpK7ZmBvI3aBhHzaxBpF_Z9CpD1ZrExBtYvFI9Y_G8BrVpHiC7V9ImCxVpKmC5StK8BhRzK2BtU1OiCjQ_M0BzS7Q8B1O_OuBnPhRyB7LxOmBtOvTuB1LjRmB7KzRiB1J3QgBvJ1RezJlTe9JxVgB1J1WgBpInIaAAA,TRJ1|4207|-54942,301,119074|-6887,-2769|42|1wtD4kCgsmH7boUthB_sBwepzBl5BokB_9B5eqS7f1xBobvwB_sBkW7oB3iBuPrd3wBiTjmBjd8J7UnfsJ5U1tB-K_a9bkFzOhnB6EvR5hBiCtM1iBErKrZlB_F1YxC_DrahE1ChiBpHZxXtGkBpXzHwChYtJ8CzWrK4CtS3JmC5T7LsCjT_MqC5RxNkChRzOiClQnP-BtRrSkC9L3NuBlQ1U-BzKzOqBpN9TyBpMnUwB3MhXyBtJlSkBtIxMgBxKmGoB1J4KmB_CmDM,TRJ1|2129|-54942,301,119074|-8883,-2813|43|n_sD0nBqsnHvlByPplB_kCiZ9_B1hBwLre1nCmWr9BrqByLniB3zBmMrnBh0BsKhlBlsBmHrd1uBuFncvjB-C7ThlByB5S9jBErQ3jBpBrO3yB3E1QzfrEvI3blF3FndxGxErgB_I5CrY9HTpctKc_YpKoCzarMgEnY1M8DpZ9OkEjSzLgD7SxNkDnSpO-CtS9NiD5WgD4D7OuGuC_RmH-CpQmF0CzPmDyC5OoBuCnNNmC3MhCiCtLtD8B9LpFgC_LtH-BnJ7GwBhHzFmBAAA,TRJ1|6545|-54942,301,119074|-3929,-1351|43|z2sD42BgunHhkBgftpBtqByiBtuB5lBsd3nB9sBmhBntBn1BukBhyB7uBud9oBvrBoZxjBzjBsStazjB4QtY7vByTrdpc4JlPhiBkKrQ5ZoG3KnjBsGjM_c6DlI_f8BpGrYAlDvWjBxBjiB9DMxTvD0BhalGgE3UjG-D5V_HoE3T1I8DpSrJyDzShL0DpLvHoCpW3QsE5OzM8CjNvMyCjP9P-CjMhOsCjMtPsChLnPkC5MrTwChKxQgC3KnTkC9HnPwBxKjWiCxIlT2BjJpW6BpElLa,TRJ1|5428|-54942,301,119074|-5521,-1898|43|x3sDi1B4tnHziBoc5nBxpBkfpsBx_ButBnhCr1BmjBpzBrjB2V_f9jByU3eroBuVvgBvlBkShcvrB6S7dxdkLpSlgB2KnSvhBuJ9QnhB2H3OnemFpL5dwDnJ7c8BhHtaI1EtanB9C3ZzCjBnZ_DUlYlFmCnZ7GgE3T1G2DzV1IgE3TlJ2DhRpJmD_QtKmD_U5O-D3S_OwDnS3QuDjRzRmDnNnPuC_N3R0ClKhO-B7L3RmCrLtSkC1K7SgC5K5UgCxJ9T6BvI_SyBzJvX6BvCnGQ,TRJ1|4960|-54942,301,119074|-6115,-2146|42|53sDg0BstnHjgB8YvkBjkB0atnBt0BukBv2BhrBwchrBnqBia9nBrqBmY3lBtnB6U_gBvmBwS_dnlBmQ_avkBiOlY1jB8LtVvkBuK7TnfmH7OvnBwG1PtiB-DvL3XmBjG3aApFjgB3BlEnWtCrBjY5DFvbhGgCjV5F8C5X9HkExVzI4DnV_J4DhYnNoErS5LmDtR1MiD7NnLuCpWlU-DpO1OwC9OjR0CrN7QqClR7XiD3M1TmC_K5S-BvIpPwB5LtXiCxJrU2B7KrZ-B1EhJa,TRJ1|4648|-54942,301,119074|-6511,-2241|42|r4sDkzB0tnH7lBicjqBvxBuiBp0B51BojBl2BxyB-enwBxnBsWxjB5mBsU7gB1lBmShe3qB6S7fhlBuOrZxiB4LvVztBmNzZzgBsH3P7euFjNnjBqEzM3a-B9HtdS5GvfrB7E1e9C5CjY7DL1ZvFsBjYtG6CtXzHgE9VxI8DvUtJ2D9UhL2DjTzLuD1S9MqD9QlNgD5P3N6CxP7O6ChMzMkCtQlT-CjO_RwCxLnQiCpNpUsC5NtXuCzKvT-BjLtW-BxJ1U2B3J5N4BxD0DU,TRJ1|4102|-54942,301,119074|-7163,-2369|42|h6sD6xButnH9jBuYvmB7zBqhBj1Bh0Bsf5yBlvBuaxrB7nB6U_iBrtBgW1lBnwBoVtlBvqBwQne7kB2MnY_lBqL5WzwB2L3Z9dyF7N5fuE9MprBwDtO5aWjHndX7F3mBtD7E3d7Ef_azFUxXpGoCvXxH4DjdvLqF3V_JgE3U_K4DlT5LyD_SnNuDxR1NoDpQhO-C5PjP-CrOnP0C5O9Q2CtRxWmDtM1RqCnK1P8BhMhUmCpLvUkCxJzS2BhLnGiCnI8HwB9I2J0BAAA
 ]=],
 }
+
+st_shotsbystyle.masterykaiser = st_shotsbystyle.kaiser
 
 alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 alphabet_index = {}
@@ -5430,7 +5097,7 @@ function st_fire_skill()
 	task.spawn(function()
 		for i = 1, st_firecount do
 			pcall(function()
-				NET:FireServer(buffer.fromstring(buffers["base"]), {{skill}})
+				send_action(skill)
 			end)
 			if i < st_firecount then task.wait(st_fireduration / st_firecount) end
 		end
@@ -6201,9 +5868,7 @@ othersil:Toggle("Auto Steal Ball", "Automatically Attempts To Steal When Opponen
             tpos = targetHRP.Position 
             hrp.CFrame = CFrame.lookAt(pos, Vector3.new(tpos.X, pos.Y, tpos.Z)) 
 
-			local args = {
-    			buffer.fromstring(buffers["base"]),{{"tackle"}}}
-			NET:FireServer(unpack(args)) 
+			send_action("tackle")
 
         end) 
     end 
@@ -6381,14 +6046,6 @@ othersil:Toggle("IFrame Indicator", "Shows The I-Frame Status Of All Players. (G
     end
 end)
 
-othersil:Button("Fix Duplicate Ball", "I Don't Know If This Is Still An Issue But Removes Duplicate Balls If Existent.", function()
-    for _, obj in ipairs(workspace.Terrain:GetDescendants()) do
-        if obj:IsA("MeshPart") and obj.Name == "Ball" then
-            obj:Destroy()
-        end
-    end
-end)
-
 local bindKey = Enum.KeyCode.Y
 
 local formlessState = {
@@ -6430,22 +6087,13 @@ othersil:Toggle("Auto Formless", "Shidou Only Formless Macro.", function()
             local camSubject = Camera.CameraSubject
             local camCF = Camera.CFrame
             local flipped = camCF * CFrame.Angles(0, math.rad(180), 0)
+            local flickedUp = flipped * CFrame.Angles(math.rad(60), 0, 0)
 
             Camera.CameraType = Enum.CameraType.Scriptable
             Camera.CFrame = flipped
 
-            task.delay(0.1, function()
-                if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
-                    Camera.CameraSubject = LP.Character:FindFirstChildOfClass("Humanoid")
-                    Camera.CameraType = Enum.CameraType.Custom
-                else
-                    Camera.CameraSubject = camSubject
-                    Camera.CameraType = camType
-                end
-                hum.AutoRotate = true
-            end)
-
-            task.wait(0.15)
+            task.wait(0.05)
+            Camera.CFrame = flickedUp
 
             local anim = Instance.new("Animation")
             anim.AnimationId = "rbxassetid://76587445975710"
@@ -6456,10 +6104,18 @@ othersil:Toggle("Auto Formless", "Shidou Only Formless Macro.", function()
             local kickVec = vector.create(dir.X * 0.5, 1, dir.Z * 0.5)
 
             local remote = NET
-            remote:FireServer(buffer.fromstring(buffers["base"]), { { "kick", 25, false, kickVec } })
-            NET:FireServer(
-                buffer.fromstring(buffers["base"]), { { "skill1" } }
-            )
+            pcall(send_action, "kick", 0.2)
+            wait(0.2)
+            pcall(send_action, "skill1")
+
+            if LP.Character and LP.Character:FindFirstChildOfClass("Humanoid") then
+                Camera.CameraSubject = LP.Character:FindFirstChildOfClass("Humanoid")
+                Camera.CameraType = Enum.CameraType.Custom
+            else
+                Camera.CameraSubject = camSubject
+                Camera.CameraType = camType
+            end
+            hum.AutoRotate = true
         end)
     end
 end)
@@ -6507,24 +6163,15 @@ local function trigger()
     local camSubject = cam.CameraSubject
     local camCF = cam.CFrame
     local flipped = camCF * CFrame.Angles(0, math.rad(180), 0)
+    local flickedUp = flipped * CFrame.Angles(math.rad(60), 0, 0)
 
     cam.CameraType = Enum.CameraType.Scriptable
     cam.CFrame = flipped
 
-    task.delay(0.1, function()
-        if lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") then
-            cam.CameraSubject = lp.Character:FindFirstChildOfClass("Humanoid")
-            cam.CameraType = Enum.CameraType.Custom
-        else
-            cam.CameraSubject = camSubject
-            cam.CameraType = camType
-        end
-        if hum and hum.Parent then
-            hum.AutoRotate = true
-        end
-    end)
+    task.wait(0.05)
+    cam.CFrame = flickedUp
 
-    task.wait(0.15)
+    task.wait(0.1)
 
     local anim = Instance.new("Animation")
     anim.AnimationId = "rbxassetid://76587445975710"
@@ -6534,8 +6181,20 @@ local function trigger()
     local dir = hrp.CFrame.LookVector
     local kickVec = Vector3.new(dir.X * 0.5, 1, dir.Z * 0.5)
 
-    NET:FireServer(buffer.fromstring(buffers["base"]), { { "kick", 25, false, kickVec } })
-    NET:FireServer(buffer.fromstring(buffers["base"]), { { "skill1" } })
+    pcall(send_action, "kick", 0.2)
+    wait(0.2)
+    pcall(send_action, "skill1")
+
+    if lp.Character and lp.Character:FindFirstChildOfClass("Humanoid") then
+        cam.CameraSubject = lp.Character:FindFirstChildOfClass("Humanoid")
+        cam.CameraType = Enum.CameraType.Custom
+    else
+        cam.CameraSubject = camSubject
+        cam.CameraType = camType
+    end
+    if hum and hum.Parent then
+        hum.AutoRotate = true
+    end
 end
 
 local function makeDraggable(frame)
@@ -6642,13 +6301,7 @@ local function trigger()
     anim.AnimationId = "rbxassetid://76587445975710"
     hum:LoadAnimation(anim):Play()
 
-    local dir = hrp.CFrame.LookVector
-    local kickVec = Vector3.new(dir.X * 0.75, 0.65, dir.Z * 0.75)
-
-    NET:FireServer(
-        buffer.fromstring(buffers["base"]),
-        { { "kick", 28, false, kickVec } }
-    )
+    flick_camera_and_kick(hrp)
 end
 
 local function makeDraggable(frame)
@@ -6724,16 +6377,11 @@ end)
 
 mobilessss = maintab2:Folder("Mobile Simulation Features.", Color3.fromRGB(169, 5, 255), true)
 
-getgenv().MobileKeySystem = getgenv().MobileKeySystem or {
-    key = "",
-    buttons = {}
-}
+getgenv().MobileKeySystem = getgenv().MobileKeySystem or { key = "", buttons = {} }
 
 local function normalizeKey(key)
     if not key then return nil end
-
     key = tostring(key):gsub("%s+", ""):lower()
-
     local map = {
         leftalt = "LeftAlt",
         rightalt = "RightAlt",
@@ -6741,7 +6389,6 @@ local function normalizeKey(key)
         rightshift = "RightShift",
         leftctrl = "LeftControl",
         rightctrl = "RightControl",
-
         enter = "Return",
         returnkey = "Return",
         space = "Space",
@@ -6750,37 +6397,20 @@ local function normalizeKey(key)
         tab = "Tab",
         escape = "Escape",
     }
-
-    if map[key] then
-        return map[key]
-    end
-
-    if key:find("mouse") then
-        return nil
-    end
-
-    if #key == 1 and key:match("%a") then
-        return key:upper()
-    end
-
-    if key:match("^%d$") then
-        return key
-    end
-
+    if map[key] then return map[key] end
+    if key:find("mouse") then return nil end
+    if #key == 1 and key:match("%a") then return key:upper() end
+    if key:match("^%d$") then return key end
     return key:sub(1,1):upper() .. key:sub(2)
 end
 
 local function makeDraggable(frame)
     local dragging, dragInput, dragStart, startPos
-
     frame.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch then
-
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = input.Position
             startPos = frame.Position
-
             input.Changed:Connect(function()
                 if input.UserInputState == Enum.UserInputState.End then
                     dragging = false
@@ -6788,14 +6418,11 @@ local function makeDraggable(frame)
             end)
         end
     end)
-
     frame.InputChanged:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch then
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             dragInput = input
         end
     end)
-
     game:GetService("UserInputService").InputChanged:Connect(function(input)
         if input == dragInput and dragging then
             local delta = input.Position - dragStart
@@ -6826,11 +6453,10 @@ mobilessss:Button("Create Mobile PC Key", "Creates A Mobile PC Key.", function()
     btn.Size = UDim2.new(0, 60, 0, 60)
     btn.Position = UDim2.new(0.5, math.random(-150, 150), 0.5, math.random(-150, 150))
     btn.AnchorPoint = Vector2.new(0.5, 0.5)
-
     btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
     btn.BorderSizePixel = 0
     btn.Text = key
-	btn.Transparency = 0.4
+    btn.BackgroundTransparency = 0.4
     btn.TextColor3 = Color3.fromRGB(220, 220, 220)
     btn.Font = Enum.Font.GothamSemibold
     btn.TextSize = 20
@@ -6840,23 +6466,30 @@ mobilessss:Button("Create Mobile PC Key", "Creates A Mobile PC Key.", function()
     corner.CornerRadius = UDim.new(0, 8)
     corner.Parent = btn
 
-    btn.MouseEnter:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    local vim = game:GetService("VirtualInputManager")
+    local holding = false
+
+    btn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            if not holding then
+                holding = true
+                btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+                vim:SendKeyEvent(true, Enum.KeyCode[key], false, game)
+            end
+        end
     end)
 
-    btn.MouseLeave:Connect(function()
-        btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
-    end)
-
-    btn.Activated:Connect(function()
-        local vim = game:GetService("VirtualInputManager")
-        vim:SendKeyEvent(true, key, false, game)
-        task.wait()
-        vim:SendKeyEvent(false, key, false, game)
+    btn.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            if holding then
+                holding = false
+                btn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+                vim:SendKeyEvent(false, Enum.KeyCode[key], false, game)
+            end
+        end
     end)
 
     makeDraggable(btn)
-
     table.insert(getgenv().MobileKeySystem.buttons, sg)
 end)
 
@@ -6978,6 +6611,66 @@ misctab:Toggle("Enable All Dubs / Voicelines", "Enables Dub Voicelines For All S
         Text = sts and "Enabled." or "Disabled.",
         Duration = 1
     })
+end)
+
+misctab:Label("Features To Fix In Game Bugs That May Occur.")
+
+local vs = {void_y = 2, interval = 0.1, id = 0}
+local lp = game:GetService("Players").LocalPlayer
+
+local function notify(text)
+	game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Void Bug Fix", Text = text, Duration = 3})
+end
+
+local function attach(char)
+	vs.root, vs.hum, vs.last = nil, nil, nil
+	local id = vs.id
+	task.spawn(function()
+		local root, hum = char:WaitForChild("HumanoidRootPart", 10), char:WaitForChild("Humanoid", 10)
+		if id == vs.id and root and hum then vs.root, vs.hum = root, hum end
+	end)
+end
+
+misctab:Toggle("Void Bug Fix", "Protects Against Teleport To Void Bug / Scripts, Disables Permanent Break Ball.", function(state)
+	if state == nil then state = not vs.on end
+	vs.on = state
+	vs.id += 1
+	if vs.conn then vs.conn:Disconnect() vs.conn = nil end
+	vs.root, vs.hum, vs.last = nil, nil, nil
+	if not state then return notify("Disabled.") end
+
+	local id, logged = vs.id, 0
+	vs.conn = lp.CharacterAdded:Connect(attach)
+	if lp.Character then attach(lp.Character) end
+
+	task.spawn(function()
+		while vs.id == id do
+			local root, hum = vs.root, vs.hum
+			if root and root.Parent and hum.Health > 0 then
+				if root.Position.Y < vs.void_y then
+					if vs.last then
+						root.CFrame = vs.last
+						root.AssemblyLinearVelocity = Vector3.zero
+						root.AssemblyAngularVelocity = Vector3.zero
+						task.wait(0.5)
+					end
+				elseif os.clock() - logged >= 0.25 and hum.FloorMaterial ~= Enum.Material.Air then
+					logged, vs.last = os.clock(), root.CFrame
+				end
+			end
+			task.wait(vs.interval)
+		end
+	end)
+
+	notify("Enabled.")
+end)
+
+misctab:Button("Fix Duplicate Ball", "I Don't Know If This Is Still An Issue But Removes Duplicate Balls If Existent.", function()
+    for _, obj in ipairs(workspace.Terrain:GetDescendants()) do
+        if obj:IsA("MeshPart") and obj.Name == "Ball" then
+            obj:Destroy()
+        end
+    end
 end)
 
 misctab:Label("Emotes.")
@@ -7374,7 +7067,7 @@ function steal_ball_13582()
                 task.wait(0.5)
                 if goal_farm_blocked_71093() then return end
                 root.CFrame = o_ball.CFrame
-                NET:FireServer(unpack({buffer.fromstring(buffers["base"]), {{"tackle"}}}))
+                send_action("tackle")
             end
         end
     end
@@ -7465,7 +7158,7 @@ function start_goal_farm_97462()
 
                     task.wait(0.175)
                     if goal_farm_blocked_71093() then return end
-                    NET:FireServer("base", {{"kick", 50, false, vector.create(0, 1, 0)}})
+                    send_action("kick")
 
                     firePacketsIfNear()
                 end
@@ -7599,7 +7292,7 @@ function start_auto_kick_61927(recover_first)
         local look = root.CFrame.LookVector
         local power = getgenv().automatickickingpower or 22
 
-        NET:FireServer("base", {{"kick", power, false, vector.create(look.X, look.Y, look.Z)}})
+        send_action("kick")
     end)
 end
 
@@ -7659,7 +7352,7 @@ function enter_safety_18603()
 
         task.wait(0.3)
         if sequence_stale_75384(id) then return end
-        NET:FireServer("base", {{"kick", 1, false, vector.create(0, 1, 0)}})
+        send_action("kick")
 
         task.wait(0.3)
         if sequence_stale_75384(id) then return end
