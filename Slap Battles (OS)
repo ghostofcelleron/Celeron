@@ -570,11 +570,15 @@ getgenv().legitslapaura = {
 	max_distance = 12,
 	y_block_min = 314,
 	y_block_max = 350,
-	flick_tween_time = 0.02,
-	flick_tween_jitter = 0.003,
-	flick_return_time = 0.1,
-	anim_lead_time = 0.025,
-	remote_delay = 0.04,
+	flick_tween_time = 0.04,
+	flick_tween_jitter = 0.005,
+	flick_return_time = 0.055,
+	align_responsiveness = 400,
+	wide_flick_angle = 120,
+	wide_flick_time_mult = 0.75,
+	wide_flick_responsiveness_mult = 1.25,
+	anim_lead_time = 0.015,
+	remote_delay = 0.03,
 	pause_animation_id = "16102747569",
 	pause_duration = 15,
 	paused_until = 0,
@@ -953,8 +957,35 @@ combat:Toggle("Slap Aura (Legit)", function()
 			local original_auto_rotate = humanoid.AutoRotate
 			humanoid.AutoRotate = false
 
+			local attachment = Instance.new("Attachment")
+			attachment.Name = "legitslapaura_attachment"
+			attachment.Parent = my_root
+
+			local align = Instance.new("AlignOrientation")
+			align.Name = "legitslapaura_align"
+			align.Mode = Enum.OrientationAlignmentMode.OneAttachment
+			align.Attachment0 = attachment
+			align.MaxTorque = math.huge
+			align.Responsiveness = cfg.align_responsiveness
+			align.RigidityEnabled = false
+			align.CFrame = original_rotation
+			align.Parent = my_root
+
 			local jitter = cfg.flick_tween_jitter
 			local flick_time = math.max(cfg.flick_tween_time + math.random() * jitter, 0.001)
+
+			local aim_look = get_aim_rotation(my_root, torso).LookVector
+			local current_look = original_rotation.LookVector
+			local flat_current = Vector3.new(current_look.X, 0, current_look.Z)
+			local flat_aim = Vector3.new(aim_look.X, 0, aim_look.Z)
+			if flat_current.Magnitude > 0.001 and flat_aim.Magnitude > 0.001 then
+				local dot = math.clamp(flat_current.Unit:Dot(flat_aim.Unit), -1, 1)
+				local angle = math.deg(math.acos(dot))
+				if angle > cfg.wide_flick_angle then
+					flick_time = math.max(flick_time * cfg.wide_flick_time_mult, 0.001)
+					align.Responsiveness = cfg.align_responsiveness * cfg.wide_flick_responsiveness_mult
+				end
+			end
 
 			local state = {
 				get_goal = function()
@@ -970,8 +1001,10 @@ combat:Toggle("Slap Aura (Legit)", function()
 				if not my_root.Parent then return end
 				local alpha = math.clamp((os.clock() - state.phase_start) / state.phase_duration, 0, 1)
 				local goal = state.get_goal()
-				my_root.CFrame = CFrame.new(my_root.Position) * state.from_rotation:Lerp(goal, alpha)
-				my_root.AssemblyAngularVelocity = Vector3.zero
+				align.CFrame = goal
+				if is_shiftlock_active() then
+					my_root.CFrame = CFrame.new(my_root.Position) * state.from_rotation:Lerp(goal, alpha)
+				end
 			end)
 
 			task.wait(flick_time)
@@ -1000,6 +1033,8 @@ combat:Toggle("Slap Aura (Legit)", function()
 			end
 
 			game:GetService("RunService"):UnbindFromRenderStep(step_name)
+			align:Destroy()
+			attachment:Destroy()
 			if humanoid.Parent then
 				humanoid.AutoRotate = original_auto_rotate
 			end
@@ -1223,6 +1258,7 @@ game.StarterGui:SetCore("SendNotification", {Title="Extra Life", Text="Extra Lif
 end)
 
 getgenv().AutoClickTycoonEnabled = false
+local tycoonConnection = nil
 
 glovespecifics:Toggle("Auto Click Tycoon (Must Be Near.)", function()
 	getgenv().AutoClickTycoonEnabled = not getgenv().AutoClickTycoonEnabled
@@ -1233,44 +1269,22 @@ glovespecifics:Toggle("Auto Click Tycoon (Must Be Near.)", function()
 		Duration = 3
 	})
 
-	if getgenv().AutoClickTycoonEnabled then
-		game:GetService("RunService").RenderStepped:Connect(function()
-			if not getgenv().AutoClickTycoonEnabled then return end
-
-			local helper = game:GetService("Workspace"):FindFirstChild("ÅTycoon" .. game:GetService("Players").LocalPlayer.Name)
-			if not helper then return end
-
-			local clickPart = helper:FindFirstChild("Click")
-			if not clickPart then return end
-
-			local screenPoint = game:GetService("Workspace").CurrentCamera:WorldToViewportPoint(clickPart.Position)
-			game:GetService("VirtualInputManager"):SendMouseButtonEvent(screenPoint.X, screenPoint.Y, 0, true, game, 0)
-			game:GetService("VirtualInputManager"):SendMouseButtonEvent(screenPoint.X, screenPoint.Y, 0, false, game, 0)
-		end)
+	if tycoonConnection then
+		tycoonConnection:Disconnect()
+		tycoonConnection = nil
 	end
-end)
 
-glovespecifics:Button("One Million Buses (Very Blatant, Equip Bus.)", function()
-	getgenv().BusSpamStart = tick()
-	getgenv().BusSpamLast = 0
+	if getgenv().AutoClickTycoonEnabled then
+		local player = game:GetService("Players").LocalPlayer
+		tycoonConnection = game:GetService("RunService").Heartbeat:Connect(function()
+			local helper = workspace:FindFirstChild("ÅTycoon" .. player.Name)
+			local clickPart = helper and helper:FindFirstChild("Click")
+			local clickDetector = clickPart and clickPart:FindFirstChildOfClass("ClickDetector")
 
-	game:GetService("RunService").Heartbeat:Connect(function()
-		if tick() - getgenv().BusSpamStart >= 3 then return end
-		if tick() - getgenv().BusSpamLast >= 0.0001 then
-			getgenv().BusSpamLast = tick()
-			game:GetService("ReplicatedStorage"):WaitForChild("busmoment"):FireServer()
-		end
-	end)
-
-	task.wait(2)
-
-	if typeof(game.PlaceId) == "number" and typeof(game.JobId) == "string" and game:GetService("Players").LocalPlayer then
-		print("Rejoining current server...")
-		print("PlaceId:", game.PlaceId)
-		print("JobId:", game.JobId)
-		game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, game.JobId, game:GetService("Players").LocalPlayer)
-	else
-		print("Failed to get current server info or player.")
+			if clickDetector then
+				fireclickdetector(clickDetector)
+			end
+		end)
 	end
 end)
 
@@ -1358,29 +1372,6 @@ glovespecifics:Toggle("Bind Muck (Binds To Y.)", function()
 		Text = muckBindEnabled and "Enabled." or "Disabled.",
 		Duration = 3
 	})
-end)
-
-glovespecifics:Button("Crash / Lag Server (Req. Glovel)", function()
-local GlovelFunc = game:GetService("ReplicatedStorage"):WaitForChild("GlovelFunc")
-local RunService = game:GetService("RunService")
-
-local startTime = os.clock()
-local duration = 30
-local connections = {}
-
-for i = 1, 25 do
-    task.spawn(function()
-        local conn
-        conn = RunService.Heartbeat:Connect(function()
-            if os.clock() - startTime > duration then
-                conn:Disconnect()
-                return
-            end
-            GlovelFunc:InvokeServer()
-        end)
-        table.insert(connections, conn)
-    end)
-end
 end)
 
 getgenv().AntiFlingEnabled = false
@@ -1725,6 +1716,20 @@ for _, part in ipairs(game:GetService("Workspace"):WaitForChild("EasterHuntEggs"
 end
 end)
 
+otherexps:Button("Instant Escape Run (Useful For RUN Glove Obtainment.)", function()
+for _, v in workspace:GetChildren() do
+	if v:IsA("Model") and v.Name:match("'s Labyrinth$") and v:FindFirstChild("Doors") then
+		for _, d in v.Doors:GetChildren() do
+			local p = d:FindFirstChild("EXIT") and d.EXIT:FindFirstChild("Part")
+			if p and p:IsA("BasePart") and p.Transparency == 0 then
+				game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = p.CFrame * CFrame.new(0, -12, 8)
+				return
+			end
+		end
+	end
+end
+end)
+
 otherexps:Button("Instant Obtain Bob (Req. Counter + Replica)", function()
 loadstring(game:HttpGet("https://scriptblox.com/raw/UPDATE-Slap-Battles-Instant-Bob-open-source-read-description-228161"))()
 end)
@@ -1777,7 +1782,33 @@ game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Arena.Pla
 end)
 
 misctab:Button("Retro Obby", function()
-local p=game.Players.LocalPlayer;p.CharacterAdded:Connect(function(c)c:WaitForChild("Humanoid").Died:Connect(function()game.SoundService:FindFirstChild("ObbyMusic"):Destroy()end)end)local s=game.StarterPlayer.StarterPlayerScripts.LegacyClient.RetroHandler.Handle.ObbyMusic:Clone()s.Parent=game.SoundService;s:Play() if not workspace:FindFirstChild("RetroObbyMap")then game.ReplicatedStorage.Assets.Retro.Map.RetroObbyMap:Clone().Parent=workspace end;(p.Character or p.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart").CFrame=CFrame.new(-16873,-1,4775)
+	local p = game.Players.LocalPlayer
+
+	local old = game.SoundService:FindFirstChild("ObbyMusic")
+	if old then old:Destroy() end
+
+	local s = game.StarterPlayer.StarterPlayerScripts.LegacyClient.RetroHandler.Handle.ObbyMusic:Clone()
+	s.Parent = game.SoundService
+	s:Play()
+
+	if not workspace:FindFirstChild("RetroObbyMap") then
+		game.ReplicatedStorage.Assets.Retro.Map.RetroObbyMap:Clone().Parent = workspace
+	end
+
+	local char = p.Character or p.CharacterAdded:Wait()
+	local hum = char:WaitForChild("Humanoid")
+	char:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(-16873, -1, 4775)
+
+	local conns = {}
+	local function stop()
+		for _, c in ipairs(conns) do c:Disconnect() end
+		if s.Parent then s:Destroy() end
+	end
+
+	table.insert(conns, hum.Died:Connect(stop))
+	table.insert(conns, hum.HealthChanged:Connect(function(h) if h <= 0 then stop() end end))
+	table.insert(conns, p.CharacterRemoving:Connect(stop))
+	table.insert(conns, char.AncestryChanged:Connect(function(_, parent) if not parent then stop() end end))
 end)
 
 misctab:Button("Debug Room", function()
@@ -3341,7 +3372,7 @@ game:GetService("StarterGui"):SetCore("SendNotification", {
 })
 end)
 
-run_farm:Textbox("Run Kill Farm (Set Username To Main, See Info For Instructions.)", function(v)
+run_farm:Textbox("Run Kill Farm (Set Username To Main, Instructions In Info.)", function(v)
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
@@ -3401,7 +3432,6 @@ wait(4)
 end
 end)
 
-
 run_farm:Toggle("Spam Run Ability (Very Blatant.)", function(v)
 	getgenv().spam_run = v
 	notify("Spam Run Ability", v and "Enabled." or "Disabled.")
@@ -3433,7 +3463,7 @@ obby_farm:Button("Place Parts Set-Up (Use Before Auto Place Parts.)", function()
 game.Players.LocalPlayer.Character:PivotTo(CFrame.new(270, 13, 252))
 end)
 
-obby_farm:Toggle("Auto Place Parts", function(v)
+obby_farm:Toggle("Auto Place Parts (Use On Main Account.)", function(v)
 	getgenv().auto_place_parts = v
 	notify("Auto Place Parts", v and "Enabled." or "Disabled.")
 end)
@@ -3442,16 +3472,15 @@ task.spawn(function()
 while true do
 	if not getgenv().auto_place_parts then task.wait(0.1) continue end
 local args = {
-	CFrame.new(270.023193359375, 16.503047943115234, 245.49522399902344, 0.9999936819076538, -2.8143032348992847e-10, -0.0035624837037175894, 4.036686349767615e-12, 1, -7.786525202391203e-08, 0.0035624837037175894, 7.786474043314229e-08, 0.9999936819076538),
-	4
+	CFrame.new(270.01995849609375, 10.75301742553711, 245.49563598632812, 0.9999952912330627, -1.7709214650274419e-10, -0.003066718578338623, -2.8302447191430602e-11, 1, -6.697531773625087e-08, 0.003066718578338623, 6.697509036257543e-08, 0.9999952912330627),
+	2
 }
 game:GetService("ReplicatedStorage"):WaitForChild("GeneralAbility"):FireServer(unpack(args))
 wait(2.5)
 end
 end)
 
-
-obby_farm:Button("Obby Kill Brick Farm", function()
+obby_farm:Button("Obby Kill Brick Farm (Use On Alt Account.)", function()
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 local LocalPlayer = Players.LocalPlayer
@@ -3766,7 +3795,6 @@ shard_farm:Textbox("Shard Snipe Farm (Set Username To Main.)", function(v)
     task.spawn(teleportLoop)
 end)
 
-
 voodoo_farm = farmtab:Folder("Voodoo Farm.", Color3.fromRGB(41, 156, 158), true)
 voodoo_farm:Label("Voodoo Farm: Silent, Teleport To Baseplate.")
 
@@ -3798,7 +3826,6 @@ while true do
     task.wait(10)
 end
 end)
-
 
 voodoo_farm:Toggle("Voodoo Multi-Farm (Alt Account.)", function(v)
 	getgenv().voodoo_alt = v
@@ -3843,6 +3870,301 @@ while true do
 end
 end)
 
+stalker_farm = farmtab:Folder("Stalker Farm.", Color3.fromRGB(41, 156, 158), true)
+stalker_farm:Label("Stalker Farm: Silent, Teleport To Baseplate.")
+
+getgenv().ghcap = getgenv().ghcap or {}
+local cap = getgenv().ghcap
+
+local function notify(text)
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Fetch Stalker Remote",
+		Text = text,
+		Duration = 3
+	})
+end
+
+getgenv().stalkerh = function()
+	if not cap.remote then return notify("nothing has been captured. use above feature.") end
+	return pcall(cap.remote.FireServer, cap.remote, table.unpack(cap.args, 1, cap.args.n))
+end
+
+stalker_farm:Button("Fetch Stalker Remote (Quest #2)", "Click Before Hitting Someone With Speed Boost, Click Again To Cancel.", function()
+	if cap.capturing then
+		cap.capturing = false
+		return notify("cancelled cuz u clicked it again.")
+	end
+
+	if not cap.hooked then
+		if not (hookmetamethod and getnamecallmethod) then
+			return notify("yooooo ur executor kinda homeless.")
+		end
+
+		local old
+		old = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+			if cap.capturing
+				and getnamecallmethod() == "FireServer"
+				and typeof(self) == "Instance"
+				and self.Name == "GeneralHit"
+				and not checkcaller() then
+				cap.capturing = false
+				cap.remote, cap.args = self, table.pack(...)
+				task.spawn(notify, "stalker remote obtained. enable the stalker slap farm.")
+			end
+			return old(self, ...)
+		end))
+		cap.hooked = true
+	end
+
+	cap.capturing = true
+	notify("waiting for hit remote... (land a hit after speed boost.)")
+end)
+
+local running = false
+local run_id = 0
+
+stalker_farm:Toggle("Auto Slap (Main Account.)", function()
+	running = not running
+	run_id += 1
+	local id = run_id
+
+	if running then
+		task.spawn(function()
+			while running and run_id == id do
+				for _ = 1, 5 do
+					if not (running and run_id == id) then return end
+					local fire = getgenv().stalkerh
+					if fire then fire() end
+					task.wait(0.575)
+				end
+				task.wait(2)
+			end
+		end)
+	end
+
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Auto Slap",
+		Text = running and "Enabled." or "Disabled.",
+		Duration = 3
+	})
+end)
+
+local stalker_farm_state = {
+	enabled = false,
+	connection = nil,
+	reference_position = Vector3.new(150000, 228, 150000)
+}
+
+function stalker_farm_state.get_closest_to_reference()
+	local players = game:GetService("Players")
+	local closest_root, shortest_distance = nil, math.huge
+
+	for _, player in ipairs(players:GetPlayers()) do
+		local target_root = player ~= players.LocalPlayer
+			and player.Character
+			and player.Character:FindFirstChild("HumanoidRootPart")
+		if target_root then
+			local distance = (target_root.Position - stalker_farm_state.reference_position).Magnitude
+			if distance < shortest_distance then
+				shortest_distance = distance
+				closest_root = target_root
+			end
+		end
+	end
+
+	return closest_root
+end
+
+function stalker_farm_state.step()
+	local character = game:GetService("Players").LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local target_root = stalker_farm_state.get_closest_to_reference()
+	if not (root and target_root) then return end
+
+	local in_front = target_root.Position + target_root.CFrame.LookVector * 4 + Vector3.new(0, 2, 0)
+	root.CFrame = CFrame.new(in_front, target_root.Position)
+	root.Anchored = false
+	root.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+	root.AssemblyLinearVelocity = Vector3.zero
+end
+
+stalker_farm:Toggle("Stalker Farm (Alt Account, Use In Arena.)", function(v)
+	stalker_farm_state.enabled = v and true or false
+
+	if stalker_farm_state.enabled and not stalker_farm_state.connection then
+		stalker_farm_state.connection = game:GetService("RunService").Heartbeat:Connect(stalker_farm_state.step)
+	elseif not stalker_farm_state.enabled and stalker_farm_state.connection then
+		stalker_farm_state.connection:Disconnect()
+		stalker_farm_state.connection = nil
+	end
+end)
+
+acrobat_farm = farmtab:Folder("Acrobat Farm.", Color3.fromRGB(41, 156, 158), true)
+acrobat_farm:Label("Acrobat Farm: Silent, Teleport To Baseplate.")
+
+local asl = {
+	players = game:GetService("Players"),
+	rs = game:GetService("ReplicatedStorage"),
+	starter_gui = game:GetService("StarterGui"),
+
+	burst_count = 5,
+	interval = 0.575,
+	burst_rest = 2,
+	roll_lead = 0.001,
+
+	running = false,
+	run_id = 0,
+	home_cframe = nil
+}
+
+asl.lp = asl.players.LocalPlayer
+
+function asl.get_root()
+	local char = asl.lp.Character
+	return char and char:FindFirstChild("HumanoidRootPart")
+end
+
+function asl.get_nearest()
+	local root = asl.get_root()
+	if not root then return nil end
+
+	local nearest, nearest_dist = nil, math.huge
+	for _, p in ipairs(asl.players:GetPlayers()) do
+		local pchar = p.Character
+		local proot = pchar and pchar:FindFirstChild("HumanoidRootPart")
+		local phum = pchar and pchar:FindFirstChildOfClass("Humanoid")
+		if p ~= asl.lp and proot and phum and phum.Health > 0 then
+			local d = (proot.Position - root.Position).Magnitude
+			if d < nearest_dist then
+				nearest, nearest_dist = pchar, d
+			end
+		end
+	end
+	return nearest
+end
+
+acrobat_farm:Toggle("Auto Slap (Main Account.)", function(state)
+	if state == nil then
+		asl.running = not asl.running
+	else
+		asl.running = state
+	end
+
+	asl.run_id += 1
+	local id = asl.run_id
+
+	if not asl.running then
+		asl.home_cframe = nil
+		asl.starter_gui:SetCore("SendNotification", {Title = "Auto Slap", Text = "Disabled.", Duration = 3})
+		return
+	end
+
+	local start_root = asl.get_root()
+	if not start_root then
+		asl.running = false
+		asl.starter_gui:SetCore("SendNotification", {Title = "Auto Slap", Text = "No Character Found.", Duration = 3})
+		return
+	end
+	asl.home_cframe = start_root.CFrame
+
+	task.spawn(function()
+		while asl.running and asl.run_id == id do
+			local root = asl.get_root()
+			if root and asl.home_cframe then
+				root.CFrame = asl.home_cframe
+			end
+			task.wait()
+		end
+	end)
+
+	task.spawn(function()
+		while asl.running and asl.run_id == id do
+			if asl.get_nearest() then
+				local burst_start = os.clock() + asl.roll_lead
+
+				for i = 1, asl.burst_count do
+					local roll_delay = math.max(burst_start + (i - 1) * asl.interval - asl.roll_lead - os.clock(), 0)
+					task.delay(roll_delay, function()
+						local roll = asl.rs:FindFirstChild("Roll")
+						if roll and asl.running and asl.run_id == id then
+							roll:FireServer()
+						end
+					end)
+				end
+
+				for i = 1, asl.burst_count do
+					if not (asl.running and asl.run_id == id) then return end
+
+					local fire_at = burst_start + (i - 1) * asl.interval
+					task.wait(math.max(fire_at - os.clock(), 0))
+					if not (asl.running and asl.run_id == id) then return end
+
+					local target = asl.get_nearest()
+					local arm = target and (target:FindFirstChild("Right Arm") or target:FindFirstChild("HumanoidRootPart"))
+					local remote = asl.rs:FindFirstChild("AcHit")
+					if arm and remote then
+						remote:FireServer(arm)
+					end
+				end
+				task.wait(asl.burst_rest)
+			else
+				task.wait(0.1)
+			end
+		end
+	end)
+
+	asl.starter_gui:SetCore("SendNotification", {Title = "Auto Slap", Text = "Enabled.", Duration = 3})
+end)
+
+local acrobat_farm_state = {
+	enabled = false,
+	connection = nil,
+	reference_position = Vector3.new(150000, 228, 150000)
+}
+
+function acrobat_farm_state.get_closest_to_reference()
+	local players = game:GetService("Players")
+	local closest_root, shortest_distance = nil, math.huge
+
+	for _, player in ipairs(players:GetPlayers()) do
+		local target_root = player ~= players.LocalPlayer
+			and player.Character
+			and player.Character:FindFirstChild("HumanoidRootPart")
+		if target_root then
+			local distance = (target_root.Position - acrobat_farm_state.reference_position).Magnitude
+			if distance < shortest_distance then
+				shortest_distance = distance
+				closest_root = target_root
+			end
+		end
+	end
+
+	return closest_root
+end
+
+function acrobat_farm_state.step()
+	local character = game:GetService("Players").LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local target_root = acrobat_farm_state.get_closest_to_reference()
+	if not (root and target_root) then return end
+
+	local in_front = target_root.Position + target_root.CFrame.LookVector * 4 + Vector3.new(0, 2, 0)
+	root.CFrame = CFrame.new(in_front, target_root.Position)
+	root.Anchored = false
+	root.CustomPhysicalProperties = PhysicalProperties.new(0, 0, 0, 0, 0)
+	root.AssemblyLinearVelocity = Vector3.zero
+end
+
+acrobat_farm:Toggle("Acrobat Farm (Alt Account, Use In Arena.)", function(v)
+	acrobat_farm_state.enabled = v and true or false
+
+	if acrobat_farm_state.enabled and not acrobat_farm_state.connection then
+		acrobat_farm_state.connection = game:GetService("RunService").Heartbeat:Connect(acrobat_farm_state.step)
+	elseif not acrobat_farm_state.enabled and acrobat_farm_state.connection then
+		acrobat_farm_state.connection:Disconnect()
+		acrobat_farm_state.connection = nil
+	end
+end)
 
 other_scripts = farmtab:Folder("Other Scripts.", Color3.fromRGB(41, 156, 158), true)
 other_scripts:Label("Useful Scripts, Not Made By Me.")
@@ -7373,7 +7695,33 @@ game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = workspace.Arena.Pla
 end)
 
 teletab:Button("Retro Obby", function()
-local p=game.Players.LocalPlayer;p.CharacterAdded:Connect(function(c)c:WaitForChild("Humanoid").Died:Connect(function()game.SoundService:FindFirstChild("ObbyMusic"):Destroy()end)end)local s=game.StarterPlayer.StarterPlayerScripts.LegacyClient.RetroHandler.Handle.ObbyMusic:Clone()s.Parent=game.SoundService;s:Play() if not workspace:FindFirstChild("RetroObbyMap")then game.ReplicatedStorage.Assets.Retro.Map.RetroObbyMap:Clone().Parent=workspace end;(p.Character or p.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart").CFrame=CFrame.new(-16873,-1,4775)
+	local p = game.Players.LocalPlayer
+
+	local old = game.SoundService:FindFirstChild("ObbyMusic")
+	if old then old:Destroy() end
+
+	local s = game.StarterPlayer.StarterPlayerScripts.LegacyClient.RetroHandler.Handle.ObbyMusic:Clone()
+	s.Parent = game.SoundService
+	s:Play()
+
+	if not workspace:FindFirstChild("RetroObbyMap") then
+		game.ReplicatedStorage.Assets.Retro.Map.RetroObbyMap:Clone().Parent = workspace
+	end
+
+	local char = p.Character or p.CharacterAdded:Wait()
+	local hum = char:WaitForChild("Humanoid")
+	char:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(-16873, -1, 4775)
+
+	local conns = {}
+	local function stop()
+		for _, c in ipairs(conns) do c:Disconnect() end
+		if s.Parent then s:Destroy() end
+	end
+
+	table.insert(conns, hum.Died:Connect(stop))
+	table.insert(conns, hum.HealthChanged:Connect(function(h) if h <= 0 then stop() end end))
+	table.insert(conns, p.CharacterRemoving:Connect(stop))
+	table.insert(conns, char.AncestryChanged:Connect(function(_, parent) if not parent then stop() end end))
 end)
 
 teletab:Button("Baseplate", function()
@@ -8760,7 +9108,7 @@ StarterGui:SetCore("SendNotification", {
 })
 setclipboard("https://discord.gg/mFusYUmyry")
 end)
-else
+else    
 local StarterGui = game:GetService("StarterGui")
 StarterGui:SetCore("SendNotification", {
     Title = "Not Supported",
