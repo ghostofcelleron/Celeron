@@ -2631,7 +2631,7 @@ bounty_farm:Label("Bounty Slap Farm: Recommended To Use In Small Servers.")
 bounty_farm:Button("Bounty Farm Info", function()
 game:GetService("StarterGui"):SetCore("SendNotification", {
 	Title = "Bounty Farm";
-	Text = "Each Alt Must Have Bounty Equipped And Bounty Farm Enabled. You Must Enter Username Of All Alts To Set Which Ones To Kill.";
+	Text = "Each Alt Must Have Bounty Equipped And Bounty Farm Enabled. Enter Usernames Of All Alts Separated By Commas (e.g. alt1, alt2, alt3).";
 	Duration = 15;
 })
 wait(1.5)
@@ -2642,11 +2642,21 @@ game:GetService("StarterGui"):SetCore("SendNotification", {
 })
 end)
 
-local bounty_listener = {target_name = "", last_fire = -math.huge, cooldown = 60}
+local bounty_listener = {targets = {}, last_fire = {}, cooldown = 60}
 
-bounty_farm:Textbox("Bounty Farm (Set Username To Alt, Use Default Glove.)", function(v)
-	bounty_listener.target_name = v
-	bounty_listener.last_fire = -math.huge
+bounty_farm:Textbox("Bounty Farm (Alt Usernames Separated By Commas, Use Default Glove.)", function(v)
+	local list = {}
+	local seen = {}
+	for name in string.gmatch(v or "", "[^,%s]+") do
+		local key = string.lower(name)
+		if not seen[key] then
+			seen[key] = true
+			table.insert(list, name)
+		end
+	end
+	bounty_listener.targets = list
+	bounty_listener.last_fire = {}
+	notify("Bounty Farm", "Tracking " .. #list .. " alt(s).")
 end)
 
 bounty_farm:Toggle("Bounty Slap Farm (Use On Alt Account, Kill Alt To Claim Slaps.)", function(v)
@@ -2728,16 +2738,22 @@ task.spawn(function()
 
 	while getgenv().bounty_listener_id == listener_run_id do
 		task.wait(0.1)
-		local target_name = bounty_listener.target_name
-		if target_name ~= "" then
-			local bounty_value = read_bounty(target_name)
-			if bounty_value and bounty_value >= 1000 and os.clock() - bounty_listener.last_fire >= bounty_listener.cooldown then
-				task.wait(3)
-				for _ = 1, 3 do
-					if slap_attempt(target_name) then break end
-					task.wait(0.3)
+
+		local targets = table.clone(bounty_listener.targets)
+		for _, target_name in ipairs(targets) do
+			if getgenv().bounty_listener_id ~= listener_run_id then break end
+
+			local last_fire = bounty_listener.last_fire[target_name] or -math.huge
+			if os.clock() - last_fire >= bounty_listener.cooldown then
+				local bounty_value = read_bounty(target_name)
+				if bounty_value and bounty_value >= 1000 then
+					task.wait(3)
+					for _ = 1, 3 do
+						if slap_attempt(target_name) then break end
+						task.wait(0.3)
+					end
+					bounty_listener.last_fire[target_name] = os.clock()
 				end
-				bounty_listener.last_fire = os.clock()
 			end
 		end
 	end
@@ -2814,11 +2830,24 @@ task.spawn(function()
 
 		if bounty_value and bounty_value >= 1000 and character and character ~= handled and os.clock() - last_reset > 65 then
 			handled = character
-			last_reset = os.clock()
-			task.wait(10)
-			if alive() and getgenv().bounty_autoreset_on and local_player.Character == character then
-				local ok, err = pcall(run_reset, character)
-				if not ok then notify("Bounty Auto Reset", tostring(err)) end
+
+			local was_ragdolled = false
+			while alive() and getgenv().bounty_autoreset_on and local_player.Character == character and character.Parent do
+				local flag = character:FindFirstChild("Ragdolled")
+				if flag ~= nil and flag.Value == true then
+					was_ragdolled = true
+					break
+				end
+				task.wait(0.05)
+			end
+
+			if was_ragdolled then
+				task.wait(2)
+				if alive() and getgenv().bounty_autoreset_on and local_player.Character == character then
+					last_reset = os.clock()
+					local ok, err = pcall(run_reset, character)
+					if not ok then notify("Bounty Auto Reset", tostring(err)) end
+				end
 			end
 		end
 	end
