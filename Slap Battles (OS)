@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local slapbattles = 6403373529
 local slapbattles2 = 124596094333302
 local slapbattles3 = 9015014224
+local slapbattles4 = 78262906459073
 local slapbattlesks = 11520107397
 local slaproyale = 9431156611
 local slaproyalewaiting = 9426795465
@@ -39,7 +40,7 @@ local function notify(title, text, duration)
 	end)
 end
 
-if currentPlaceId == slapbattles or currentPlaceId == slapbattles2 or currentPlaceId == slapbattles3 then
+if currentPlaceId == slapbattles or currentPlaceId == slapbattles2 or currentPlaceId == slapbattles3 or currentPlaceId == slapbattles4 then
 
 local ui = loadstring(game:HttpGet("https://raw.githubusercontent.com/Daffy734/code/refs/heads/main/yep"))()
 
@@ -1264,78 +1265,12 @@ combat:Toggle("Glove Triggerbot", function()
 	})
 end)
 
-glovespecifics = maintab:Folder("Glove Specific Features.", Color3.fromRGB(41, 156, 158), true)
-glovespecifics:Label("Glove Specific Features.")
-
-local autoRhythmEnabled = false
-local barStates = {}
-
-glovespecifics:Toggle("Auto Rhythm", function()
-	autoRhythmEnabled = not autoRhythmEnabled
-	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "Auto Rhythm",
-		Text = autoRhythmEnabled and "Enabled." or "Disabled.",
-		Duration = 2
-	})
-end)
-
-game:GetService("RunService").RenderStepped:Connect(function()
-	if not autoRhythmEnabled then return end
-
-	local player = game:GetService("Players").LocalPlayer
-	local gui = player:FindFirstChild("PlayerGui")
-	if not gui then return end
-
-	local rhythm = gui:FindFirstChild("Rhythm")
-	if not rhythm then return end
-
-	local main = rhythm:FindFirstChild("MainFrame")
-	if not main then return end
-
-	local pointer = main:FindFirstChild("Pointer")
-	local bars = main:FindFirstChild("Bars")
-	if not pointer or not bars then return end
-
-	for _, bar in ipairs(bars:GetChildren()) do
-		if bar:IsA("Frame") and bar.Name ~= "BarHit" then
-			local id = bar:GetDebugId(5)
-			local aPos, aSize = pointer.AbsolutePosition, pointer.AbsoluteSize
-			local bPos, bSize = bar.AbsolutePosition, bar.AbsoluteSize
-
-			local nowOverlapping = not (
-				aPos.X + aSize.X < bPos.X or
-				aPos.X > bPos.X + bSize.X or
-				aPos.Y + aSize.Y < bPos.Y or
-				aPos.Y > bPos.Y + bSize.Y
-			)
-
-			if nowOverlapping and not barStates[id] then
-				barStates[id] = true
-				local clickPos = aPos + (aSize / 2)
-				game:GetService("VirtualInputManager"):SendMouseButtonEvent(clickPos.X, clickPos.Y, 0, true, game, 0)
-				game:GetService("VirtualInputManager"):SendMouseButtonEvent(clickPos.X, clickPos.Y, 0, false, game, 0)
-			elseif not nowOverlapping then
-				barStates[id] = false
-			end
-		end
-	end
-end)
-
-glovespecifics:Button("Indestructible Tycoon", function()
-(game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(17860, -107, -3536))
-
-game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
-wait(0.05)
-game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
-task.wait(0.2)
-game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
-wait(0.05)
-game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
-end)
+glovereqfeats = maintab:Folder("Glove Required Features.", Color3.fromRGB(41, 156, 158), true)
+glovereqfeats:Label("Glove Required Features.")
 
 local stop_portal_block
 
-glovespecifics:Toggle("Block Arena Portal (Req. Fort, Use In Arena.)", function(v)
+glovereqfeats:Toggle("Block Arena Portal (1075 Slaps, Equip Fort.)", "This Method Is Prone To The 'Man I'm Dead' Emote.", function(v)
 	notify("Block Arena Portal", v and "Enabled." or "Disabled.")
 
 	if stop_portal_block then
@@ -1457,11 +1392,117 @@ glovespecifics:Toggle("Block Arena Portal (Req. Fort, Use In Arena.)", function(
 	end
 end)
 
-glovespecifics:Button("Invisibility (666 Slaps, Use In Lobby.)", function()
+local stop_portal_block_v2
+
+glovereqfeats:Toggle("Block Arena Portal V2 (19500 Slaps, Equip Architect.)", "This Method Is Susceptible To Emotes That Clip Through Walls.", function(v)
+	notify("Block Arena Portal V2", v and "Enabled." or "Disabled.")
+
+	if stop_portal_block_v2 then
+		stop_portal_block_v2()
+		stop_portal_block_v2 = nil
+	end
+	if not v then return end
+
+	local player = game.Players.LocalPlayer
+	local remote = game:GetService("ReplicatedStorage"):WaitForChild("GeneralAbility")
+	local entry = CFrame.new(-1310, 330, -7)
+	local hold = CFrame.new(17860, -107, -3536)
+	local spot = CFrame.new(-1299.714, 328.043, 5.687) * CFrame.fromOrientation(0.0000, 1.5898, 0.0000)
+	local changed = {}
+	local float
+
+	local function get_root()
+		local char = player.Character
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 then
+			return char:FindFirstChild("HumanoidRootPart")
+		end
+	end
+
+	local function in_arena()
+		local model = workspace:FindFirstChild(player.Name)
+		local flag = model and model:FindFirstChild("isInArena")
+		return get_root() ~= nil and flag ~= nil and flag.Value == true
+	end
+
+	local function release()
+		if float then
+			float:Destroy()
+			float = nil
+		end
+		for part in pairs(changed) do
+			part.CanCollide = true
+		end
+		table.clear(changed)
+	end
+
+	local function wait_in_arena(duration)
+		local start = os.clock()
+		while os.clock() - start < duration do
+			if not in_arena() then return false end
+			task.wait()
+		end
+		return in_arena()
+	end
+
+	local noclip = game:GetService("RunService").Stepped:Connect(function()
+		if not in_arena() then return end
+		for _, part in ipairs(player.Character:GetDescendants()) do
+			if part:IsA("BasePart") and part.CanCollide then
+				changed[part] = true
+				part.CanCollide = false
+			end
+		end
+	end)
+
+	local thread = task.spawn(function()
+		while true do
+			if not in_arena() then
+				release()
+				local root = get_root()
+				if root then
+					root.CFrame = entry
+				end
+				task.wait(0.5)
+				continue
+			end
+
+			local root = get_root()
+			if not float or float.Parent ~= root then
+				release()
+				float = Instance.new("BodyVelocity")
+				float.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+				float.Velocity = Vector3.zero
+				float.Parent = root
+			end
+
+			root.CFrame = spot
+			root.AssemblyLinearVelocity = Vector3.zero
+
+			if wait_in_arena(0.5) then
+				remote:FireServer()
+
+				if wait_in_arena(0.5) then
+					get_root().CFrame = hold
+					wait_in_arena(29)
+				end
+			end
+		end
+	end)
+
+	stop_portal_block_v2 = function()
+		task.cancel(thread)
+		noclip:Disconnect()
+		release()
+	end
+end)
+
+glovereqfeats:Button("Invisibility (666 Slaps, Use In Lobby.)", function()
 local p = game.Players.LocalPlayer
 local rs, vim, ws = game:GetService("ReplicatedStorage"), game:GetService("VirtualInputManager"), game:GetService("Workspace")
 local cam, char = ws.CurrentCamera, p.Character or p.CharacterAdded:Wait()
 local old = p.leaderstats.Glove.Value
+if old == "Ghost" then return rs:WaitForChild("Ghostinvisibilityactivated"):FireServer() end
 
 local hrp = char.HumanoidRootPart
 local orig = hrp.CFrame
@@ -1485,7 +1526,7 @@ cam.CameraType = Enum.CameraType.Custom
 game.StarterGui:SetCore("SendNotification", {Title="Invisibilty Given", Text="Invisibilty Given.", Duration=3})
 end)
 
-glovespecifics:Button("Movable Diamond (34K Slaps, Use In Lobby.)", function()
+glovereqfeats:Button("Movable Diamond (34K Slaps, Use In Lobby.)", function()
 local p = game.Players.LocalPlayer
 local rs = game:GetService("ReplicatedStorage")
 local vim = game:GetService("VirtualInputManager")
@@ -1569,7 +1610,7 @@ local rockmode = rs:FindFirstChild("Rockmode")
 if rockmode then rockmode:FireServer() end
 end)
 
-glovespecifics:Button("Extra Life (34K Slaps, Use In Lobby.)", function()
+glovereqfeats:Button("Extra Life (34K Slaps, Use In Lobby.)", function()
 local p = game.Players.LocalPlayer
 local rs, vim, ws = game:GetService("ReplicatedStorage"), game:GetService("VirtualInputManager"), game:GetService("Workspace")
 local cam, char = ws.CurrentCamera, p.Character or p.CharacterAdded:Wait()
@@ -1597,7 +1638,7 @@ cam.CameraType = Enum.CameraType.Custom
 game.StarterGui:SetCore("SendNotification", {Title="Extra Life", Text="Extra Life Given.", Duration=3})
 end)
 
-glovespecifics:Button("Pushable Moyai (Req. Mastered Moyai.)", function()
+glovereqfeats:Button("Pushable Moyai (Req. Mastered Moyai.)", function()
 local pathfinding_service = game:GetService("PathfindingService"); local character = game.Players.LocalPlayer.Character; local humanoid = character.Humanoid; local root_part = character.HumanoidRootPart; local target_position = Vector3.new(-75.764839172363281, -5.172858715057373, 60.101028442382812); local look_vector = Vector3.new(-0.55731207132339478, -2.7370239408242014e-08, 0.8303031325340271); local path = pathfinding_service:CreatePath({AgentCanJump = true}); local computed = pcall(function() path:ComputeAsync(root_part.Position, target_position) end); local waypoints = (computed and path.Status == Enum.PathStatus.Success) and path:GetWaypoints() or {}; for _, waypoint in waypoints do if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end; humanoid:MoveTo(waypoint.Position); humanoid.MoveToFinished:Wait() end; humanoid:MoveTo(target_position); humanoid.MoveToFinished:Wait(); if (root_part.Position - target_position).Magnitude < 3 then root_part.CFrame = CFrame.lookAlong(target_position, look_vector) end
 game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
 wait(0.05)
@@ -1608,6 +1649,64 @@ wait(0.05)
 game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
 wait(0.3)
 local pathfinding_service = game:GetService("PathfindingService"); local character = game.Players.LocalPlayer.Character; local humanoid = character.Humanoid; local root_part = character.HumanoidRootPart; local target_position = Vector3.new(-79.52862548828125, -5.172858715057373, 63.253189086914062); local look_vector = Vector3.new(-0.46937203407287598, 2.7538741065313843e-08, 0.88300049304962158); local path = pathfinding_service:CreatePath({AgentCanJump = true}); local computed = pcall(function() path:ComputeAsync(root_part.Position, target_position) end); local waypoints = (computed and path.Status == Enum.PathStatus.Success) and path:GetWaypoints() or {}; for _, waypoint in waypoints do if waypoint.Action == Enum.PathWaypointAction.Jump then humanoid.Jump = true end; humanoid:MoveTo(waypoint.Position); humanoid.MoveToFinished:Wait() end; humanoid:MoveTo(target_position); humanoid.MoveToFinished:Wait(); if (root_part.Position - target_position).Magnitude < 3 then root_part.CFrame = CFrame.lookAlong(target_position, look_vector) end
+end)
+
+
+glovespecifics = maintab:Folder("Miscellaneous Features.", Color3.fromRGB(41, 156, 158), true)
+glovespecifics:Label("Miscellaneous Features.")
+
+local autoRhythmEnabled = false
+local barStates = {}
+
+glovespecifics:Toggle("Auto Rhythm", function()
+	autoRhythmEnabled = not autoRhythmEnabled
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Auto Rhythm",
+		Text = autoRhythmEnabled and "Enabled." or "Disabled.",
+		Duration = 2
+	})
+end)
+
+game:GetService("RunService").RenderStepped:Connect(function()
+	if not autoRhythmEnabled then return end
+
+	local player = game:GetService("Players").LocalPlayer
+	local gui = player:FindFirstChild("PlayerGui")
+	if not gui then return end
+
+	local rhythm = gui:FindFirstChild("Rhythm")
+	if not rhythm then return end
+
+	local main = rhythm:FindFirstChild("MainFrame")
+	if not main then return end
+
+	local pointer = main:FindFirstChild("Pointer")
+	local bars = main:FindFirstChild("Bars")
+	if not pointer or not bars then return end
+
+	for _, bar in ipairs(bars:GetChildren()) do
+		if bar:IsA("Frame") and bar.Name ~= "BarHit" then
+			local id = bar:GetDebugId(5)
+			local aPos, aSize = pointer.AbsolutePosition, pointer.AbsoluteSize
+			local bPos, bSize = bar.AbsolutePosition, bar.AbsoluteSize
+
+			local nowOverlapping = not (
+				aPos.X + aSize.X < bPos.X or
+				aPos.X > bPos.X + bSize.X or
+				aPos.Y + aSize.Y < bPos.Y or
+				aPos.Y > bPos.Y + bSize.Y
+			)
+
+			if nowOverlapping and not barStates[id] then
+				barStates[id] = true
+				local clickPos = aPos + (aSize / 2)
+				game:GetService("VirtualInputManager"):SendMouseButtonEvent(clickPos.X, clickPos.Y, 0, true, game, 0)
+				game:GetService("VirtualInputManager"):SendMouseButtonEvent(clickPos.X, clickPos.Y, 0, false, game, 0)
+			elseif not nowOverlapping then
+				barStates[id] = false
+			end
+		end
+	end
 end)
 
 getgenv().AutoClickTycoonEnabled = false
@@ -1682,7 +1781,6 @@ task.spawn(function()
 	end)
 end)
 
-
 glovespecifics:Toggle("Bind Rhythm (Binds To E, Equip Rhythm.)", function(v)
 	getgenv().bind_rhythm = v
 	notify("Bind Rhythm", v and "Enabled." or "Disabled.")
@@ -1698,33 +1796,16 @@ task.spawn(function()
 	end)
 end)
 
+glovespecifics:Button("Indestructible Tycoon", function()
+(game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait()):WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(17860, -107, -3536))
 
-local muckBindEnabled = false
-local muckConnection = nil
-
-glovespecifics:Toggle("Bind Muck (Binds To Y.)", function()
-	muckBindEnabled = not muckBindEnabled
-
-	if muckBindEnabled and not muckConnection then
-		muckConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
-			if gameProcessed then return end
-			if input.KeyCode == Enum.KeyCode.Y then
-				local event = ReplicatedStorage:WaitForChild("Events"):WaitForChild("Muck")
-				if event then
-					event:FireServer()
-				end
-			end
-		end)
-	elseif not muckBindEnabled and muckConnection then
-		muckConnection:Disconnect()
-		muckConnection = nil
-	end
-
-	game:GetService("StarterGui"):SetCore("SendNotification", {
-		Title = "Muck Bind",
-		Text = muckBindEnabled and "Enabled." or "Disabled.",
-		Duration = 3
-	})
+game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
+wait(0.05)
+game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
+task.wait(0.2)
+game:GetService("VirtualInputManager"):SendKeyEvent(true, Enum.KeyCode.E, false, game)
+wait(0.05)
+game:GetService("VirtualInputManager"):SendKeyEvent(false, Enum.KeyCode.E, false, game)
 end)
 
 getgenv().AntiFlingEnabled = false
@@ -2265,7 +2346,7 @@ slap_farm:Label("Slap Farming: Recommended To Teleport To Baseplate.")
 slap_farm:Button("Slap Farm Info", function()
 game:GetService("StarterGui"):SetCore("SendNotification", {
 	Title = "Slap Farm";
-	Text = "Dual: 5K/hour\nDual + 2X: 11K/hour\nDual + 2X + VIP: 22K/hour";
+	Text = "Dual: 5K/hour\nDual + 2X: 7.5K/hour\nDual + 2X + VIP: 12.8K/hour";
 	Duration = 10;
 })
 end)
@@ -2546,6 +2627,20 @@ end)
 
 bounty_farm = farmtab:Folder("Bounty Slap Farm.", Color3.fromRGB(41, 156, 158), true)
 bounty_farm:Label("Bounty Slap Farm: Recommended To Use In Small Servers.")
+
+bounty_farm:Button("Bounty Farm Info", function()
+game:GetService("StarterGui"):SetCore("SendNotification", {
+	Title = "Bounty Farm";
+	Text = "Each Alt Must Have Bounty Equipped And Bounty Farm Enabled. You Must Enter Username Of All Alts To Set Which Ones To Kill.";
+	Duration = 15;
+})
+wait(1.5)
+game:GetService("StarterGui"):SetCore("SendNotification", {
+	Title = "Bounty Farm";
+	Text = "1 Alt: 19-20K/hr, 2 Alts: 38-40k/hr, 3 Alts: 57-60k/hr, 4 Alts: 76k-100k/hr, 5 Alts: 95-100k/hr.";
+	Duration = 15;
+})
+end)
 
 local bounty_listener = {target_name = "", last_fire = -math.huge, cooldown = 60}
 
@@ -4194,8 +4289,9 @@ end)
 task.spawn(function()
 while true do
 	if not getgenv().spam_shard then task.wait(0.1) continue end
+    wait(0.5)
 game:GetService("ReplicatedStorage").Shards:FireServer()
-wait(3.75)
+wait(7.5)
 end
 end)
 
@@ -5023,18 +5119,6 @@ acrobat_farm:Toggle("Acrobat Farm (Alt Account, Use In Arena.)", function(v)
 		acrobat_farm_state.connection:Disconnect()
 		acrobat_farm_state.connection = nil
 	end
-end)
-
-
-
-other_scripts = farmtab:Folder("Other Scripts.", Color3.fromRGB(41, 156, 158), true)
-other_scripts:Label("Useful Scripts, Not Made By Me.")
-other_scripts:Button("UBH (Badge Obtaining Hub, Use At Your Own Risk.)", function()
-loadstring(game:HttpGet('https://raw.githubusercontent.com/Pro666Pro/UltimateBadgeHub/main/main.lua'))()
-end)
-
-other_scripts:Button("Mastery Farming GUI (Mastery Farming, Use At Your Own Risk.)", function()
-loadstring(game:HttpGet("https://raw.githubusercontent.com/vyxonq-dev/obfuscator-samples/main/VM%20Compressed/Unknown/f4bf981c68b9d80c.lua"))()
 end)
 
 helptab:Button("Copy Owner Discord Username", function()
@@ -5978,6 +6062,8 @@ a:Toggle("Infinite Jump", function()
 	})
 end)
 
+b:Label("Slap Aura: This Is Stupidly Blatant, You Might Get Banned Using This.")
+
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -6054,6 +6140,334 @@ end)
 b:Slider("Slap Aura Radius", 0, 0, 20, 0.5, function(v)
 	slapaura.radius = v
 end)
+
+b:Label("Legit Slap Aura: Recommended If You Want A Lower Chance Of Bans.")
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+local SlapRemote = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Slap")
+
+local srslapaura = {
+	enabled = false,
+	connection = nil,
+	radius = 9,
+	cooldown = 0.5,
+	lastFire = 0,
+	busy = false,
+	flick_time = 0.04,
+	flick_jitter = 0.005,
+	flick_return_time = 0.055,
+	wide_flick_angle = 120,
+	wide_flick_time_mult = 0.75,
+	anim_lead_time = 0.015,
+	remote_delay = 0.03,
+	anim_id = "rbxassetid://13526154547",
+	track_cache = setmetatable({}, { __mode = "k" }),
+	show_ring = false,
+	ring_connection = nil,
+	ring_folder = nil,
+	ring_adornment = nil
+}
+
+local function is_shiftlock_active()
+	return UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter
+end
+
+local function is_ragdolled()
+	local model = workspace:FindFirstChild(LocalPlayer.Name)
+	if not model then return false end
+	local flag = model:FindFirstChild("Ragdolled")
+	if flag and flag:IsA("ValueBase") then
+		return flag.Value == true
+	end
+	return model:GetAttribute("Ragdolled") == true
+end
+
+local function has_glove()
+	local char = LocalPlayer.Character
+	return char ~= nil and char:FindFirstChildOfClass("Tool") ~= nil
+end
+
+local function get_aim_rotation(my_root, target)
+	local direction = Vector3.new(target.Position.X - my_root.Position.X, 0, target.Position.Z - my_root.Position.Z)
+	if direction.Magnitude < 0.001 then
+		return my_root.CFrame.Rotation
+	end
+	return CFrame.lookAt(Vector3.zero, direction)
+end
+
+local function get_camera_rotation(fallback_rotation)
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return fallback_rotation
+	end
+	local look = camera.CFrame.LookVector
+	local flat_look = Vector3.new(look.X, 0, look.Z)
+	if flat_look.Magnitude < 0.001 then
+		return fallback_rotation
+	end
+	return CFrame.lookAt(Vector3.zero, flat_look)
+end
+
+local function play_slap_animation(humanoid)
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+
+	local track = srslapaura.track_cache[animator]
+	if not track then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = srslapaura.anim_id
+		track = animator:LoadAnimation(anim)
+		track.Looped = false
+		track.Priority = Enum.AnimationPriority.Action4
+		srslapaura.track_cache[animator] = track
+	end
+
+	track:Play()
+end
+
+local function get_ring_parent()
+	local ok, ui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and ui then
+		return ui
+	end
+	return game:GetService("CoreGui")
+end
+
+local function get_ground_offset(humanoid, my_root)
+	if humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return -(humanoid.HipHeight + my_root.Size.Y / 2)
+	end
+	return -3
+end
+
+local function destroy_ring()
+	if srslapaura.ring_connection then
+		srslapaura.ring_connection:Disconnect()
+		srslapaura.ring_connection = nil
+	end
+	if srslapaura.ring_folder then
+		srslapaura.ring_folder:Destroy()
+		srslapaura.ring_folder = nil
+		srslapaura.ring_adornment = nil
+	end
+end
+
+local function create_ring()
+	destroy_ring()
+
+	local folder = Instance.new("Folder")
+	folder.Name = "srslapaura_legit_ring"
+	folder.Parent = get_ring_parent()
+
+	local adornment = Instance.new("CylinderHandleAdornment")
+	adornment.Height = 0.05
+	adornment.Color3 = Color3.fromRGB(255, 255, 255)
+	adornment.Transparency = 0.35
+	adornment.AlwaysOnTop = false
+	adornment.ZIndex = 1
+	adornment.Parent = folder
+
+	srslapaura.ring_folder = folder
+	srslapaura.ring_adornment = adornment
+
+	srslapaura.ring_connection = RunService.RenderStepped:Connect(function()
+		local char = LocalPlayer.Character
+		local my_root = char and char:FindFirstChild("HumanoidRootPart")
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if not (my_root and humanoid) then
+			adornment.Adornee = nil
+			return
+		end
+
+		local radius = math.max(srslapaura.radius, 0.5)
+		adornment.Adornee = my_root
+		adornment.Radius = radius
+		adornment.InnerRadius = math.max(radius - 0.3, 0)
+		adornment.CFrame = CFrame.new(0, get_ground_offset(humanoid, my_root), 0) * CFrame.Angles(math.rad(90), 0, 0)
+	end)
+end
+
+local function getClosestPlayer(radius)
+	local myChar = LocalPlayer.Character
+	local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+	if not myRoot then return nil end
+
+	local closest, closestDist = nil, radius
+
+	for _, player in ipairs(Players:GetPlayers()) do
+		if player ~= LocalPlayer and player.Character then
+			local root = player.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				local dist = (root.Position - myRoot.Position).Magnitude
+				if dist <= closestDist then
+					closestDist = dist
+					closest = player
+				end
+			end
+		end
+	end
+
+	return closest
+end
+
+local function yaw_error(my_root, goal)
+	local current = my_root.CFrame.LookVector
+	local flat_current = Vector3.new(current.X, 0, current.Z)
+	local flat_goal = Vector3.new(goal.LookVector.X, 0, goal.LookVector.Z)
+	if flat_current.Magnitude < 0.001 or flat_goal.Magnitude < 0.001 then
+		return 0
+	end
+	flat_current, flat_goal = flat_current.Unit, flat_goal.Unit
+	return math.atan2(flat_current:Cross(flat_goal).Y, flat_current:Dot(flat_goal))
+end
+
+local function do_flick_slap(my_root, humanoid, target_root, limb)
+	srslapaura.busy = true
+
+	local original_auto_rotate = humanoid.AutoRotate
+	humanoid.AutoRotate = false
+
+	pcall(play_slap_animation, humanoid)
+	if srslapaura.anim_lead_time > 0 then
+		task.wait(srslapaura.anim_lead_time)
+	end
+
+	local original_rotation = my_root.CFrame.Rotation
+
+	local flick_time = math.max(srslapaura.flick_time + math.random() * srslapaura.flick_jitter, 0.001)
+
+	local aim_look = get_aim_rotation(my_root, target_root).LookVector
+	local current_look = original_rotation.LookVector
+	local flat_current = Vector3.new(current_look.X, 0, current_look.Z)
+	local flat_aim = Vector3.new(aim_look.X, 0, aim_look.Z)
+	if flat_current.Magnitude > 0.001 and flat_aim.Magnitude > 0.001 then
+		local dot = math.clamp(flat_current.Unit:Dot(flat_aim.Unit), -1, 1)
+		local angle = math.deg(math.acos(dot))
+		if angle > srslapaura.wide_flick_angle then
+			flick_time = math.max(flick_time * srslapaura.wide_flick_time_mult, 0.001)
+		end
+	end
+
+	local state = {
+		get_goal = function()
+			return get_aim_rotation(my_root, target_root)
+		end,
+		phase_start = os.clock(),
+		phase_duration = flick_time
+	}
+
+	local step_name = "srslapaura_legit_orientation"
+	RunService:BindToRenderStep(step_name, Enum.RenderPriority.Camera.Value + 1, function(dt)
+		if not my_root.Parent then return end
+		local remaining = math.max(state.phase_duration - (os.clock() - state.phase_start), dt)
+		local spin = yaw_error(my_root, state.get_goal()) / remaining
+		local ang = my_root.AssemblyAngularVelocity
+		my_root.AssemblyAngularVelocity = Vector3.new(ang.X, spin, ang.Z)
+	end)
+
+	task.wait(flick_time)
+
+	if srslapaura.remote_delay > 0 then
+		task.wait(srslapaura.remote_delay)
+	end
+
+	if limb and limb.Parent and has_glove() and not is_ragdolled() then
+		SlapRemote:FireServer(limb)
+	end
+
+	if my_root.Parent then
+		state.get_goal = function()
+			if is_shiftlock_active() then
+				return get_camera_rotation(original_rotation)
+			end
+			return original_rotation
+		end
+		state.phase_start = os.clock()
+		state.phase_duration = math.max(srslapaura.flick_return_time, 0.001)
+		task.wait(srslapaura.flick_return_time)
+	end
+
+	RunService:UnbindFromRenderStep(step_name)
+
+	if my_root.Parent then
+		local ang = my_root.AssemblyAngularVelocity
+		my_root.AssemblyAngularVelocity = Vector3.new(ang.X, 0, ang.Z)
+	end
+	if humanoid.Parent then
+		humanoid.AutoRotate = original_auto_rotate
+	end
+
+	srslapaura.busy = false
+end
+
+b:Toggle("Slap Aura (Legit)", function()
+	srslapaura.enabled = not srslapaura.enabled
+
+	if srslapaura.enabled and not srslapaura.connection then
+		srslapaura.connection = RunService.Heartbeat:Connect(function()
+			if srslapaura.busy then return end
+
+			local now = tick()
+			if now - srslapaura.lastFire < srslapaura.cooldown then
+				return
+			end
+
+			if is_ragdolled() then return end
+			if not has_glove() then return end
+
+			local char = LocalPlayer.Character
+			local my_root = char and char:FindFirstChild("HumanoidRootPart")
+			local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+			if not (my_root and humanoid) then return end
+
+			local targetPlayer = getClosestPlayer(srslapaura.radius)
+			if not targetPlayer or not targetPlayer.Character then return end
+
+			local limb =
+				targetPlayer.Character:FindFirstChild("Right Leg")
+				or targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+
+			local target_root = targetPlayer.Character:FindFirstChild("HumanoidRootPart") or limb
+
+			if limb and target_root then
+				srslapaura.lastFire = now
+				task.spawn(do_flick_slap, my_root, humanoid, target_root, limb)
+			end
+		end)
+	elseif not srslapaura.enabled and srslapaura.connection then
+		srslapaura.connection:Disconnect()
+		srslapaura.connection = nil
+	end
+
+	StarterGui:SetCore("SendNotification", {
+		Title = "Slap Aura (Legit)",
+		Text = srslapaura.enabled and "Enabled." or "Disabled.",
+		Duration = 3
+	})
+end)
+
+b:Toggle("Legit Slap Aura Radius", function()
+	srslapaura.show_ring = not srslapaura.show_ring
+
+	if srslapaura.show_ring then
+		create_ring()
+	else
+		destroy_ring()
+	end
+end)
+
+b:Slider("Legit Slap Aura Range", 9.5, 6, 13, 0.5, function(v)
+	srslapaura.radius = v
+end)
+
+b:Label("Hitbox Expanding Feature.")
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
