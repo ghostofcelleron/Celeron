@@ -1226,6 +1226,26 @@ combat:Textbox("Legit Slap Aura Range", "Sets Range That Legit Slap Aura Hits Fr
 		Duration = 3
 	})
 end)
+combat:Textbox("Legit Slap Aura Cooldown", "Sets Seconds Between Slaps, Minimum Is 0.375.", function(v)
+	local value = tonumber(v)
+	if not value or value <= 0 then
+		game:GetService("StarterGui"):SetCore("SendNotification", {
+			Title = "Slap Aura (Legit)",
+			Text = "Enter A Number Higher Than 0.",
+			Duration = 3
+		})
+		return
+	end
+
+	value = math.max(value, 0.15)
+
+	getgenv().legitslapaura.cooldown_time = value
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Slap Aura (Legit)",
+		Text = "Cooldown: " .. tostring(value) .. ".",
+		Duration = 3
+	})
+end)
 
 combat:Button("Godmode (Use In Lobby.)", "It's In The Name, Note That This Feature Breaks Some Glove Abilities.", function()
 local p = game.Players.LocalPlayer
@@ -1964,7 +1984,7 @@ protections:Toggle("Anti Void", "Lets You Stand Over The Void. This Is Bannable 
 		if not antivoidPart then
 			antivoidPart = Instance.new("Part")
 			antivoidPart.Name = "VoidProtection"
-			antivoidPart.Size = Vector3.new(99999, 1, 99999)
+			antivoidPart.Size = Vector3.new(999999, 1, 999999)
 			antivoidPart.Position = Vector3.new(15, -10, 6)
 			antivoidPart.Anchored = true
 			antivoidPart.Material = Enum.Material.Grass
@@ -2560,6 +2580,7 @@ carkeys_exploits:Button("Kick Player", "Kicks Selected Player. Must Be In Car Ke
 	if brazil then
 		brazil:Destroy()
 	end
+	wait(0.1)
 
 	if getgenv().seat_touch_platform then
 		getgenv().seat_touch_platform:Destroy()
@@ -2573,6 +2594,7 @@ carkeys_exploits:Button("Kick Player", "Kicks Selected Player. Must Be In Car Ke
 	platform.CFrame = CFrame.new(kick_coords.Position - Vector3.new(0, 2, 0))
 	platform.Parent = workspace
 	getgenv().seat_touch_platform = platform
+	wait(0.15)
 
 	local started = os.clock()
 	local lead_time = 0.1
@@ -2581,18 +2603,23 @@ carkeys_exploits:Button("Kick Player", "Kicks Selected Player. Must Be In Car Ke
 	local last_airborne = -math.huge
 	local connection
 
+	local finished = false
+
 	local function stop()
+		finished = true
 		connection:Disconnect()
 		getgenv().seat_touch_cleanup = nil
 	end
 
 	connection = run_service.Heartbeat:Connect(function()
+		if finished then return end
+
 		local occupant = get_car_occupant()
 		if occupant then
-        wait(0.1)
 			stop()
 			local victim = players:GetPlayerFromCharacter(occupant.Parent)
 			task.spawn(function()
+				task.wait(0.1)
 				tpto(kick_coords)
 				task.wait(0.25)
 				jump_out()
@@ -2728,8 +2755,8 @@ misctab:Button("Baseplate", function()
 	if not game:GetService("Workspace"):FindFirstChild("_TargetBaseplate") then
 		local p = Instance.new("Part")
 		p.Name = "_TargetBaseplate"
-		p.Size = Vector3.new(125000, 20, 125000)
-		p.Position = Vector3.new(150000, 228, 150000)
+		p.Size = Vector3.new(150000, 15000, 150000)
+		p.Position = Vector3.new(150000, 15000, 150000)
 		p.Anchored = true
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
@@ -2739,7 +2766,7 @@ misctab:Button("Baseplate", function()
 	end
 
 	(game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait())
-		:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(150000, 230, 150000))
+		:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(150000, 15003, 150000))
 end)
 
 misctab:Label("Other Features.")
@@ -2967,7 +2994,7 @@ local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
 local GeneralRemote = ReplicatedStorage:WaitForChild("GeneralHit")
 
-local targetPosition = Vector3.new(6500, 760, 4785)
+local targetPosition = Vector3.new(150000, 15003, 150000)
 local root = nil
 
 local function updateRoot()
@@ -3092,6 +3119,66 @@ slap_farm:Toggle("Slap Farm", "Use On Alt Account That Is Giving Slaps.", functi
 	floating = v and true or false
 end)
 
+slapple_farm = farmtab:Folder("Slapple Slap Farm.", Color3.fromRGB(41, 156, 158), true)
+slapple_farm:Label("Slapple Slap Farm: No Recommendations.")
+
+slapple_farm:Button("Slapple Farm Info", function()
+game:GetService("StarterGui"):SetCore("SendNotification", {
+	Title = "Slapple Farm";
+	Text = "Farming Range: 12.5K - 18K Slaps Per Hour.";
+	Duration = 10;
+})
+end)
+
+slapple_farm:Button("Slapple Slap Farm", "Click Button To Copy, Then Paste Into Text File In Auto Execute Folder.", function()
+setclipboard([==[
+if not game:IsLoaded() then game.Loaded:Wait() end
+
+local p = game.Players.LocalPlayer
+local c = p.Character or p.CharacterAdded:Wait()
+local head = c:WaitForChild("Head")
+local root = c:WaitForChild("HumanoidRootPart")
+local tp = workspace:WaitForChild("Lobby"):WaitForChild("Teleport1")
+
+firetouchinterest(head, tp, 0) task.wait(0.1) firetouchinterest(head, tp, 1)
+task.wait(0.5)
+
+for _, v in ipairs(workspace:WaitForChild("Arena"):WaitForChild("island5"):WaitForChild("Slapples"):GetDescendants()) do
+    if v:IsA("TouchTransmitter") then
+        firetouchinterest(root, v.Parent, 0)
+        firetouchinterest(root, v.Parent, 1)
+    end
+end
+task.wait(5)
+
+local http = game:GetService("HttpService")
+local ts = game:GetService("TeleportService")
+local url = "https://games.roblox.com/v1/games/" .. game.PlaceId .. "/servers/Public?sortOrder=Asc&limit=100"
+local tried = {}
+
+while true do
+    local ok, err = pcall(function()
+        local servers = http:JSONDecode(game:HttpGet(url)).data
+        for _, s in ipairs(servers) do
+            if s.id ~= game.JobId and not tried[s.id] and s.playing < s.maxPlayers then
+                tried[s.id] = true
+                ts:TeleportToPlaceInstance(game.PlaceId, s.id, p)
+                return
+            end
+        end
+        tried = {}
+    end)
+    if not ok then warn("Hop failed: " .. tostring(err)) end
+    task.wait(10)
+end
+]==])
+StarterGui:SetCore("SendNotification", {
+        Title = "Slapple Farm",
+        Text = "Copied To Clipboard.",
+        Duration = 3
+    })
+end)
+
 bounty_farm = farmtab:Folder("Bounty Slap Farm.", Color3.fromRGB(41, 156, 158), true)
 bounty_farm:Label("Bounty Slap Farm: Recommended To Use In Small Servers.")
 
@@ -3189,8 +3276,8 @@ task.spawn(function()
 		local torso, my_root = get_target_torso(name), get_my_root()
 		if not (torso and my_root) then return false end
 
-		for _ = 1, 3 do
-			my_root.CFrame = torso.CFrame * CFrame.new(0, 0, 3)
+		for _ = 1, 1 do
+			my_root.CFrame = torso.CFrame * CFrame.new(0, 0, 2)
 			pcall(function()
 				slap_remote:FireServer(torso)
 			end)
@@ -3380,7 +3467,7 @@ local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
-local targetPosition = Vector3.new(5000, 241, 4999)
+local targetPosition = Vector3.new(150000, 15003, 150000)
 local remote = ReplicatedStorage:WaitForChild("rob")
 local args = { false }
 
@@ -3732,7 +3819,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
-local targetPosition = Vector3.new(5000, 228, 5000)
+local targetPosition = Vector3.new(150000, 15003, 150000)
 
 RunService.Heartbeat:Connect(function()
 	if not getgenv().brick_multi_main then return end
@@ -5126,7 +5213,7 @@ firework_farm = farmtab:Folder("Firework Farm.", Color3.fromRGB(41, 156, 158), t
 firework_farm:Label("Firework Farm: Blatant, Use At Own Risk.")
 
 firework_farm:Button("Setup Firework Quest #1 Farm", function()
-game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(271, 13, 248)
+game.Players.LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(282, 13, 253)
 end)
 
 firework_farm:Toggle("Auto Firework Quest #1", function(v)
@@ -5162,7 +5249,7 @@ task.spawn(function()
             task.wait(5)
             local current_root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
             if current_root then
-                current_root.CFrame = CFrame.new(271, 13, 248)
+                current_root.CFrame = CFrame.new(282, 13, 251)
             end
             task.wait(wait_after_teleport)
         else
@@ -5727,7 +5814,7 @@ local RunService = game:GetService("RunService")
 local Players = game:GetService("Players")
 local LocalPlayer = Players.LocalPlayer
 
-local targetPosition = Vector3.new(5001, 241, 4951)
+local targetPosition = Vector3.new(150000, 15003, 150000)
 
 RunService.Heartbeat:Connect(function()
 	if not getgenv().ultra_multi_main then return end
@@ -9676,8 +9763,8 @@ teletab:Button("Baseplate", function()
 	if not game:GetService("Workspace"):FindFirstChild("_TargetBaseplate") then
 		local p = Instance.new("Part")
 		p.Name = "_TargetBaseplate"
-		p.Size = Vector3.new(125000, 20, 125000)
-		p.Position = Vector3.new(150000, 228, 150000)
+		p.Size = Vector3.new(150000, 15000, 150000)
+		p.Position = Vector3.new(150000, 15000, 150000)
 		p.Anchored = true
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
@@ -9687,7 +9774,7 @@ teletab:Button("Baseplate", function()
 	end
 
 	(game:GetService("Players").LocalPlayer.Character or game:GetService("Players").LocalPlayer.CharacterAdded:Wait())
-		:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(150000, 230, 150000))
+		:WaitForChild("HumanoidRootPart").CFrame = CFrame.new(Vector3.new(150000, 15003, 150000))
 end)
 
 farmtab:Label("Anti AFK: Useful For Certain Farms.")
@@ -9706,7 +9793,7 @@ farmtab:Label("Slap Farming: Recommended To Teleport To Baseplate.")
 farmtab:Button("Slap Farm Info", function()
 game:GetService("StarterGui"):SetCore("SendNotification", {
 	Title = "Slap Farm";
-	Text = "Dual: 5K/hour\nDual + 2X: 11K/hour\nDual + 2X + VIP: 22K/hour";
+	Text = "Dual: 5K/hour\nDual + 2X: 7.5K/hour\nDual + 2X + VIP: 12.8K/hour";
 	Duration = 10;
 })
 end)
@@ -9818,7 +9905,7 @@ local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
 local GeneralRemote = ReplicatedStorage:WaitForChild("GeneralHit")
 
-local targetPosition = Vector3.new(6500, 760, 4785)
+local targetPosition = Vector3.new(150000, 15003, 150000)
 local root = nil
 
 local function updateRoot()
@@ -9944,6 +10031,143 @@ farmtab:Toggle("Slap Farm (Alt Account, Use In Arena.)", function(v)
 end)
 
 farmtab:Label("Kill Farm: Recommended To Teleport Main To Baseplate.")
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
+
+local LocalPlayer = Players.LocalPlayer
+local autoslapenabled = false
+local cachedRemotes = {}
+local max_range = 50
+
+local function findEquippedGlove()
+    local character = LocalPlayer.Character
+    if not character then return nil end
+    for _, tool in ipairs(character:GetChildren()) do
+        if tool:IsA("Tool") then
+            return tool
+        end
+    end
+end
+
+local function getClosestPlayer()
+    local myChar = LocalPlayer.Character
+    local myRoot = myChar and myChar:FindFirstChild("HumanoidRootPart")
+    if not myRoot then return nil, math.huge end
+
+    local closest, dist = nil, math.huge
+    for _, player in ipairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            local targetRoot = player.Character:FindFirstChild("HumanoidRootPart")
+            local targetHumanoid = player.Character:FindFirstChildOfClass("Humanoid")
+            if targetRoot and targetHumanoid and targetHumanoid.Health <= 0 then
+                local mag = (targetRoot.Position - myRoot.Position).Magnitude
+                if mag < dist then
+                    dist = mag
+                    closest = player
+                end
+            end
+        end
+    end
+    return closest, dist
+end
+
+local function getTorso(character)
+    return character:FindFirstChild("Torso")
+        or character:FindFirstChild("UpperTorso")
+        or character:FindFirstChild("HumanoidRootPart")
+end
+
+local function findRelevantHitRemotes(gloveName)
+    if cachedRemotes[gloveName] then return cachedRemotes[gloveName] end
+
+    local nameLower = string.lower(gloveName or "")
+    local hits = {}
+
+    for _, obj in ipairs(ReplicatedStorage:GetDescendants()) do
+        if obj:IsA("RemoteEvent") then
+            local remoteLower = string.lower(obj.Name)
+            if remoteLower == nameLower .. "hi"
+            or (remoteLower:find(nameLower) and remoteLower:find("hit")) then
+                table.insert(hits, obj)
+            end
+        end
+    end
+
+    cachedRemotes[gloveName] = hits
+    return hits
+end
+
+local heartbeatConn
+local cooldown = false
+
+farmtab:Toggle("Auto Slap (Main Account.)", "Automatically Slaps Players If Health = 0. This Targets The Dead Alts To Bypass Kill Logs.", function()
+    autoslapenabled = not autoslapenabled
+
+    if autoslapenabled and not heartbeatConn then
+        heartbeatConn = RunService.Heartbeat:Connect(function()
+            if cooldown then return end
+
+            local targetPlayer, distance = getClosestPlayer()
+            if not (targetPlayer and targetPlayer.Character) or distance > max_range then return end
+            if not getTorso(targetPlayer.Character) then return end
+
+            local glove = findEquippedGlove()
+            local remotes = {}
+
+            if glove then
+                local foundRemotes = findRelevantHitRemotes(glove.Name)
+                if foundRemotes and #foundRemotes > 0 then
+                    remotes = foundRemotes
+                end
+            end
+
+            if #remotes == 0 then
+                for _, fallback in ipairs({"GeneralHit", "b", "KSHit"}) do
+                    local remote = ReplicatedStorage:FindFirstChild(fallback)
+                    if remote then
+                        table.insert(remotes, remote)
+                    end
+                end
+            end
+
+            cooldown = true
+            task.spawn(function()
+                local fired_any = false
+
+                for i = 1, 5 do
+                    if not autoslapenabled then break end
+
+                    local current_player, current_distance = getClosestPlayer()
+                    local current_torso = current_player and current_player.Character and getTorso(current_player.Character)
+                    if not current_torso or current_distance > max_range then break end
+
+                    for _, remote in ipairs(remotes) do
+                        remote:FireServer(current_torso)
+                    end
+                    fired_any = true
+                    task.wait(0.575)
+                end
+
+                if fired_any then
+                    task.wait(2)
+                end
+                cooldown = false
+            end)
+        end)
+    elseif not autoslapenabled and heartbeatConn then
+        heartbeatConn:Disconnect()
+        heartbeatConn = nil
+    end
+
+    StarterGui:SetCore("SendNotification", {
+        Title = "Auto Slap (Dead)",
+        Text = autoslapenabled and "Enabled." or "Disabled.",
+        Duration = 3
+    })
+end)
 
 farmtab:Textbox("Kill Farm (Set Username To Main, Use In Arena.)", function(v)
 local Players = game:GetService("Players")
