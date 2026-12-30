@@ -1,0 +1,435 @@
+local players = game:GetService("Players")
+local run_service = game:GetService("RunService")
+local user_input = game:GetService("UserInputService")
+local teleport_service = game:GetService("TeleportService")
+local http_service = game:GetService("HttpService")
+local player = players.LocalPlayer
+local pathfinding = game:GetService("PathfindingService")
+
+local trees = workspace:WaitForChild("Trees")
+
+local speed = 50
+local activations = 6
+local activate_delay = 0.7
+local ignore_count = 2
+local ring_radius = 6
+local ring_points = 12
+local hip_height = 3
+local step_height = 4
+local travel_timeout = 120
+local empty_confirm = 5
+local requeue_source = ""
+local max_visits = 2
+local visits = {}
+local max_float = 1.15
+local look_ahead = 5
+
+getgenv().winter_recent = getgenv().winter_recent or {}
+getgenv().winter_farming = false
+
+local empty_since = nil
+
+local function boost_streaming()
+	pcall(function()
+		replicatesignal(player.OverrideStreamRadii, 1000, 10000)
+	end)
+end
+
+boost_streaming()
+
+local function get_position(object)
+	if object:IsA("Model") then
+		return object:GetPivot().Position
+	elseif object:IsA("BasePart") then
+		return object.Position
+	end
+	return nil
+end
+
+local function is_recent(object)
+	for _, recent in ipairs(getgenv().winter_recent) do
+		if recent == object then
+			return true
+		end
+	end
+	return false
+end
+
+local function remember(object)
+	visits[object] = (visits[object] or 0) + 1
+	table.insert(getgenv().winter_recent, object)
+	while #getgenv().winter_recent > ignore_count do
+		table.remove(getgenv().winter_recent, 1)
+	end
+end
+
+local function find_closest_winter(root)
+	local closest, shortest = nil, math.huge
+	local backup, backup_distance = nil, math.huge
+	for _, object in ipairs(trees:GetChildren()) do
+		if string.sub(object.Name, 1, 9) == "IS_WINTER" and (visits[object] or 0) < max_visits then
+			local position = get_position(object)
+			if position then
+				local distance = (position - root.Position).Magnitude
+				if is_recent(object) then
+					if distance < backup_distance then
+						backup, backup_distance = object, distance
+					end
+				elseif distance < shortest then
+					closest, shortest = object, distance
+				end
+			end
+		end
+	end
+	return closest or backup
+end
+
+local function get_character_parts()
+	local char = player.Character
+	local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if char and humanoid and root and humanoid.Health > 0 then
+		return char, humanoid, root
+	end
+	return nil
+end
+
+local function server_hop()
+	local http = request or http_request or (syn and syn.request)
+	if not http then
+		return
+	end
+
+	local url = string.format("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100", game.PlaceId)
+	local ok, response = pcall(http, {Url = url, Method = "GET"})
+	if not (ok and response and response.Body) then
+		return
+	end
+
+	local decoded_ok, data = pcall(function()
+		return http_service:JSONDecode(response.Body)
+	end)
+	if not (decoded_ok and data and data.data) then
+		return
+	end
+
+	local candidates = {}
+	for _, server in ipairs(data.data) do
+		if server.id ~= game.JobId and server.playing < server.maxPlayers - 1 then
+			table.insert(candidates, server.id)
+		end
+	end
+
+	if #candidates == 0 then
+		return
+	end
+
+	for i = #candidates, 2, -1 do
+		local j = math.random(i)
+		candidates[i], candidates[j] = candidates[j], candidates[i]
+	end
+
+	if requeue_source ~= "" and queue_on_teleport then
+		queue_on_teleport(requeue_source)
+	end
+
+	for attempt = 1, math.min(5, #candidates) do
+		pcall(function()
+			teleport_service:TeleportToPlaceInstance(game.PlaceId, candidates[attempt], player)
+		end)
+		task.wait(8)
+	end
+
+	return
+end
+
+getgenv().farm_loop_id = (getgenv().farm_loop_id or 0) + 1
+local farm_loop_id = getgenv().farm_loop_id
+
+local function farming()
+	return getgenv().farm_loop_id == farm_loop_id and getgenv().winter_farming
+end
+
+local function make_params(char)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = {char, trees}
+	params.RespectCanCollide = true
+	return params
+end
+
+local function find_ground_near(target, from_position, char)
+	local center = get_position(target)
+	local params = make_params(char)
+	local best, best_distance = nil, math.huge
+
+	for i = 0, ring_points - 1 do
+		local angle = (i / ring_points) * math.pi * 2
+		local offset = Vector3.new(math.cos(angle), 0, math.sin(angle)) * ring_radius
+		local origin = center + offset + Vector3.new(0, 20, 0)
+		local result = workspace:Raycast(origin, Vector3.new(0, -60, 0), params)
+
+		if result and result.Normal.Y > 0.7 then
+			local ground = result.Position
+			local distance = (ground - from_position).Magnitude
+			if distance < best_distance then
+				best, best_distance = ground, distance
+			end
+		end
+	end
+
+	return best
+end
+
+local function blocked(position, direction, distance, params)
+	local box = CFrame.lookAt(position, position + direction)
+	return workspace:Blockcast(box, Vector3.new(3, 4, 1), direction * distance, params) ~= nil
+end
+
+local function floor_height(position, direction, distance, params)
+	local best = nil
+	for _, offset in ipairs({0, distance / 2, distance}) do
+		local point = position + direction * offset
+		local origin = CFrame.new(point.X, position.Y + step_height, point.Z)
+		local result = workspace:Blockcast(origin, Vector3.new(2, 0.2, 2), Vector3.new(0, -300, 0), params)
+		if result and (not best or result.Position.Y > best) then
+			best = result.Position.Y
+		end
+	end
+	return best
+end
+
+local function line_cost(from, to, params)
+	local max_hop = speed * max_float / 2
+	local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+	if flat.Magnitude < 1 then return 0 end
+	local direction = flat.Unit
+
+	local start = workspace:Raycast(from, Vector3.new(0, -20, 0), params)
+	if not start then return nil end
+
+	local y, cost, travelled = start.Position.Y, 0, 0
+	local point = Vector3.new(from.X, 0, from.Z)
+
+	while travelled < flat.Magnitude do
+		local step = math.min(2, flat.Magnitude - travelled)
+		local high = Vector3.new(point.X, y + max_hop, point.Z)
+		if blocked(high, direction, step, params) then return nil end
+
+		point += direction * step
+		travelled += step
+
+		local hit = workspace:Blockcast(CFrame.new(point.X, y + max_hop, point.Z), Vector3.new(2, 0.2, 2), Vector3.new(0, -300, 0), params)
+		if not hit or math.abs(hit.Position.Y - y) > max_hop then return nil end
+
+		cost += step + math.abs(hit.Position.Y - y)
+		y = hit.Position.Y
+	end
+
+	return cost
+end
+
+local function path_around(from, to)
+	local path = pathfinding:CreatePath({
+		AgentRadius = 3,
+		AgentHeight = 5,
+		AgentCanJump = true,
+		WaypointSpacing = 4
+	})
+
+	local ok = pcall(function()
+		path:ComputeAsync(from, to)
+	end)
+	if not ok or path.Status ~= Enum.PathStatus.Success then return nil end
+
+	local points, cost, last = {}, 0, from
+	for _, waypoint in ipairs(path:GetWaypoints()) do
+		table.insert(points, waypoint.Position)
+		cost += (waypoint.Position - last).Magnitude
+		last = waypoint.Position
+	end
+
+	return points, cost
+end
+
+local function travel(char, root, target, ground)
+	local destination = ground + Vector3.new(0, hip_height, 0)
+	local tree_position = get_position(target)
+	local final_cframe = CFrame.lookAt(destination, Vector3.new(tree_position.X, destination.Y, tree_position.Z))
+	local params = make_params(char)
+	params.FilterDescendantsInstances = {char}
+
+	local direct = line_cost(root.Position, destination, params)
+	local points, around = path_around(root.Position, destination)
+
+	if direct and (not points or direct <= around) then
+		points = {destination}
+	elseif points then
+		table.insert(points, destination)
+	else
+		return false
+	end
+
+	local started = os.clock()
+	local height = root.Position.Y
+	local index = 1
+
+	while index <= #points do
+		if not farming() or not get_character_parts() or os.clock() - started > travel_timeout then
+			return false
+		end
+
+		local dt = run_service.Heartbeat:Wait()
+		local position = root.Position
+		local goal = points[index]
+		local flat = Vector3.new(goal.X - position.X, 0, goal.Z - position.Z)
+		local step = speed * dt
+
+		if flat.Magnitude <= step then
+			index += 1
+			continue
+		end
+
+		local facing = flat.Unit
+		local reach = math.min(look_ahead, flat.Magnitude)
+		local here = Vector3.new(position.X, height, position.Z)
+		local next_x, next_z = position.X, position.Z
+
+		if blocked(here, facing, reach, params) then
+			height += step
+		else
+			next_x += facing.X * step
+			next_z += facing.Z * step
+
+			local floor = floor_height(here, facing, reach, params)
+			if floor then
+				height = math.max(floor + hip_height, height - step)
+			end
+		end
+
+		local next_position = Vector3.new(next_x, height, next_z)
+		root.CFrame = CFrame.lookAt(next_position, next_position + facing)
+		root.AssemblyLinearVelocity = Vector3.zero
+		root.AssemblyAngularVelocity = Vector3.zero
+	end
+
+	root.CFrame = final_cframe
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+	return true
+end
+
+local function farm_step()
+	local char, humanoid, root = get_character_parts()
+	if not char then
+		task.wait(0.5)
+		return
+	end
+
+	if not char:FindFirstChild("Bad Axe") then
+		task.wait(0.5)
+		return
+	end
+
+	if humanoid.SeatPart then
+		humanoid.Sit = false
+		task.wait(0.3)
+	end
+
+	local target = find_closest_winter(root)
+	if not target then
+		boost_streaming()
+		empty_since = empty_since or os.clock()
+
+		if os.clock() - empty_since >= empty_confirm then
+			server_hop()
+			task.wait(10)
+		else
+			task.wait(1)
+		end
+		return
+	end
+
+	empty_since = nil
+	remember(target)
+
+	local ground = find_ground_near(target, root.Position, char)
+	if not ground then
+		task.wait(0.5)
+		return
+	end
+
+	if not travel(char, root, target, ground) then
+		task.wait(0.5)
+		return
+	end
+
+	for i = 1, activations do
+		if not farming() then return end
+
+		local current_char = get_character_parts()
+		local tool = current_char and current_char:FindFirstChild("Bad Axe")
+		if tool then
+			tool:Activate()
+		end
+
+		if i < activations then
+			task.wait(activate_delay)
+		end
+	end
+
+	task.wait(1)
+end
+
+task.spawn(function()
+	while getgenv().farm_loop_id == farm_loop_id do
+		if farming() then
+			farm_step()
+		else
+			task.wait(0.1)
+		end
+	end
+end)
+
+if getgenv().winter_tween_connection then
+	getgenv().winter_tween_connection:Disconnect()
+end
+
+getgenv().winter_tween_connection = user_input.InputBegan:Connect(function(input, game_processed)
+	if game_processed then return end
+	if input.KeyCode ~= Enum.KeyCode.R then return end
+
+	getgenv().winter_farming = not getgenv().winter_farming
+	table.clear(visits)
+	empty_since = nil
+end)
+
+local function get_customer_seat()
+	local stores = workspace:FindFirstChild("BarbStores")
+	local store = stores and stores:FindFirstChild("PeasantAxe")
+	return store and store:FindFirstChild("CustomerSeat")
+end
+
+getgenv().axe_loop_id = (getgenv().axe_loop_id or 0) + 1
+local axe_loop_id = getgenv().axe_loop_id
+
+task.spawn(function()
+	while getgenv().axe_loop_id == axe_loop_id do
+		task.wait(0.25)
+
+		local char, humanoid = get_character_parts()
+		if char then
+			local backpack = player:FindFirstChild("Backpack")
+			local axe = backpack and backpack:FindFirstChild("Bad Axe")
+
+			if axe then
+				humanoid:EquipTool(axe)
+			elseif not char:FindFirstChild("Bad Axe") then
+				local seat = get_customer_seat()
+				if seat and humanoid.SeatPart ~= seat then
+					seat:Sit(humanoid)
+				end
+			end
+		end
+	end
+end)
