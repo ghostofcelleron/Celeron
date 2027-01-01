@@ -593,11 +593,21 @@ function Library:Create(config)
 		_CFG_DATA = decoded
 		_CFG_LOADING = false
 		_CFG_save()
-		pcall(function()
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "config loaded", Text = "rejoin after the game closes!", Duration = 3})
+		_CFG_LOADING = true
+
+		local type_ok, server_type = pcall(function()
+			return game:GetService("RobloxReplicatedStorage"):WaitForChild("GetServerType", 5):InvokeServer()
 		end)
-		task.wait(3)
-		game:Shutdown()
+		local is_private = type_ok and server_type == "VIPServer"
+
+		pcall(function()
+			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "config loaded", Text = is_private and "rejoin after the game closes!" or "rejoin to apply it!", Duration = 3})
+		end)
+
+		if is_private then
+			task.wait(3)
+			game:Shutdown()
+		end
 		return true
 	end
 
