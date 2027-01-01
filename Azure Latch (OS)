@@ -4399,7 +4399,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players           = game:GetService("Players")
 
 local Config = {
-    TackleDistance = _G.TackleDistance or 16,
+    TackleDistance = _G.TackleDistance or 22,
     MaxDist = _G.MaxDist or 80,
     MaxJump = _G.MaxJump or 22,
     SegmentCount = _G.SegmentCount or 150,
