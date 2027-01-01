@@ -601,9 +601,14 @@ function Library:Create(config)
 		local is_private = type_ok and server_type == "VIPServer"
 
 		pcall(function()
-			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "config loaded", Text = is_private and "rejoin after the game closes!" or "rejoining...", Duration = 3})
+			for _ = 1, 6 do
+			pcall(function()
+				game:GetService("StarterGui"):SetCore("SendNotification", {Title = "config loaded", Text = is_private and "rejoin after the game closes!" or "rejoining...", Duration = 5})
+			end)
+		end
+		task.wait(0.5)
 		end)
-		task.wait(3)
+		task.wait(5)
 
 		if is_private then
 			game:Shutdown()
