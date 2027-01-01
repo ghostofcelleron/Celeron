@@ -581,14 +581,21 @@ function Library:Create(config)
 	end
 
 	function tabHandler.load_CFG(text)
+		if not (writefile and isfolder and makefolder) then
+			return false
+		end
 		local ok, decoded = pcall(HTTPService.JSONDecode, HTTPService, tostring(text))
 		if not ok or type(decoded) ~= "table" then
 			return false
 		end
-		for key, value in pairs(decoded) do
-			if appliers[key] then
-				pcall(appliers[key], value)
-			end
+		_CFG_DATA = decoded
+		_CFG_LOADING = false
+		_CFG_save()
+		local teleport_service = game:GetService("TeleportService")
+		if #Players:GetPlayers() <= 1 then
+			teleport_service:Teleport(game.PlaceId, LocalPlayer)
+		else
+			teleport_service:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
 		end
 		return true
 	end
