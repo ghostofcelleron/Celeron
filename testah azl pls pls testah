@@ -1526,7 +1526,7 @@ local function create_radius_ring()
 	cfg.yellow_adornment = make_ring(folder, Color3.fromRGB(255, 255, 0))
 	cfg.green_adornment = make_ring(folder, Color3.fromRGB(0, 255, 0))
 
-	cfg.connection = game:GetService("RunService").RenderStepped:Connect(function()
+		cfg.connection = game:GetService("RunService").RenderStepped:Connect(function()
 		local char = local_player.Character
 		local root = char and char:FindFirstChild("HumanoidRootPart")
 		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
@@ -1539,26 +1539,27 @@ local function create_radius_ring()
 
 		local offset = get_ground_offset(humanoid, root)
 		local flat = CFrame.new(0, offset, 0) * CFrame.Angles(math.rad(90), 0, 0)
-		local green_radius = autoSkillState.mCD or 65
+		local radius = autoSkillState.mCD or 65
 
 		cfg.red_adornment.Adornee = root
 		cfg.red_adornment.Radius = 18
 		cfg.red_adornment.InnerRadius = math.max(18 - 0.3, 0)
 		cfg.red_adornment.CFrame = flat
 
-		if green_radius >= 32.5 then
+		if radius > 18 then
+			local yellow_radius = math.min(radius, 32.5)
 			cfg.yellow_adornment.Adornee = root
-			cfg.yellow_adornment.Radius = 32.5
-			cfg.yellow_adornment.InnerRadius = math.max(32.5 - 0.3, 0)
+			cfg.yellow_adornment.Radius = yellow_radius
+			cfg.yellow_adornment.InnerRadius = math.max(yellow_radius - 0.3, 0)
 			cfg.yellow_adornment.CFrame = flat
 		else
 			cfg.yellow_adornment.Adornee = nil
 		end
 
-		if green_radius > 32.5 then
+		if radius > 32.5 then
 			cfg.green_adornment.Adornee = root
-			cfg.green_adornment.Radius = math.max(green_radius, 0.5)
-			cfg.green_adornment.InnerRadius = math.max(green_radius - 0.3, 0)
+			cfg.green_adornment.Radius = math.max(radius, 0.5)
+			cfg.green_adornment.InnerRadius = math.max(radius - 0.3, 0)
 			cfg.green_adornment.CFrame = flat
 		else
 			cfg.green_adornment.Adornee = nil
@@ -1584,7 +1585,7 @@ autodrib:Textbox("Auto Counter Cooldown", "Self Explanatory, Auto Counter's Cool
     notify2("Auto Counter Cooldown", "Set To " .. tostring(value) .. "s.", 3)
 end)
 
-autodrib:Slider("Counter Radius", 65, 25, 75, 1, function(v)
+autodrib:Slider("Counter Radius", 35, 18, 65, 1, function(v)
     autoSkillState.mCD = v
 end)
 
@@ -6007,8 +6008,8 @@ else
 	_G.st_set_autotop_bind = st_set_autotop_bind
 end
 
-local othersil = maintab2:Folder("Other Features.", Color3.fromRGB(169, 5, 255), true)
-othersil:Label("Other Features: Self Explanatory, Other Silent Features.")
+local shotpredictiononenemiesthathasaverylongname = maintab2:Folder("Enemy Shot Prediction.", Color3.fromRGB(169, 5, 255), true)
+shotpredictiononenemiesthathasaverylongname:Label("Enemy Shot Prediction: Self Explanatory, Shows Enemies' Shot Lines.")
 
 local players = game:GetService("Players")
 local run_service = game:GetService("RunService")
@@ -6017,11 +6018,13 @@ local local_player = players.LocalPlayer
 
 local cfg = {
 	enabled = false,
+	hide_straight_for_curve = false,
 	default_length = 60,
 	eye_height = 1.5,
 	line_thickness = 0.2,
+	line_transparency = 0.8,
 	curve_color = Color3.fromRGB(255, 170, 0),
-	straight_color = Color3.fromRGB(255, 60, 60),
+	straight_color = Color3.fromRGB(255, 170, 60),
 	marker_radius = 1,
 	pitch_offset = 3,
 	visuals = {},
@@ -6250,6 +6253,7 @@ local function make_part(color, ball)
 	part.CastShadow = false
 	part.Material = Enum.Material.Neon
 	part.Color = color
+	part.Transparency = cfg.line_transparency
 	if ball then
 		part.Shape = Enum.PartType.Ball
 		part.Size = Vector3.one * (cfg.marker_radius * 2)
@@ -6400,16 +6404,26 @@ local function update_visual(player, entry, base_ignore)
 	params.RespectCanCollide = true
 	params.FilterDescendantsInstances = list
 
+	local info = get_decoded(style)
+	local hide_straight = cfg.hide_straight_for_curve and info ~= nil
+
 	local straight_origin = root.Position + Vector3.new(0, cfg.eye_height, 0)
 	local straight_end = straight_origin + forward * max_length
 	local straight_hit = cast(straight_origin, straight_end, params, list)
 	if straight_hit then
 		straight_end = straight_hit.Position
 	end
-	set_line(entry.straight_part, straight_origin, straight_end)
-	entry.straight_marker.CFrame = CFrame.new(straight_end)
 
-	local info = get_decoded(style)
+	if hide_straight then
+		entry.straight_part.Transparency = 1
+		entry.straight_marker.Transparency = 1
+	else
+		entry.straight_part.Transparency = cfg.line_transparency
+		entry.straight_marker.Transparency = cfg.line_transparency
+		set_line(entry.straight_part, straight_origin, straight_end)
+		entry.straight_marker.CFrame = CFrame.new(straight_end)
+	end
+
 	ensure_curve(entry, style, info)
 
 	if not info then
@@ -6450,7 +6464,7 @@ local function update_visual(player, entry, base_ignore)
 	for i = 1, #pts - 1 do
 		local segment = entry.curve_segments[i]
 		if segment then
-			segment.Transparency = 0
+			segment.Transparency = cfg.line_transparency
 			set_line(segment, pts[i], pts[i + 1])
 		end
 	end
@@ -6458,7 +6472,7 @@ local function update_visual(player, entry, base_ignore)
 		entry.curve_segments[i].Transparency = 1
 	end
 
-	entry.curve_marker.Transparency = 0
+	entry.curve_marker.Transparency = cfg.line_transparency
 	entry.curve_marker.CFrame = CFrame.new(pts[#pts])
 end
 
@@ -6535,7 +6549,7 @@ local function disable()
 	end
 end
 
-othersil:Toggle("Enemy Shot Prediction", "Predicts Where The Enemy Is Aiming. Kinda Inaccurate But Gives You An Idea.", function()
+shotpredictiononenemiesthathasaverylongname:Toggle("Enemy Shot Prediction", "Predicts Where The Enemy Is Aiming. Kinda Inaccurate But Gives You An Idea.", function()
 	cfg.enabled = not cfg.enabled
 
 	if cfg.enabled then
@@ -6546,6 +6560,14 @@ othersil:Toggle("Enemy Shot Prediction", "Predicts Where The Enemy Is Aiming. Ki
 
 	notify("Enemy Shot Prediction", cfg.enabled and "Enabled." or "Disabled.")
 end)
+
+shotpredictiononenemiesthathasaverylongname:Toggle("Hide Straight Shot", "Hides The Straight Shot If They're A Curve Shot Character.", function()
+	cfg.hide_straight_for_curve = not cfg.hide_straight_for_curve
+	notify("Hide Straight Shot", cfg.hide_straight_for_curve and "Enabled." or "Disabled.")
+end)
+
+local othersil = maintab2:Folder("Other Features.", Color3.fromRGB(169, 5, 255), true)
+othersil:Label("Other Features: Self Explanatory, Other Silent Features.")
 
 local qteState = {
     enabled = false
