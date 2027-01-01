@@ -121,6 +121,22 @@ else
     hometab:Banner("93012899590948", 135)
 end
 
+helptab:Label("Script Configuration.")
+
+local config_input = ""
+
+helptab:Button("Save Config", "Saves Your Current Config Code To Your Clipboard.", function()
+	win.save_CFG()
+end)
+
+helptab:Textbox("Paste Config", "Paste In The Config You Want Loaded.", function(value)
+	config_input = value
+end)
+
+helptab:Button("Load Config", "Loads Pasted Config In Textbox Above. Rejoin To Use.", function()
+	win.load_CFG(config_input)
+end)
+
 notifsup = maintab2:Folder("Notification Suppression.", Color3.fromRGB(169, 5, 255), true)
 notifsup:Label("Notification Suppression: Useful When Streaming.")
 
@@ -1460,7 +1476,132 @@ autodrib:Toggle("Use Closest Teammate", "When Enabled, Skills Will Target Your C
     notify2("Closest Teammate", autoSkillState.useClosestTeammate and "Enabled." or "Disabled.", 3)
 end)
 
-autodrib:Slider("Counter Radius", 65, 25, 75, 1, function(v)
+getgenv().radiusring = {
+	enabled = false,
+	connection = nil,
+	folder = nil,
+	red_adornment = nil,
+	yellow_adornment = nil,
+	green_adornment = nil
+}
+
+local function get_ring_parent()
+	local ok, ui = pcall(function()
+		return gethui and gethui()
+	end)
+	if ok and ui then
+		return ui
+	end
+	return game:GetService("CoreGui")
+end
+
+local function get_ground_offset(humanoid, root)
+	if humanoid.RigType == Enum.HumanoidRigType.R15 then
+		return -(humanoid.HipHeight + root.Size.Y / 2)
+	end
+	return -3
+end
+
+local function destroy_radius_ring()
+	local cfg = getgenv().radiusring
+	if cfg.connection then
+		cfg.connection:Disconnect()
+		cfg.connection = nil
+	end
+	if cfg.folder then
+		cfg.folder:Destroy()
+		cfg.folder = nil
+		cfg.red_adornment = nil
+		cfg.yellow_adornment = nil
+		cfg.green_adornment = nil
+	end
+end
+
+local function make_ring(folder, color)
+	local adornment = Instance.new("CylinderHandleAdornment")
+	adornment.Height = 0.05
+	adornment.Color3 = color
+	adornment.Transparency = 0.35
+	adornment.AlwaysOnTop = false
+	adornment.ZIndex = 1
+	adornment.Parent = folder
+	return adornment
+end
+
+local function create_radius_ring()
+	destroy_radius_ring()
+	local cfg = getgenv().radiusring
+	local local_player = game:GetService("Players").LocalPlayer
+
+	local folder = Instance.new("Folder")
+	folder.Name = "radiusring_visual"
+	folder.Parent = get_ring_parent()
+
+	cfg.folder = folder
+	cfg.red_adornment = make_ring(folder, Color3.fromRGB(255, 0, 0))
+	cfg.yellow_adornment = make_ring(folder, Color3.fromRGB(255, 255, 0))
+	cfg.green_adornment = make_ring(folder, Color3.fromRGB(0, 255, 0))
+
+		cfg.connection = game:GetService("RunService").RenderStepped:Connect(function()
+		local char = local_player.Character
+		local root = char and char:FindFirstChild("HumanoidRootPart")
+		local humanoid = char and char:FindFirstChildOfClass("Humanoid")
+		if not (root and humanoid) then
+			cfg.red_adornment.Adornee = nil
+			cfg.yellow_adornment.Adornee = nil
+			cfg.green_adornment.Adornee = nil
+			return
+		end
+
+		local offset = get_ground_offset(humanoid, root)
+		local flat = CFrame.new(0, offset, 0) * CFrame.Angles(math.rad(90), 0, 0)
+		local radius = autoSkillState.mCD or 65
+
+		cfg.red_adornment.Adornee = root
+		cfg.red_adornment.Radius = 18
+		cfg.red_adornment.InnerRadius = math.max(18 - 0.3, 0)
+		cfg.red_adornment.CFrame = flat
+
+		if radius > 18 then
+			local yellow_radius = math.min(radius, 32.5)
+			cfg.yellow_adornment.Adornee = root
+			cfg.yellow_adornment.Radius = yellow_radius
+			cfg.yellow_adornment.InnerRadius = math.max(yellow_radius - 0.3, 0)
+			cfg.yellow_adornment.CFrame = flat
+		else
+			cfg.yellow_adornment.Adornee = nil
+		end
+
+		if radius > 32.5 then
+			cfg.green_adornment.Adornee = root
+			cfg.green_adornment.Radius = math.max(radius, 0.5)
+			cfg.green_adornment.InnerRadius = math.max(radius - 0.3, 0)
+			cfg.green_adornment.CFrame = flat
+		else
+			cfg.green_adornment.Adornee = nil
+		end
+	end)
+end
+
+autodrib:Toggle("Auto Counter Radius", "Shows The Radius Of The Auto Counter.", function()
+	local cfg = getgenv().radiusring
+	cfg.enabled = not cfg.enabled
+
+	if cfg.enabled then
+		create_radius_ring()
+	else
+		destroy_radius_ring()
+	end
+end)
+
+autodrib:Textbox("Auto Counter Cooldown", "Self Explanatory, Auto Counter's Cooldown. Default Is 0.05.", function(v)
+    local value = math.max(tonumber(v) or 0, 0)
+
+    autoSkillState.fireRate = value
+    notify2("Auto Counter Cooldown", "Set To " .. tostring(value) .. "s.", 3)
+end)
+
+autodrib:Slider("Counter Radius", 35, 18, 65, 1, function(v)
     autoSkillState.mCD = v
 end)
 
@@ -1848,37 +1989,52 @@ end)
 oth = maintab:Folder("Other Blatant Features.", Color3.fromRGB(169, 5, 255), true)
 oth:Label("Other Blatant Features: It's In The Name.")
 
-local blatantState = {
-    enabled = false,
-    loopConnection = nil
+local blatant_state = {
+    loop_connection = nil
 }
 
 local rs = game:GetService("RunService")
 local sg = game:GetService("StarterGui")
 local ws = game:GetService("Workspace")
 
-local function setCollide(state)
-    local a = ws.map.gkbarriar.Abarriar
-    local b = ws.map.gkbarriar.Bbarriar
-    local ag = ws.map.Agoal
-    local bg = ws.map.Bgoal
+local function set_collide(state)
+    local getters = {
+        function() return ws.map.gkbarriar.Abarriar end,
+        function() return ws.map.gkbarriar.Bbarriar end,
+        function() return ws.map.Agoal end,
+        function() return ws.map.Bgoal end
+    }
 
-    if a then a.CanCollide = state end
-    if b then b.CanCollide = state end
-    if ag then ag.CanCollide = state end
-    if bg then bg.CanCollide = state end
+    for _, get_part in ipairs(getters) do
+        pcall(function()
+            get_part().CanCollide = state
+        end)
+    end
 end
 
-oth:Toggle("Blatant Mode", "Removes Collisions With Goal Boxes.", function()
-    blatantState.enabled = not blatantState.enabled
-    if blatantState.enabled then
-        blatantState.loopConnection = rs.Heartbeat:Connect(function() setCollide(false) end)
-        sg:SetCore("SendNotification",{Title="Blatant Mode",Text="Enabled.",Duration=3})
-    else
-        if blatantState.loopConnection then blatantState.loopConnection:Disconnect() blatantState.loopConnection = nil end
-        setCollide(true)
-        sg:SetCore("SendNotification",{Title="Blatant Mode",Text="Disabled.",Duration=3})
-    end
+local function notify(message)
+    pcall(function()
+        sg:SetCore("SendNotification", {Title = "Blatant Mode", Text = message, Duration = 3})
+    end)
+end
+
+oth:Toggle("Blatant Mode", "Removes Collisions With Goal Boxes.", function(enabled)
+    pcall(function()
+        if blatant_state.loop_connection then
+            blatant_state.loop_connection:Disconnect()
+            blatant_state.loop_connection = nil
+        end
+
+        if enabled then
+            blatant_state.loop_connection = rs.Heartbeat:Connect(function()
+                set_collide(false)
+            end)
+            notify("Enabled.")
+        else
+            set_collide(true)
+            notify("Disabled.")
+        end
+    end)
 end)
 
 local nostunState = {
@@ -2154,8 +2310,6 @@ local trapAnims = {
 
 local trapState = {
     enabled = false,
-    detected = false,
-    armTime = 0,
     active = false,
     track = nil,
     ball = nil,
@@ -2163,7 +2317,6 @@ local trapState = {
     alignOri = nil
 }
 
-local armWindow = 0.35
 local trapMaxDist = 50
 local trapSpeed = 50
 
@@ -2254,9 +2407,7 @@ local function hookTraps(char)
 
         local id = track.Animation.AnimationId
         for _, animId in ipairs(trapAnims) do
-            if id == animId and os.clock() >= trapState.armTime then
-                trapState.detected = true
-
+            if id == animId then
                 task.delay(0.05, function()
                     if track.IsPlaying then
                         local ball = findBall()
@@ -2280,40 +2431,6 @@ if player.Character then
     setupCharacter(player.Character)
 end
 player.CharacterAdded:Connect(setupCharacter)
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-    if gameProcessed then return end
-    if input.UserInputType ~= Enum.UserInputType.Keyboard then return end
-
-    local code = input.KeyCode.Value
-    if code < Enum.KeyCode.One.Value or code > Enum.KeyCode.Five.Value then return end
-
-    if trapState.active then return end
-
-    trapState.armTime = os.clock()
-    trapState.detected = false
-
-    task.delay(armWindow, function()
-        if not trapState.detected then return end
-
-        local char = player.Character
-        if not char then return end
-
-        local hrp = char:FindFirstChild("HumanoidRootPart")
-        if not hrp then return end
-
-        local ball = findBall()
-        if ball then
-            local tracks = char.Humanoid.Animator:GetPlayingAnimationTracks()
-            for _, track in ipairs(tracks) do
-                if track.Animation and table.find(trapAnims, track.Animation.AnimationId) then
-                    startLerpToBall(hrp, ball, track)
-                    break
-                end
-            end
-        end
-    end)
-end)
 
 th:Toggle("Trap Helper", function(state)
     trapState.enabled = state
@@ -2927,6 +3044,7 @@ local auto_activate_state = {
     db = true,
     mode = "Hold",
     min_height = 0,
+    max_height = 100,
     use_bind_held = false,
     bind_key = nil,
     input_conn = nil,
@@ -2945,9 +3063,37 @@ local auto_activate_state = {
         ["["] = "LeftBracket", ["]"] = "RightBracket", ["`"] = "Backquote",
         num0 = "KeypadZero", num1 = "KeypadOne", num2 = "KeypadTwo", num3 = "KeypadThree",
         num4 = "KeypadFour", num5 = "KeypadFive", num6 = "KeypadSix", num7 = "KeypadSeven",
-        num8 = "KeypadEight", num9 = "KeypadNine"
+        num8 = "KeypadEight", num9 = "KeypadNine",
+        mouse2 = "MouseButton2", m2 = "MouseButton2", rmb = "MouseButton2",
+        mouse3 = "MouseButton3", m3 = "MouseButton3", mmb = "MouseButton3"
+    },
+    mouse_buttons = {
+        Enum.UserInputType.MouseButton1,
+        Enum.UserInputType.MouseButton2,
+        Enum.UserInputType.MouseButton3
     }
 }
+
+auto_activate_state.bind_matches = function(input)
+    local bind = auto_activate_state.bind_key
+    if not bind then return false end
+
+    if bind.EnumType == Enum.KeyCode then
+        return input.KeyCode == bind
+    end
+    return input.UserInputType == bind
+end
+
+auto_activate_state.bind_down = function()
+    local bind = auto_activate_state.bind_key
+    if not bind then return false end
+
+    local user_input = game:GetService("UserInputService")
+    if bind.EnumType == Enum.KeyCode then
+        return user_input:IsKeyDown(bind)
+    end
+    return user_input:IsMouseButtonPressed(bind)
+end
 
 auto_activate_state.set_bind = function(text)
     text = tostring(text or ""):match("^%s*(.-)%s*$"):lower()
@@ -2963,6 +3109,18 @@ auto_activate_state.set_bind = function(text)
     end
 
     for _, item in ipairs(Enum.KeyCode:GetEnumItems()) do
+        if item.Name:lower() == text or item.Name == auto_activate_state.aliases[text] then
+            auto_activate_state.bind_key = item
+            game:GetService("StarterGui"):SetCore("SendNotification", {
+                Title = "Auto Activate Bind",
+                Text = "Bind Set To: " .. item.Name .. ".",
+                Duration = 2
+            })
+            return
+        end
+    end
+
+    for _, item in ipairs(auto_activate_state.mouse_buttons) do
         if item.Name:lower() == text or item.Name == auto_activate_state.aliases[text] then
             auto_activate_state.bind_key = item
             game:GetService("StarterGui"):SetCore("SendNotification", {
@@ -2995,7 +3153,7 @@ autoact:Toggle("Auto Activate", "Toggles The Feature On.", function(v)
     auto_activate_state.toggle_state = v
 end)
 
-autoact:Textbox("Auto Activate Bind", "Enter Key (Example: E, Q, LeftAlt). Blank Or None Unbinds.", function(v)
+autoact:Textbox("Auto Activate Bind", "Enter Key Or Mouse Button (Example: E, Q, LeftAlt, M2, M3). Blank Or None Unbinds.", function(v)
     auto_activate_state.set_bind(v)
 end)
 
@@ -3020,8 +3178,12 @@ autoact:Slider("Auto Activate Distance", 10, 3, 70, 0.5, function(v)
     auto_activate_state.distance = v
 end)
 
-autoact:Slider("Auto Activate Ball Height", 0, 0, 50, 0.5, function(v)
+autoact:Slider("Auto Activate Min Ball Height", 0, 0, 50, 0.5, function(v)
     auto_activate_state.min_height = v
+end)
+
+autoact:Slider("Auto Activate Max Ball Height", 100, 0, 100, 0.5, function(v)
+    auto_activate_state.max_height = v
 end)
 
 autoact:Dropdown("Auto Activate Mode", {"Hold", "Toggle"}, function(v)
@@ -3046,7 +3208,7 @@ auto_activate_state.input_conn = game:GetService("UserInputService").InputBegan:
         end
     end
 
-    if auto_activate_state.bind_key and input.KeyCode == auto_activate_state.bind_key and not auto_activate_state.use_bind_held then
+    if auto_activate_state.bind_matches(input) and not auto_activate_state.use_bind_held then
         auto_activate_state.toggle()
     end
 end)
@@ -3061,8 +3223,7 @@ game:GetService("UserInputService").InputEnded:Connect(function(input, bg)
 end)
 
 game:GetService("RunService").RenderStepped:Connect(function()
-    local held_ok = not auto_activate_state.use_bind_held
-        or (auto_activate_state.bind_key ~= nil and game:GetService("UserInputService"):IsKeyDown(auto_activate_state.bind_key))
+    local held_ok = not auto_activate_state.use_bind_held or auto_activate_state.bind_down()
 
     if not auto_activate_state.toggle_state or not held_ok or auto_activate_state.db then
         if game.CoreGui:FindFirstChild("AutoActGui") then
@@ -3100,11 +3261,14 @@ game:GetService("RunService").RenderStepped:Connect(function()
     local distance = (hrp.Position - ball.Position).Magnitude
 
     if distance <= auto_activate_state.distance then
-        if auto_activate_state.min_height > 0 then
-            local relative_height = ball.Position.Y - (hrp.Position.Y - 2)
-            if relative_height < auto_activate_state.min_height then
-                return
-            end
+        local relative_height = ball.Position.Y - (hrp.Position.Y - 2)
+
+        if auto_activate_state.min_height > 0 and relative_height < auto_activate_state.min_height then
+            return
+        end
+
+        if relative_height > auto_activate_state.max_height then
+            return
         end
 
         NET:FireServer("base", {{"skill" .. auto_activate_state.move_number}})
@@ -5875,6 +6039,564 @@ else
 	_G.st_set_autotop_bind = st_set_autotop_bind
 end
 
+local shotpredictiononenemiesthathasaverylongname = maintab2:Folder("Enemy Shot Prediction.", Color3.fromRGB(169, 5, 255), true)
+shotpredictiononenemiesthathasaverylongname:Label("Enemy Shot Prediction: Self Explanatory, Shows Enemies' Shot Lines.")
+
+local players = game:GetService("Players")
+local run_service = game:GetService("RunService")
+local starter_gui = game:GetService("StarterGui")
+local local_player = players.LocalPlayer
+
+local cfg = {
+	enabled = false,
+	hide_straight_for_curve = false,
+	default_length = 60,
+	eye_height = 1.5,
+	line_thickness = 0.2,
+	line_transparency = 0.8,
+	curve_color = Color3.fromRGB(255, 170, 0),
+	straight_color = Color3.fromRGB(255, 170, 60),
+	marker_radius = 1,
+	pitch_offset = 3,
+	visuals = {},
+	player_connections = {}
+}
+
+local style_configs = {
+	sae = { length = 135 },
+	kaiser = { length = 160 },
+	yukimiya = { length = 185 },
+	rin = { length = 180 },
+	karasu = { length = 125 },
+}
+style_configs.masterykaiser = style_configs.kaiser
+
+local default_style_config = { length = cfg.default_length }
+
+local style_cache = {}
+local style_cache_duration = 0.4
+
+local visuals_folder = nil
+
+local shots_by_style = {
+	sae = [=[
+TRJ1|-8000|-54383,301,127243|-1736,-7|44|7qsD2ak83H59BqG_chrCuGvhBhxCmF9hBnoCmDtcr7BsB1VxlCArX5hC5B5Tj9BrDnQztB1DxK1yBvF9J1uBvGpHltB1HnFrwB7JxDplBhCd7oB2DcpiB8CyC7hB6BiEphBK-F7elBuHnbjCgI_ejEqLxb9CkMrakB6MhXWsL5UJoKnbpCwN3SCoJ_RA8IxUVkK7SCqJlRHwIvPB2HtPAyHpOAiHlOAiHtNA0G_IAuEtMAkG_LA-FxKAmFhKAgFvJA2EAAA,
+TRJ1|8000|-41412,301,120644|-1736,-60|44|5v5C2qG08mHzuB-b1X5wB6b9W9wByapV_vBwY9SzqBuUhPpoBiS1MntBsS3LlpBkPzInkB4LzF5f-InD_gB8HvBlgBmGQndkEqCjd0CoExbegGnaV4HxV3B6H5WpDmKhX5E-L9WxGsMzRnGyJzShIgKrQrI8IjRlKoJ_P7K2IxNxKqH9O_MkIlO7N0HzM3N6GpLxNkG7L1PuGrLvQkGtKxQ2FpKhSyFxJ_RmF9JtUsFlH9P8DtIjUyEhI_UsEvH9UiE1H_WkEpGzUuDjD1K2B,
+TRJ1|5263|-42489,301,120830|-6064,-258|42|540Cy2BkorHp9BylBzlBpzBuelep4BigBxf16BkgBjf18B0fjet2B2a7Y79BkctZ32BoXrU16BgWjS9mBqNrKnwBmO9J3oBwKtGpqB4I9D7oB-FRpa6CevbyB4C1cIyE3bnBsGpZvC0H3e_E2L1WpF4KlZvH2M9TzHmKtT1I8JrTjK8JtT7L8JnShNsJzQrNuIvP_N-HhOlOkHhP_Q4H1M5PuGnNlS4G7L_RiGrL3S6FxK_SsF9M1Z0GhIxRiE9G_PyDzIrVsElDtI2B
+]=],
+	kaiser = [=[TRJ1|-8000|-54309,301,123885|-1493,-887|44|jusDub8txH7-C-I1Il4CiH9Jz-CmGxMh1CmEnNp1C2CzP5pCY1P9lCX9Q3mCvC3Tt9B5DvT7tBhEnQvzBhGvU_vBjHjVrwBhJjYtnBlJnWllB7HpXvjBmD7YnhBiFlanfsD_b3ayB7a1UAvX_SLnW5EB1FdBfDAFn2BrJ3zC7VPvhB5PI9XhNZ3TpM9BxS1MTnTpMBxS_LVjS3JD5O9IFtNhKDnPzIA_MxIA_MzHAxL3IAlNtHAnLjGAnJhGAjJhCAlD,TRJ1|8000|-54309,301,123885|-1125,-1323|44|57rD-8BmgxH9kBkX3M_tCwwB7czxCoyBrgBtrC8tBngB_8B2kBjcl5B-hBzc53BygBjejvBibzblyBoc_fvjBwT9Ylb2OpUztB0XjmB3Z-MzXxc4NjdrXwK9arWqJld1R6G7ZzR6F7d9MuD9ZvMoC7dzJQxcpHhBpchFnC7ZxFvEpflE1E5X7DzF5V_DvH9WtDpHpT1DxJhVlDpJ3R1DzM7UtDtNxTlD1OpS5ChO3PrClNrNxC3PzOvCjRlOlClQpM9B1P_K_B7RvL9BnS5K3B_R9Jb1J9E,
+TRJ1|2170|-52677,301,125277|4276,8249|44|1mlD4qBgp2H-9ByWwsB6kCmYm0BykCwX81B4kC4W24Bm_B-Ti3BqyBiPsuBi1B8Og0B4uBgMkxBkoBsJktBimB4HwuBygByFirB8f-D8uBmUwB4gB0XMwqBkXxB6vBoN1C8gB2L5DwhB8I3EqfuHnGkhBsFtHghBmDpI6fuBpMgpBI9IuZI3KsbIpMsbGjNoaI9O0aI1TkfE3L0QG9P4UG_PkTExQmSExP6PGrL4UEuG4PEsIuPEkH2OEwFmOEwDgMCkCqMEQqMEdmLAAA,
+TRJ1|894|-53540,301,127267|-2913,-9439|43|5irDokBws1HzzBkJj4B5jCoKxuC75B2H3lC52BiGrlCh0BiEnmCvrBiCl-B5jBK92B5fd9zBve5C92Bja9D9yBhWlF7vB9U_GhzBlR1IzxBxNtJ_tBxI3IlkBjHzKjnB5E7I7nBvCkC1jBJ0E3iB6B-DxiBsDoC5e0EgBnfgFV_gBsEjCxcuF3EpjBiErFra8D5CrZoDoB7UkDuBvUiDG1TsDpB_V2ClCvRyCRzQqCGrPyCZxQoCN1OoCGxO8BFjM-BD1M-BB1M4BAtLqBAnI,
+TRJ1|2550|-53596,301,125279|5031,-7494|44|ljoD6tB6uyHoH2Uh9BoP6jBntD8Ngbz1CgO2WprCgR2WjvCoSoU3qC4RiQ7_BoTqOt9B4T6L53BuU0JxzByS-GjqB8VkG1sBsXwE5qBgUsC3gB0dmB9qBgYV1eoYjCtbqb1Dzb2crFrZ6Y3FnT0Z9GtRmd7IpR4b5JtP-X7JnN2YzLxN2WhMvMyUtMpLqWhPpM2T7O5K6S1PrKkR3PtJgRlRrJ2NhPvHoPnStIoP7TrImN1SnHgN5RlHmM0C1G4LqKvG0K6I5F6L-HvG8KmG_FAAA,
+TRJ1|5072|-53596,301,125279|5660,-2837|44|tonD-6BgkzHgqB4oBn-BmsBipB9-B6qB4lBj6B6mB6gB3yBorBqiBt1BiuBmiBv1ByoBwc9sBqiBiWjjBolBqW5jBwoBqWnkBmmBmTvf2jB-P1awiB4NtXkhBwLlU2hBiKlSmjB0ItQqjB8G7N8eqE7J4lBmDhJwgBgBrFokBdjDudnCL-jB7E2BsZ7EqB0VrFmBsX7GoBuZlJsB2Y3KqB2StJgBuW_MoBiQxKa6S7NiBwQ1Nc8StRgBoQ5Qc4MrOW8OzSaoMxQUwNhUYyJvPQgM7UU2LjWWAAA]=],
+	yukimiya = [=[TRJ1|-8000|-64006,301,109665|1701,-350|44|315DqiB-70GuyBsGhVw-BuGrXuiDwH5f8hC4CjRizCaxQukC3BhJm6BhD3E8wBzEHo7BpHkD49BlK8HmrBzIsIkvBnLyMgvBXoQoiCkGudqiB8BsS4iBQkVilBrBwZomB3DiequBlH0mB4fgB2akdyBwY8eAgakdvC0YsYLwUiWB0SwXT6TqULkRwbDmXuTAsQqOAiMiSAmP4RAgPuMAuKyMA0K8JAqI0PAmN2KAgJ-JAsIkIA8GuIAiHkKAyIkIA6GiBAe,
+TRJ1|8000|-64006,301,109665|1653,-531|44|tt6DgzC220GyemXzSw0B0lB1cyiC6sBlgB87B0lB9YonC6nBrWg1BoblNg0BsXhIqsBgS9Dm3B2SOoyB0OiEwnB8IgH8lB-GgJunB8E8M62B-CwXwnBLyUsjBnCoVgb9CiSktBhI6iBuiBpI4bmerJwY0a_JyV-Z1LkVykBlU2d6TxMiQqZ1SyUiRpO8N-SzRsPuV3WuRoRhUgOuO5S4LiNxS0K8RrcwOgOpYsL-L5W2JmLlXkJuKpXuIkNxgB0K6IjLmH4IoKkH2HuLoGuI-K6GsJiK2H8E-E-D,
+TRJ1|2518|-64006,301,109665|8448,-3245|42|lk6Dg7But0G-6BiY9kBizByT7d41BwS9bq9B4Tzdi5CoX5hBogCgO1Ti9BoK1NswBwG_H-pCwF7E40BwBU8uBZmE2vBlDmI89BlH4PgvB3H8P0uBhK4TiiB_ImRyqBhNyYmsB1PybghBxN8UqnB5S-Y0gB9R4U-gB7U8Uid3UuSkYnTqP4XjOiPgaqJyQ0b6LwRiTiGkMgS8DuL8RqBqL4TfyMqQ5DsK0NlF0IiNnHqI0Q_MyKgLnEgHiLkEgH2JoDkGkKYuGsJpB-F0DpBqC,
+TRJ1|3271|-64006,301,109665|7854,-3019|42|ln6DuiCyu0G8jB0SxXwhCmfzmB47B0angBo5C6iBnoBogCyVrXo-BkSjSi7BoOxMkmC2MhI81B6GvBi1BkE2C6pBuBiFimBNuHk3B1DwPgxBvFuRwlBlGyQymB_H0TmhC5RkoBsfrKkU2e9LgUyjBjQqX0hBjSgWuclR0Ssf5VyU8XzS0P-Z9WgRiX_WkPkZ5buQyShQkM4QqHgL0VsNmO4O2H2JyP4FkKsMwCmI-OG4JyL7ByH4JvDsG-I7E8FqJ5GiGsM7MkI0JxKqGgFqBoD,
+TRJ1|5505|-64006,301,109665|5163,-2482|43|_x6DyuCuq0GogBkY7ZozC45Bn8BmnBsYpY0gB-SpSyrCooB_kB80B-YrVgvB0TnP6vBuR9LymC2UpKsuB4KzC6uBiIoB-wB0FyFmrBuCsIgvBE8MsmB7BqN6mB3DkQ-xB1HgZoxBnK-bgiBrJ4Tmd3JiRue5L8RskBpRqV-iBtTwUwanRwPoT9NqLwU3QgMkehc2R2TvUwLwTrWuLuU7agM0R1ZqK8OzX4IsNnX6HqMlXoHsLpK0GsQuQ0J2K4KoGwJgIyF4I2FkFkMwEkHgJeoF8CL2B,
+TRJ1|2359|-64006,301,109665|8543,-3317|42|3j6Dm5B8s0Gu7B-WxlBwwByRzc49B-TngB4-BuS5d8_C8WrkB-xB4JnP20BmIxMg8B6GhKs7BgElFuoCcMmqBtByD2rBpD4Gs3B_GsNq0B5IuQgzB3LqVsnBvKgT2iB7KsTq1B7TghBgoB7QgZ-YpMyPuc1P6R-kBnXiXmdxUqSsYjQmP4T8CsM-UsIiN6d4K2SiQyEgKoUsD2MsPgB0JiSjBoLoXvFyO8OjGqJwOlIiJwPpJ2JgOK4I-K4C6G4KkB4G0KpB0G4KhE4GuHtC0E,
+TRJ1|1006|-64006,301,109665|8938,-4131|43|vi6D4kB8k0G-wBkI9iB-1CsLz3B8nCqHpqB-3C0EjrBiiCcnb6zBjB5Ro0B3C3OwyBjErLkiCrIhJ2qB3GlDygCvMJmsBnKoDsqBrLiGq8B0BuNmuBiEuNs5B2DiVqdIkN0mBnBkTwvBhEuYwmBzF2T-mB1D8TmcsCuO6mBe6Tmf1B8P6YtD2MkY2BqMgbH6N8ZNmNmUJqKmSHqJqUDsKiTA2JqQAsIkMAmG0LA-FgQAkI4KAwFgMAkGqKAqFuJA6EyLA8F0DA8B,
+TRJ1|5502|-64006,301,109665|5409,-1898|43|9r6DyuCuz0Gy4BomB1iBiqBmb7XonC0qBpjB-jCmkB7awkC0hB_W6yBgWxMsvBiSjI2sBiPzE44B4PZ4tBuK0CyvBiI-G2mB0E0I01BkD4Q-yBH4UwtBrDoXmgB_D8SmkBvGoY2rBrKggB2gBzJmYgiBxMsZkW5JwQ-pBtWofkYhPgSqUrOmPwVlRgQkX9UqRmY7YgS6S1ViO-QzV0MsPzVuL6S5diOsMlVmJwMrXsJ4L9X4IoO5B0K2M0MuJ8JoKsH-H4G-F4HoF4FyJ8DkHwIesG8FbsE]=],
+	rin = [=[TRJ1|3134|-45834,301,99436|-7476,4130|43|577CqzB0yiG3rC0d4CrxCifiFjhD0jB4Jz0D0oByRtmCgYiMpHwCoBpBOIruCmVqc7lEkiB21B7gCuO0fryB2HiiBzgBmD4ajiByB8gBziBpB-oB_VxC4exRzD2cvR1FqiBvPtHykBlN_IsmBrOpN0uBhLtMokB3HnKuZzJvOufhMnVynBlHpOyXjItS2arIpVsbnG3RuU5GxVsWvGzWsVrFzUyRlF7ViRzFxXsSvEC2OjE0JwNhEkKqNlE0I6N1D2FkM1DwDiM_CiB8JlDVsKpBhBsE,TRJ1|-7988|-55163,301,104390|66,1755|43|xusD2jB4puGhWwK2yBvuB8V41DtfyOy5C3eiOqkDlW4J63CpOgG6oC9IsDm8B1G-B0qCnBP65BoCrCm4BuF9DwyBsGjEklBwNlIg4BmOpIipB0RjKkqByXnN0sBgX5M-jBgWlMigB8G5DgKoBX8Bk9BrN-9BgoB_B0oBkckE8csXqDgY-UqBwVoUP6U-SvCuTwSxEgT8ShHuT4N5GkOmOxByOyNgD-N2M8BiN-NDqOsNnC4NgJrDoJmMKwMkHSsHuIN0IsHtByHsIK0IwHL2H,TRJ1|8000|-54842,301,112978|114,1733|43|j7rDw_Bw2-GrhB-qB4gCtjBswByrC_vB8mC2zD1V2jBs9B7VopBirCxO-hBkiClJ2e2gC_D-V2xBe4W65B6C0MgjBgIgPqvB2MmMuuBmOmIsmBuRmF-iBiUkDkhBwVeydmZdyd0YxC2Y4alE6XodvGqZ0ZzHkWuX5ImUmYjL8U0T5K-Q4TvMgR2VhQ4SuQ7NmOgQrP4NoRxS8O8V_a8SwM1R4KoM5SyK4M3VgL-MvYmL6KpWqJyJxVoI8IxV0H4J_ZuIyJ3boIqF3Q0EiHxXiGmFvSuE,TRJ1|6857|-54842,301,112978|480,3622|44|v0rDm-Bs4-G7S-c0uB3lB0_BuqDrZmuB0vCpW4vBw2ClOukBilC3JiiBwkC5E4bm7BRiVowBoDiXi5BsDsQ2pBuL-N8sB-M2LqpBwRiKwqBuRsG4hBiVoE-gBkYkCmfuYA2akiBtC0fgd9DyWkhBrG-XscrHqU8cxJ2Uqa5K8S2WnLqQwVnMsPgUpNqO0S_NsN0RjP0MmRrQqMuM_M-IuU5X2O-MjRoJgP5V4K8L5SwI6NlY-JuL7VmIiLjX8HkKnXqHuK7ZwH8I5XqGuI1YiGuHtXsFAAA,TRJ1|5662|-54842,301,112978|826,5440|44|hzrDs8B-5-GpQoZwrB3b6rBksC5ZmxB07C5Q0iBiiCxR2qBi1CjNsqBs5C7DmckhCPwUgyBiD8SmyBqGuQ6vBkIiNypBwK8JykBuR8LsxBsGkEwRqBc2DIEUuyCkFyrD4hB9BkiByfpE8Z0dzFsV-fhIwW8c1JoU0bnLuT-WlLkQqY5NiR8VrOsPoX1RqQsPpN6KqRtQmMiTtUsN2Q_T4LwOnTkKuOjVmK0PrZgL2K_SuH0MvY8IsKjWqHuK9XqHkKtZkHiJtYsGmI9X4FgG_PoEAAA,TRJ1|5220|-54842,301,112978|1240,6002|43|xvrD87Bk8-GjOoZ6tB3aq0BgiD5T-rBi1C5S0yBumD_I-hByoC3DsZy5BPmc8jC0C-RuuBwF2R-wB2JkRi0BkL2M-qBmOsK4oB4SyImpBiY0GmqBiYmDgiBuba8fwbjBmbod_CwYmjBtFmZ2epG4T2gBzI2UwcvJgS-YjK6PyarM6QsbvPqRsfhV6TkT_OkMkQlOmKsQ5PsKiUzV0M6S1W-LqMtQ6H6OxVsJsOjXiJ4NpY2IwJ_RgG0MnagIiK9WsG4Kta6G6JhamG8IpN0F-DqDwC,TRJ1|2752|-54842,301,112978|1838,8676|44|turD8wB6h_GpNkS6wBlZslBupDlQibqwCnO0b82ClLwe6oDhEsS2kCSyQwmCoDsNy-BwG8IqyBkK6Hm1BiO4F00B6PiD4sB-UiB8uB-c7B0yBqU9CidygBrGqnB6WtFoXwdhImaiiBnKka8dlK-Uwc9K4TyhBvPoX2etQmVuXvOmQsVzO6O4U7PqO0fnb8V8SvSgNoQ3RqLuS3V2MmSzX0MoOvK6JkN8FiJyMgJ2I4O8JmK2N6GuJmL8D4HyJ0B0GsJGwG0J3B0G0IlD-FmI5E2F0BjBkB]=],
+	karasu = [=[TRJ1|8000|-54942,301,119074|-1469,-926|44|r9sDktC8kmH1RmW1hB9f6kBz4Bhb8dtuBrhB8hBx1B9hBwf3yB5cyYroBjeoXnnBjnBobrvB7emSlhB5S-J5SxdyNjbhkB6NxdvX6GxQ7XyFjP3XkErNxX2CtL_ZoBzKtYFlIpRJzF5CBdZAHndnGxCr2B1MnEzd_JtB9U7IXvRjJTnRpKRxUrOT7RjOR9OrNPhQlQPjN1ON_MhQN1MjRLxJhOJrM9TNjKzRJ9J5SJ5H7PH1I_SJhHvQFlIxUH3BvEB,TRJ1|-8000|-54942,301,119074|-1618,-630|44|x9sDygBopnHliB6J3lBlvBqL_wBxvBuK_vB5wBuJrvBl3B6IhzBvtB4F7nBxuBmErmBvoBqCtf_mBgBzcpmBP_Z1mB3BtY1tBhEhaxjBxElSxlBrGjR_hBnHrN5kBrJnMnhB_J9I5hBzLhH1arK3D1cpMtC7Y3IV_a0Dahb-FmCrXqEgCtXkDgC5SsB0B5YEkCtUtB4BnT7C2BhSjEwBvRvFwBvP3FsB5PoBsBpOgCmBxOaoBzLNgBpNhCmB_LvCgBxLMgBtKCepJfYpKHexEDM,TRJ1|5090|-54942,301,119074|-5777,-2529|43|7rtDioCwrmH_cmYxlBnpBogB5yB1sBihB30B51B2kBz7BtlBqX7mBpxBwbjvBziB2Rhf1fqOlajqByQ1fzcyJvTndsIlSrnB6IvVjgBsFlPta0CpK7ZmBvI3aBhHzaxBpF_Z9CpD1ZrExBtYvFI9Y_G8BrVpHiC7V9ImCxVpKmC5StK8BhRzK2BtU1OiCjQ_M0BzS7Q8B1O_OuBnPhRyB7LxOmBtOvTuB1LjRmB7KzRiB1J3QgBvJ1RezJlTe9JxVgB1J1WgBpInIaAAA,TRJ1|4207|-54942,301,119074|-6887,-2769|42|1wtD4kCgsmH7boUthB_sBwepzBl5BokB_9B5eqS7f1xBobvwB_sBkW7oB3iBuPrd3wBiTjmBjd8J7UnfsJ5U1tB-K_a9bkFzOhnB6EvR5hBiCtM1iBErKrZlB_F1YxC_DrahE1ChiBpHZxXtGkBpXzHwChYtJ8CzWrK4CtS3JmC5T7LsCjT_MqC5RxNkChRzOiClQnP-BtRrSkC9L3NuBlQ1U-BzKzOqBpN9TyBpMnUwB3MhXyBtJlSkBtIxMgBxKmGoB1J4KmB_CmDM,TRJ1|2129|-54942,301,119074|-8883,-2813|43|n_sD0nBqsnHvlByPplB_kCiZ9_B1hBwLre1nCmWr9BrqByLniB3zBmMrnBh0BsKhlBlsBmHrd1uBuFncvjB-C7ThlByB5S9jBErQ3jBpBrO3yB3E1QzfrEvI3blF3FndxGxErgB_I5CrY9HTpctKc_YpKoCzarMgEnY1M8DpZ9OkEjSzLgD7SxNkDnSpO-CtS9NiD5WgD4D7OuGuC_RmH-CpQmF0CzPmDyC5OoBuCnNNmC3MhCiCtLtD8B9LpFgC_LtH-BnJ7GwBhHzFmBAAA,TRJ1|6545|-54942,301,119074|-3929,-1351|43|z2sD42BgunHhkBgftpBtqByiBtuB5lBsd3nB9sBmhBntBn1BukBhyB7uBud9oBvrBoZxjBzjBsStazjB4QtY7vByTrdpc4JlPhiBkKrQ5ZoG3KnjBsGjM_c6DlI_f8BpGrYAlDvWjBxBjiB9DMxTvD0BhalGgE3UjG-D5V_HoE3T1I8DpSrJyDzShL0DpLvHoCpW3QsE5OzM8CjNvMyCjP9P-CjMhOsCjMtPsChLnPkC5MrTwChKxQgC3KnTkC9HnPwBxKjWiCxIlT2BjJpW6BpElLa,TRJ1|5428|-54942,301,119074|-5521,-1898|43|x3sDi1B4tnHziBoc5nBxpBkfpsBx_ButBnhCr1BmjBpzBrjB2V_f9jByU3eroBuVvgBvlBkShcvrB6S7dxdkLpSlgB2KnSvhBuJ9QnhB2H3OnemFpL5dwDnJ7c8BhHtaI1EtanB9C3ZzCjBnZ_DUlYlFmCnZ7GgE3T1G2DzV1IgE3TlJ2DhRpJmD_QtKmD_U5O-D3S_OwDnS3QuDjRzRmDnNnPuC_N3R0ClKhO-B7L3RmCrLtSkC1K7SgC5K5UgCxJ9T6BvI_SyBzJvX6BvCnGQ,TRJ1|4960|-54942,301,119074|-6115,-2146|42|53sDg0BstnHjgB8YvkBjkB0atnBt0BukBv2BhrBwchrBnqBia9nBrqBmY3lBtnB6U_gBvmBwS_dnlBmQ_avkBiOlY1jB8LtVvkBuK7TnfmH7OvnBwG1PtiB-DvL3XmBjG3aApFjgB3BlEnWtCrBjY5DFvbhGgCjV5F8C5X9HkExVzI4DnV_J4DhYnNoErS5LmDtR1MiD7NnLuCpWlU-DpO1OwC9OjR0CrN7QqClR7XiD3M1TmC_K5S-BvIpPwB5LtXiCxJrU2B7KrZ-B1EhJa,TRJ1|4648|-54942,301,119074|-6511,-2241|42|r4sDkzB0tnH7lBicjqBvxBuiBp0B51BojBl2BxyB-enwBxnBsWxjB5mBsU7gB1lBmShe3qB6S7fhlBuOrZxiB4LvVztBmNzZzgBsH3P7euFjNnjBqEzM3a-B9HtdS5GvfrB7E1e9C5CjY7DL1ZvFsBjYtG6CtXzHgE9VxI8DvUtJ2D9UhL2DjTzLuD1S9MqD9QlNgD5P3N6CxP7O6ChMzMkCtQlT-CjO_RwCxLnQiCpNpUsC5NtXuCzKvT-BjLtW-BxJ1U2B3J5N4BxD0DU,TRJ1|4102|-54942,301,119074|-7163,-2369|42|h6sD6xButnH9jBuYvmB7zBqhBj1Bh0Bsf5yBlvBuaxrB7nB6U_iBrtBgW1lBnwBoVtlBvqBwQne7kB2MnY_lBqL5WzwB2L3Z9dyF7N5fuE9MprBwDtO5aWjHndX7F3mBtD7E3d7Ef_azFUxXpGoCvXxH4DjdvLqF3V_JgE3U_K4DlT5LyD_SnNuDxR1NoDpQhO-C5PjP-CrOnP0C5O9Q2CtRxWmDtM1RqCnK1P8BhMhUmCpLvUkCxJzS2BhLnGiCnI8HwB9I2J0BAAA
+]=],
+}
+
+shots_by_style.masterykaiser = shots_by_style.kaiser
+
+local alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+local alphabet_index = {}
+for i = 1, #alphabet do
+	alphabet_index[alphabet:sub(i, i)] = i - 1
+end
+
+local function notify(title, text, duration)
+	pcall(function()
+		starter_gui:SetCore("SendNotification", {
+			Title = title,
+			Text = text,
+			Duration = duration or 3
+		})
+	end)
+end
+
+local function find_player_style(player)
+	local now = os.clock()
+	local cached = style_cache[player]
+	if cached and now - cached.time < style_cache_duration then
+		return cached.style
+	end
+
+	local style = ""
+	for _, holder in ipairs({ player, player.Character }) do
+		if holder then
+			for name, value in pairs(holder:GetAttributes()) do
+				if name:lower() == "style" then
+					style = tostring(value):lower()
+					break
+				end
+			end
+			if style ~= "" then break end
+			for _, child in ipairs(holder:GetChildren()) do
+				if child.Name:lower() == "style" and child:IsA("ValueBase") then
+					style = tostring(child.Value):lower()
+					break
+				end
+			end
+			if style ~= "" then break end
+		end
+	end
+
+	style_cache[player] = { style = style, time = now }
+	return style
+end
+
+local function decode_shot(tok)
+	local p = tok:split("|")
+	local n = tonumber(p[5])
+	local pp = p[3]:split(",")
+	local lk = p[4]:split(",")
+	if p[1] ~= "TRJ1" or not n then return nil end
+
+	local pos = Vector3.new(tonumber(pp[1]), tonumber(pp[2]), tonumber(pp[3])) / 100
+	local f = Vector3.new(tonumber(lk[1]) / 1e4, 0, tonumber(lk[2]) / 1e4)
+	f = f.Magnitude < 1e-3 and Vector3.new(0, 0, -1) or f.Unit
+	local r = Vector3.new(-f.Z, 0, f.X)
+
+	local values = {}
+	local v = 0
+	local m = 1
+	for c in p[6]:gmatch(".") do
+		local d = alphabet_index[c]
+		if not d then return nil end
+		v = v + (d % 32) * m
+		if d >= 32 then
+			m = m * 32
+		else
+			values[#values + 1] = v % 2 == 1 and -(v + 1) / 2 or v / 2
+			v = 0
+			m = 1
+		end
+	end
+	if m ~= 1 or #values ~= n * 3 then return nil end
+
+	local world = {}
+	local rel = {}
+	local x, y, z = 0, 0, 0
+	for i = 1, n do
+		x = x + values[i * 3 - 2]
+		y = y + values[i * 3 - 1]
+		z = z + values[i * 3]
+		local pt = Vector3.new(x, y, z) / 100
+		local d = pt - pos
+		world[i] = pt
+		rel[i] = Vector3.new(d:Dot(r), d.Y, d:Dot(f))
+	end
+
+	return { pitch = tonumber(p[2]) / 100, world = world, rel = rel }
+end
+
+local function sample_rel(rel, u)
+	local x = u * (#rel - 1) + 1
+	local i = math.min(math.floor(x), #rel - 1)
+	return rel[i]:Lerp(rel[i + 1], x - i)
+end
+
+local function blend_for(anchors, pitch)
+	local lo = anchors[1]
+	local hi = anchors[1]
+	for i = 1, #anchors - 1 do
+		if pitch <= anchors[i + 1].pitch then
+			lo = anchors[i]
+			hi = anchors[i + 1]
+			break
+		end
+	end
+	local t = hi.pitch > lo.pitch and (pitch - lo.pitch) / (hi.pitch - lo.pitch) or 0
+	return lo, hi, t
+end
+
+local function path_q(anchors, pitch, n)
+	local lo, hi, t = blend_for(anchors, pitch)
+	local q = {}
+	for k = 1, n do
+		q[k] = lo.pts[k]:Lerp(hi.pts[k], t)
+	end
+	return q
+end
+
+local decoded = {}
+
+local function get_decoded(style)
+	local cached = decoded[style]
+	if cached ~= nil then
+		return cached or nil
+	end
+
+	local data = shots_by_style[style]
+	if not data then
+		decoded[style] = false
+		return nil
+	end
+
+	data = data:gsub(",%s*TRJ1", "\nTRJ1")
+
+	local anchors = {}
+	local count = 0
+	for tok in data:gmatch("TRJ1|[%w%-_|,]+") do
+		local shot = decode_shot(tok)
+		if shot then
+			shot.pitch = math.max(shot.pitch, cfg.pitch_offset)
+			table.insert(anchors, shot)
+			count = math.max(count, #shot.world)
+		end
+	end
+
+	if #anchors == 0 or count < 2 then
+		decoded[style] = false
+		return nil
+	end
+
+	table.sort(anchors, function(a, b) return a.pitch < b.pitch end)
+
+	for _, shot in ipairs(anchors) do
+		shot.pts = {}
+		for k = 1, count do
+			shot.pts[k] = sample_rel(shot.rel, (k - 1) / (count - 1))
+		end
+	end
+
+	local forward_pitch = math.clamp(0, anchors[1].pitch, anchors[#anchors].pitch)
+
+	decoded[style] = {
+		count = count,
+		forward_q = path_q(anchors, forward_pitch, count)
+	}
+	return decoded[style]
+end
+
+local function make_part(color, ball)
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Transparency = cfg.line_transparency
+	if ball then
+		part.Shape = Enum.PartType.Ball
+		part.Size = Vector3.one * (cfg.marker_radius * 2)
+	else
+		part.Size = Vector3.new(cfg.line_thickness, cfg.line_thickness, 1)
+	end
+	part.Parent = visuals_folder
+	return part
+end
+
+local function set_line(part, a, b)
+	local distance = (b - a).Magnitude
+	part.Size = Vector3.new(cfg.line_thickness, cfg.line_thickness, math.max(distance, 0.01))
+	part.CFrame = distance > 0.01 and CFrame.lookAt(a:Lerp(b, 0.5), b) or CFrame.new(a)
+end
+
+local function cast(a, b, params, list)
+	for _ = 1, 5 do
+		local hit = workspace:Raycast(a, b - a, params)
+		if not hit or hit.Instance.Parent ~= workspace.Terrain then
+			return hit
+		end
+		table.insert(list, hit.Instance)
+		params.FilterDescendantsInstances = list
+	end
+	return nil
+end
+
+local function destroy_visual(entry)
+	if not entry then return end
+	if entry.straight_part then entry.straight_part:Destroy() end
+	if entry.straight_marker then entry.straight_marker:Destroy() end
+	if entry.curve_marker then entry.curve_marker:Destroy() end
+	for _, segment in ipairs(entry.curve_segments) do
+		segment:Destroy()
+	end
+end
+
+local function create_visual(character, root)
+	if not visuals_folder then return nil end
+
+	return {
+		character = character,
+		root = root,
+		straight_part = make_part(cfg.straight_color, false),
+		straight_marker = make_part(cfg.straight_color, true),
+		curve_marker = make_part(cfg.curve_color, true),
+		curve_segments = {},
+		curve_style = nil
+	}
+end
+
+local function remove_player_visual(player)
+	destroy_visual(cfg.visuals[player])
+	cfg.visuals[player] = nil
+end
+
+local function refresh_player_visual(player)
+	remove_player_visual(player)
+	if not cfg.enabled then return end
+	if player == local_player then return end
+
+	local my_team = local_player.Team
+	if not my_team or not player.Team or player.Team == my_team then return end
+
+	local character = player.Character
+	if not character then return end
+
+	task.spawn(function()
+		local root = character:WaitForChild("HumanoidRootPart", 10)
+		if not root then return end
+		if not cfg.enabled or player.Character ~= character or cfg.visuals[player] then return end
+		cfg.visuals[player] = create_visual(character, root)
+	end)
+end
+
+local function hook_player(player)
+	if cfg.player_connections[player] then return end
+
+	local character_conn = player.CharacterAdded:Connect(function()
+		refresh_player_visual(player)
+	end)
+	local character_removing_conn = player.CharacterRemoving:Connect(function()
+		remove_player_visual(player)
+	end)
+	local team_conn = player:GetPropertyChangedSignal("Team"):Connect(function()
+		refresh_player_visual(player)
+	end)
+
+	cfg.player_connections[player] = {
+		character_conn,
+		character_removing_conn,
+		team_conn
+	}
+
+	refresh_player_visual(player)
+end
+
+local function unhook_player(player)
+	local connections = cfg.player_connections[player]
+	if connections then
+		for _, connection in ipairs(connections) do
+			connection:Disconnect()
+		end
+		cfg.player_connections[player] = nil
+	end
+	remove_player_visual(player)
+	style_cache[player] = nil
+end
+
+local function ensure_curve(entry, style, info)
+	if entry.curve_style == style then return end
+
+	for _, segment in ipairs(entry.curve_segments) do
+		segment:Destroy()
+	end
+	entry.curve_segments = {}
+	entry.curve_style = style
+
+	if info then
+		for i = 1, info.count - 1 do
+			entry.curve_segments[i] = make_part(cfg.curve_color, false)
+		end
+	end
+end
+
+local function update_visual(player, entry, base_ignore)
+	local root = entry.root
+	if not root.Parent then
+		remove_player_visual(player)
+		return
+	end
+
+	local style = find_player_style(player)
+	local style_config = style_configs[style] or default_style_config
+	local max_length = style_config.length or cfg.default_length
+
+	local look = root.CFrame.LookVector
+	local forward = Vector3.new(look.X, 0, look.Z)
+	forward = forward.Magnitude < 0.001 and Vector3.new(0, 0, -1) or forward.Unit
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+
+	local list = table.clone(base_ignore)
+	table.insert(list, entry.character)
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.RespectCanCollide = true
+	params.FilterDescendantsInstances = list
+
+	local info = get_decoded(style)
+	local hide_straight = cfg.hide_straight_for_curve and info ~= nil
+
+	local straight_origin = root.Position + Vector3.new(0, cfg.eye_height, 0)
+	local straight_end = straight_origin + forward * max_length
+	local straight_hit = cast(straight_origin, straight_end, params, list)
+	if straight_hit then
+		straight_end = straight_hit.Position
+	end
+
+	if hide_straight then
+		entry.straight_part.Transparency = 1
+		entry.straight_marker.Transparency = 1
+	else
+		entry.straight_part.Transparency = cfg.line_transparency
+		entry.straight_marker.Transparency = cfg.line_transparency
+		set_line(entry.straight_part, straight_origin, straight_end)
+		entry.straight_marker.CFrame = CFrame.new(straight_end)
+	end
+
+	ensure_curve(entry, style, info)
+
+	if not info then
+		entry.curve_marker.Transparency = 1
+		return
+	end
+
+	local pts = {}
+	for k = 1, #info.forward_q do
+		local q = info.forward_q[k]
+		pts[k] = root.Position + right * q.X + Vector3.new(0, q.Y, 0) + forward * q.Z
+	end
+
+	local travelled = 0
+	for k = 2, #pts do
+		local step = pts[k] - pts[k - 1]
+		if travelled + step.Magnitude > max_length then
+			pts[k] = pts[k - 1] + step.Unit * (max_length - travelled)
+			for j = #pts, k + 1, -1 do
+				pts[j] = nil
+			end
+			break
+		end
+		travelled = travelled + step.Magnitude
+	end
+
+	for k = 2, #pts do
+		local hit = cast(pts[k - 1], pts[k], params, list)
+		if hit then
+			for j = #pts, k + 1, -1 do
+				pts[j] = nil
+			end
+			pts[k] = hit.Position
+			break
+		end
+	end
+
+	for i = 1, #pts - 1 do
+		local segment = entry.curve_segments[i]
+		if segment then
+			segment.Transparency = cfg.line_transparency
+			set_line(segment, pts[i], pts[i + 1])
+		end
+	end
+	for i = #pts, #entry.curve_segments do
+		entry.curve_segments[i].Transparency = 1
+	end
+
+	entry.curve_marker.Transparency = cfg.line_transparency
+	entry.curve_marker.CFrame = CFrame.new(pts[#pts])
+end
+
+local player_added_conn
+local player_removing_conn
+local heartbeat_conn
+local my_team_conn
+
+local function enable()
+	visuals_folder = Instance.new("Folder")
+	visuals_folder.Name = "EnemyShotPredictionVisuals"
+	visuals_folder.Parent = workspace
+
+	for _, player in ipairs(players:GetPlayers()) do
+		hook_player(player)
+	end
+
+	player_added_conn = players.PlayerAdded:Connect(hook_player)
+	player_removing_conn = players.PlayerRemoving:Connect(unhook_player)
+
+	my_team_conn = local_player:GetPropertyChangedSignal("Team"):Connect(function()
+		for _, other in ipairs(players:GetPlayers()) do
+			refresh_player_visual(other)
+		end
+	end)
+
+	heartbeat_conn = run_service.Heartbeat:Connect(function()
+		if not visuals_folder then return end
+
+		local base_ignore = { visuals_folder }
+		local map = workspace:FindFirstChild("map")
+		local barriers = map and map:FindFirstChild("gkbarriar")
+		if barriers then
+			for _, name in ipairs({ "Abarriar", "Bbarriar" }) do
+				local barrier = barriers:FindFirstChild(name)
+				if barrier then
+					table.insert(base_ignore, barrier)
+				end
+			end
+		end
+
+		for player, entry in pairs(cfg.visuals) do
+			update_visual(player, entry, base_ignore)
+		end
+	end)
+end
+
+local function disable()
+	if player_added_conn then
+		player_added_conn:Disconnect()
+		player_added_conn = nil
+	end
+	if player_removing_conn then
+		player_removing_conn:Disconnect()
+		player_removing_conn = nil
+	end
+	if heartbeat_conn then
+		heartbeat_conn:Disconnect()
+		heartbeat_conn = nil
+	end
+	if my_team_conn then
+		my_team_conn:Disconnect()
+		my_team_conn = nil
+	end
+
+	for _, player in ipairs(players:GetPlayers()) do
+		unhook_player(player)
+	end
+	cfg.visuals = {}
+
+	if visuals_folder then
+		visuals_folder:Destroy()
+		visuals_folder = nil
+	end
+end
+
+shotpredictiononenemiesthathasaverylongname:Toggle("Enemy Shot Prediction", "Predicts Where The Enemy Is Aiming. Kinda Inaccurate But Gives You An Idea.", function()
+	cfg.enabled = not cfg.enabled
+
+	if cfg.enabled then
+		enable()
+	else
+		disable()
+	end
+
+	notify("Enemy Shot Prediction", cfg.enabled and "Enabled." or "Disabled.")
+end)
+
+shotpredictiononenemiesthathasaverylongname:Toggle("Hide Straight Shot", "Hides The Straight Shot If They're A Curve Shot Character.", function()
+	cfg.hide_straight_for_curve = not cfg.hide_straight_for_curve
+	notify("Hide Straight Shot", cfg.hide_straight_for_curve and "Enabled." or "Disabled.")
+end)
+
 local othersil = maintab2:Folder("Other Features.", Color3.fromRGB(169, 5, 255), true)
 othersil:Label("Other Features: Self Explanatory, Other Silent Features.")
 
@@ -6239,6 +6961,166 @@ othersil:Toggle("IFrame Indicator", "Shows The I-Frame Status Of All Players. (G
     else
         clearDots()
     end
+end)
+
+local old = getgenv().lockon
+if old then
+	if old.input_conn then old.input_conn:Disconnect() end
+	if old.render_conn then old.render_conn:Disconnect() end
+end
+
+local lo = {
+	enabled = false,
+	target = nil,
+	input_conn = nil,
+	render_conn = nil,
+	bind = Enum.UserInputType.MouseButton2,
+	input_service = game:GetService("UserInputService"),
+	run_service = game:GetService("RunService"),
+	players = game:GetService("Players"),
+	aliases = {
+		["0"] = "Zero", ["1"] = "One", ["2"] = "Two", ["3"] = "Three", ["4"] = "Four",
+		["5"] = "Five", ["6"] = "Six", ["7"] = "Seven", ["8"] = "Eight", ["9"] = "Nine",
+		ctrl = "LeftControl", lctrl = "LeftControl", rctrl = "RightControl", control = "LeftControl",
+		shift = "LeftShift", lshift = "LeftShift", rshift = "RightShift",
+		alt = "LeftAlt", lalt = "LeftAlt", ralt = "RightAlt",
+		caps = "CapsLock", esc = "Escape", enter = "Return", del = "Delete", ins = "Insert",
+		bksp = "Backspace", pgup = "PageUp", pgdn = "PageDown",
+		["-"] = "Minus", ["="] = "Equals", [";"] = "Semicolon", ["'"] = "Quote",
+		[","] = "Comma", ["."] = "Period", ["/"] = "Slash", ["\\"] = "BackSlash",
+		["["] = "LeftBracket", ["]"] = "RightBracket", ["`"] = "Backquote",
+		num0 = "KeypadZero", num1 = "KeypadOne", num2 = "KeypadTwo", num3 = "KeypadThree",
+		num4 = "KeypadFour", num5 = "KeypadFive", num6 = "KeypadSix", num7 = "KeypadSeven",
+		num8 = "KeypadEight", num9 = "KeypadNine",
+		mouse1 = "MouseButton1", m1 = "MouseButton1",
+		mouse2 = "MouseButton2", m2 = "MouseButton2",
+		mouse3 = "MouseButton3", m3 = "MouseButton3"
+	}
+}
+getgenv().lockon = lo
+
+function lo.notify(text, duration)
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Lock On Bind",
+		Text = text,
+		Duration = duration or 2
+	})
+end
+
+function lo.bind_matches(input)
+	local bind = lo.bind
+	if not bind then return false end
+	if bind.EnumType == Enum.KeyCode then
+		return input.KeyCode == bind
+	end
+	return input.UserInputType == bind
+end
+
+function lo.set_bind(text)
+	text = tostring(text or ""):match("^%s*(.-)%s*$"):lower()
+
+	if text == "" or text == "none" or text == "clear" then
+		lo.bind = Enum.UserInputType.MouseButton2
+		lo.notify("Bind Reset To M2.")
+		return
+	end
+
+	local key = text:gsub("[%s_]", "")
+	local wanted = (lo.aliases[key] or key):lower()
+
+	local items = {}
+	for _, item in ipairs(Enum.KeyCode:GetEnumItems()) do
+		items[#items + 1] = item
+	end
+	for _, item in ipairs(Enum.UserInputType:GetEnumItems()) do
+		items[#items + 1] = item
+	end
+
+	for _, item in ipairs(items) do
+		if item.Name:lower() == wanted then
+			lo.bind = item
+			lo.notify("Bind Set To: " .. item.Name .. ".")
+			return
+		end
+	end
+
+	if #wanted >= 2 then
+		local matches = {}
+		for _, item in ipairs(items) do
+			if item.Name:lower():sub(1, #wanted) == wanted then
+				matches[#matches + 1] = item
+			end
+		end
+		if #matches == 1 then
+			lo.bind = matches[1]
+			lo.notify("Bind Set To: " .. matches[1].Name .. ".")
+			return
+		end
+	end
+
+	lo.notify("Invalid Key: '" .. text .. "'. Bind Not Changed.", 3)
+end
+
+function lo.find_closest()
+	local char = lo.players.LocalPlayer.Character
+	local hrp = char and char:FindFirstChild("HumanoidRootPart")
+	if not hrp then return nil end
+
+	local closest, shortest = nil, math.huge
+	for _, other in ipairs(lo.players:GetPlayers()) do
+		local other_hrp = other.Character and other.Character:FindFirstChild("HumanoidRootPart")
+		if other ~= lo.players.LocalPlayer and other_hrp then
+			local dist = (hrp.Position - other_hrp.Position).Magnitude
+			if dist < shortest then
+				shortest = dist
+				closest = other_hrp
+			end
+		end
+	end
+	return closest
+end
+
+othersil:Toggle("Lock On", "Automatically Locks Onto Closest Enemy On Bind Clicked.", function()
+	lo.enabled = not lo.enabled
+
+	game:GetService("StarterGui"):SetCore("SendNotification", {
+		Title = "Lock On",
+		Text = lo.enabled and "Enabled." or "Disabled.",
+		Duration = 2
+	})
+
+	if lo.enabled then
+		lo.input_conn = lo.input_service.InputBegan:Connect(function(input, gp)
+			if gp or not lo.bind_matches(input) then return end
+
+			if lo.target then
+				lo.target = nil
+			else
+				lo.target = lo.find_closest()
+			end
+		end)
+
+		lo.render_conn = lo.run_service.RenderStepped:Connect(function()
+			local camera = workspace.CurrentCamera
+			if lo.target and lo.target.Parent and camera then
+				camera.CFrame = CFrame.new(camera.CFrame.Position, lo.target.Position)
+			end
+		end)
+	else
+		lo.target = nil
+		if lo.input_conn then
+			lo.input_conn:Disconnect()
+			lo.input_conn = nil
+		end
+		if lo.render_conn then
+			lo.render_conn:Disconnect()
+			lo.render_conn = nil
+		end
+	end
+end)
+
+othersil:Textbox("Lock On Bind", "Enter Key (Example: Q, M1, Mouse2). Default Is M2. Blank Resets To M2.", function(text)
+	lo.set_bind(text)
 end)
 
 local bindKey = Enum.KeyCode.Y
