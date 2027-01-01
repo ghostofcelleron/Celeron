@@ -1,6 +1,6 @@
-local executor = identifyexecutor and string.lower(identifyexecutor()) or "" 
+executor123 = identifyexecutor and string.lower(identifyexecutor()) or "" 
 
-if string.find(executor, "xeno") or string.find(executor, "solara") or Solara or Xeno then 
+if string.find(executor123, "xeno") or string.find(executor123, "solara") or Solara or Xeno then 
     loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/Azure%20Latch%3A%20Solara%20Edition%20(OS)"))()
     return
 end
@@ -20,14 +20,14 @@ local win = ui:Create({
 	ToggledSideBar = true
 })
 
-local hometab = win:Tab("Home")
-local maintab = win:Tab("Blatant")
-local maintab2 = win:Tab("Silent")
-local funtab = win:Tab("Movesets")
-local teleporttab = win:Tab("Teleports")
-local exploittab = win:Tab("Exploits")
-local misctab = win:Tab("Others")
-local helptab = win:Tab("Info")
+hometab = win:Tab("Home")
+maintab = win:Tab("Blatant")
+maintab2 = win:Tab("Silent")
+funtab = win:Tab("Movesets")
+teleporttab = win:Tab("Teleports")
+exploittab = win:Tab("Exploits")
+misctab = win:Tab("Others")
+helptab = win:Tab("Info")
 
 hometab:Label("Script Made By Celeron! Check Info For Additional Credits.")
 hometab:Label("Join The Discord Server In Info For Updates / Suggestions.")
@@ -124,7 +124,7 @@ end
 notifsup = maintab2:Folder("Notification Suppression.", Color3.fromRGB(169, 5, 255), true)
 notifsup:Label("Notification Suppression: Useful When Streaming.")
 
-local suppressNotifs = false
+suppressNotifs = false
 notifsup:Toggle("Suppress Notifications", "Suppresses Notifications On Some Features, Made For Competitive Players.", function()
     suppressNotifs = not suppressNotifs
     local StarterGui = game:GetService("StarterGui")
@@ -135,7 +135,7 @@ notifsup:Toggle("Suppress Notifications", "Suppresses Notifications On Some Feat
     })
 end)
 
-local spawns = {}
+spawns = {}
 for _, obj in ipairs(workspace:GetDescendants()) do
 	if obj:IsA("SpawnLocation") then
 		table.insert(spawns, obj)
@@ -246,7 +246,7 @@ ballfolder:Toggle("Auto Goal", "Attempts To Steal The Ball And Score.", function
     end
 end)
 
-local alwaysBallState = {
+alwaysBallState = {
     enabled = false,
     conn = nil
 }
@@ -289,7 +289,7 @@ ballfolder:Toggle("Always Ball", "Attempts To Always Hold The Ball (zero gravity
     end
 end)
 
-local flowPartData = {
+flowPartData = {
     LocalPlayer = game:GetService("Players").LocalPlayer,
     ByteNetReliable = NET,
     flowPart = nil,
@@ -449,7 +449,7 @@ ballfolder:Button("Get Flow (Req. Ball)", "Click To Attempt Getting Flow. Click 
     end)
 end)
 
-local stealActive = false
+stealActive = false
 
 ballfolder:Button("Steal Ball", "Repeatedly Attempts To Get The Ball. Click Again To Cancel.", function()
     local hrp = flowPartData.LocalPlayer.Character and flowPartData.LocalPlayer.Character.HumanoidRootPart
@@ -1092,7 +1092,7 @@ local ipairs = ipairs
 local pairs = pairs
 local unpack = unpack
 
-local autoSkillState = {
+autoSkillState = {
     suppressNotifs = false,
     autoSkills = {
         ["toggleDribble"] = "dribble",
@@ -1128,8 +1128,8 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local extraHud = playerGui:WaitForChild("ExtraHud")
-local fpsCounter = extraHud:WaitForChild("FPSCounter")
+extraHud = playerGui:WaitForChild("ExtraHud")
+fpsCounter = extraHud:WaitForChild("FPSCounter")
 local icon = fpsCounter:WaitForChild("icon")
 
 local existingGui = playerGui:FindFirstChild("cubies")
@@ -1142,12 +1142,12 @@ screenGui.Name = "cubies"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
-local cubesizeeee = 15
-local gapbetweenuisyesireallylikelongvariablenameshowdyouknow = 3           
-local icantrememberwhatthisisgapxtho = 10    
-local offsetfrompingui = 30 
+cubesizeeee = 15
+gapbetweenuisyesireallylikelongvariablenameshowdyouknow = 3           
+icantrememberwhatthisisgapxtho = 10    
+offsetfrompingui = 30 
 
-local layoutCounters = {
+layoutCounters = {
     {key = "toggleDribble", labelText = "Z"},
     {key = "toggleCounter1", labelText = "1"},
     {key = "toggleCounter2", labelText = "2"},
@@ -1157,11 +1157,11 @@ local layoutCounters = {
     {key = "toggleTSpecial", labelText = "L"},
 }
 
-local visualCubeElements = {}
+visualCubeElements = {}
 
 local positionCubes
 
-local function updcounterui()
+function updcounterui()
     if not autoSkillState.showActiveCounters then 
         screenGui.Enabled = false
         return 
@@ -1254,8 +1254,7 @@ end)
 
 icon:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCubes)
 
-
-local steal_anims = {
+steal_anims = {
     "rbxassetid://109744655458082",
     "rbxassetid://113088324958896",
     "rbxassetid://96801747244950",
@@ -1973,37 +1972,52 @@ end)
 oth = maintab:Folder("Other Blatant Features.", Color3.fromRGB(169, 5, 255), true)
 oth:Label("Other Blatant Features: It's In The Name.")
 
-local blatantState = {
-    enabled = false,
-    loopConnection = nil
+local blatant_state = {
+    loop_connection = nil
 }
 
 local rs = game:GetService("RunService")
 local sg = game:GetService("StarterGui")
 local ws = game:GetService("Workspace")
 
-local function setCollide(state)
-    local a = ws.map.gkbarriar.Abarriar
-    local b = ws.map.gkbarriar.Bbarriar
-    local ag = ws.map.Agoal
-    local bg = ws.map.Bgoal
+local function set_collide(state)
+    local getters = {
+        function() return ws.map.gkbarriar.Abarriar end,
+        function() return ws.map.gkbarriar.Bbarriar end,
+        function() return ws.map.Agoal end,
+        function() return ws.map.Bgoal end
+    }
 
-    if a then a.CanCollide = state end
-    if b then b.CanCollide = state end
-    if ag then ag.CanCollide = state end
-    if bg then bg.CanCollide = state end
+    for _, get_part in ipairs(getters) do
+        pcall(function()
+            get_part().CanCollide = state
+        end)
+    end
 end
 
-oth:Toggle("Blatant Mode", "Removes Collisions With Goal Boxes.", function()
-    blatantState.enabled = not blatantState.enabled
-    if blatantState.enabled then
-        blatantState.loopConnection = rs.Heartbeat:Connect(function() setCollide(false) end)
-        sg:SetCore("SendNotification",{Title="Blatant Mode",Text="Enabled.",Duration=3})
-    else
-        if blatantState.loopConnection then blatantState.loopConnection:Disconnect() blatantState.loopConnection = nil end
-        setCollide(true)
-        sg:SetCore("SendNotification",{Title="Blatant Mode",Text="Disabled.",Duration=3})
-    end
+local function notify(message)
+    pcall(function()
+        sg:SetCore("SendNotification", {Title = "Blatant Mode", Text = message, Duration = 3})
+    end)
+end
+
+oth:Toggle("Blatant Mode", "Removes Collisions With Goal Boxes.", function(enabled)
+    pcall(function()
+        if blatant_state.loop_connection then
+            blatant_state.loop_connection:Disconnect()
+            blatant_state.loop_connection = nil
+        end
+
+        if enabled then
+            blatant_state.loop_connection = rs.Heartbeat:Connect(function()
+                set_collide(false)
+            end)
+            notify("Enabled.")
+        else
+            set_collide(true)
+            notify("Disabled.")
+        end
+    end)
 end)
 
 local nostunState = {
@@ -4089,6 +4103,45 @@ end)
 local linecreator = maintab2:Folder("Line Up Creator Features.", Color3.fromRGB(169, 5, 255), true)
 linecreator:Label("Line Up Creator: Create Your Own Lineups!")
 
+local lineup_name = ""
+
+local function to_part(object)
+    if typeof(object) ~= "Instance" then return nil end
+    if object:IsA("BasePart") then return object end
+    if object:IsA("Model") and object.PrimaryPart then return object.PrimaryPart end
+    return object:FindFirstChildWhichIsA("BasePart", true)
+end
+
+local function attach_label(made_pad, label)
+    local part = to_part(made_pad) or to_part(workspace:FindFirstChild("pad" .. tostring(padCount)))
+    if not part then return end
+
+    local existing = part:FindFirstChild("LineupLabel")
+    if existing then existing:Destroy() end
+
+    local gui = Instance.new("BillboardGui")
+    gui.Name = "LineupLabel"
+    gui.Adornee = part
+    gui.AlwaysOnTop = true
+    gui.Size = UDim2.new(0, 200, 0, 40)
+    gui.StudsOffsetWorldSpace = Vector3.new(0, 4, 0)
+    gui.Parent = part
+
+    local text_label = Instance.new("TextLabel")
+    text_label.Size = UDim2.new(1, 0, 1, 0)
+    text_label.BackgroundTransparency = 1
+    text_label.Text = label
+    text_label.TextColor3 = Color3.new(1, 1, 1)
+    text_label.TextStrokeTransparency = 0
+    text_label.TextScaled = true
+    text_label.Font = Enum.Font.GothamBold
+    text_label.Parent = gui
+end
+
+linecreator:Textbox("Lineup Name", "Text To Put Over The Pad When You Copy A Lineup Code. Leave Blank For No Name.", function(text)
+    lineup_name = text or ""
+end)
+
 linecreator:Button("Copy Lineup Code", "Click To Log A Lineup At The Current Position & Target.", function()
     local Players = game:GetService("Players")
     local lp = Players.LocalPlayer
@@ -4162,6 +4215,11 @@ linecreator:Button("Copy Lineup Code", "Click To Log A Lineup At The Current Pos
         useA and "a" or "b"
     )
 
+    local label = (lineup_name:gsub('"', "'")):match("^%s*(.-)%s*$")
+    if label ~= "" then
+        code = code .. ',n("' .. label .. '")'
+    end
+
     setclipboard(code)
 
     game:GetService("StarterGui"):SetCore("SendNotification", {
@@ -4225,9 +4283,16 @@ linecreator:Textbox("Enter Lineup Code(s)", "Enter Lineup Codes (seperated by co
 
     local colorIndex = 1
 
-    for tx, ty, tz, px, py, pz, goalLetter in text:gmatch(
-        "t%((%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+)%)p%((%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+)%)([ab])"
-    ) do
+    local lineup_pattern = "t%((%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+)%)p%((%-?[%d%.]+),(%-?[%d%.]+),(%-?[%d%.]+)%)([ab])"
+    local search_from = 1
+
+    while true do
+        local found_start, found_end, tx, ty, tz, px, py, pz, goalLetter = text:find(lineup_pattern, search_from)
+        if not found_start then break end
+
+        local _, name_end, label = text:find('^%s*,%s*n%("([^"]*)"%)', found_end + 1)
+        search_from = (name_end or found_end) + 1
+
         local playerOffset = Vector3.new(
             tonumber(px),
             tonumber(py) - 3,
@@ -4246,7 +4311,10 @@ linecreator:Textbox("Enter Lineup Code(s)", "Enter Lineup Codes (seperated by co
 
         local col = lineupColorsss[((colorIndex - 1) % #lineupColorsss) + 1]
 
-        pad(goalPos + playerOffset, col)
+        local made_pad = pad(goalPos + playerOffset, col)
+        if label and label ~= "" then
+            attach_label(made_pad, label)
+        end
         target(goalPos + targetOffset, col)
 
         colorIndex += 1
@@ -4368,7 +4436,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players           = game:GetService("Players")
 
 local Config = {
-    TackleDistance = _G.TackleDistance or 16,
+    TackleDistance = _G.TackleDistance or 22,
     MaxDist = _G.MaxDist or 80,
     MaxJump = _G.MaxJump or 22,
     SegmentCount = _G.SegmentCount or 150,
@@ -4928,12 +4996,13 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 local shotfeats = maintab2:Folder("Shooting Assistance Based Features.", Color3.fromRGB(169, 5, 255), true)
-shotfeats:Label("Shooting Assistance Based Features.: Assists With Shooting Moves.")
+shotfeats:Label("Shooting Assistance Based Features: Assists With Shooting Moves.")
 
-run_service = game:GetService("RunService")
-player = game:GetService("Players").LocalPlayer
-starter_gui = game:GetService("StarterGui")
-pcall(function() run_service:UnbindFromRenderStep("shot_predictor") end)
+local env = getgenv()
+
+if env.shot_predictor and env.shot_predictor.cleanup then
+	pcall(env.shot_predictor.cleanup)
+end
 for _, name in ipairs({"clear_trajectory_lines", "ClearTrajectoryLines"}) do
 	if _G[name] then pcall(_G[name]) end
 end
@@ -4941,61 +5010,146 @@ for _, child in ipairs(workspace:GetChildren()) do
 	if child.Name == "DecodedTrajectories" or child.Name == "TrajectoryRings" then child:Destroy() end
 end
 
-st_mode = "follow"
-st_linethickness = 0.2
-st_styleconfig = {
-	sae = {length = 135, mindist = 125, maxdist = 135, maxentry = 75, skill = "skill3", aiminset = 0.25, aimdrop = 0.75},
-	kaiser = {length = 160, mindist = 145, maxdist = 160, maxentry = 95, skill = "skill2", aiminset = 0.25, aimdrop = 0.5},
-	yukimiya = {length = 185, mindist = 175, maxdist = 185, maxentry = 50, skill = "skill1", aiminset = 0.5, aimdrop = 1},
-	rin = {length = 180, mindist = 164, maxdist = 182, maxentry = 75, skill = "skill3", aiminset = 4, aimdrop = 4},
-	karasu = {length = 125, mindist = 115, maxdist = 125, maxentry = 100, skill = "skill3", aiminset = 1, aimdrop = -6},
+env.shot_predictor = {}
+local st = env.shot_predictor
+
+st.services = {
+	run = game:GetService("RunService"),
+	players = game:GetService("Players"),
+	starter_gui = game:GetService("StarterGui"),
+	input = game:GetService("UserInputService"),
+}
+local player = st.services.players.LocalPlayer
+
+st.shots = {	sae = [=[
+TRJ1|-8000|-54383,301,127243|-1736,-7|44|7qsD2ak83H59BqG_chrCuGvhBhxCmF9hBnoCmDtcr7BsB1VxlCArX5hC5B5Tj9BrDnQztB1DxK1yBvF9J1uBvGpHltB1HnFrwB7JxDplBhCd7oB2DcpiB8CyC7hB6BiEphBK-F7elBuHnbjCgI_ejEqLxb9CkMrakB6MhXWsL5UJoKnbpCwN3SCoJ_RA8IxUVkK7SCqJlRHwIvPB2HtPAyHpOAiHlOAiHtNA0G_IAuEtMAkG_LA-FxKAmFhKAgFvJA2EAAA,
+TRJ1|8000|-41412,301,120644|-1736,-60|44|5v5C2qG08mHzuB-b1X5wB6b9W9wByapV_vBwY9SzqBuUhPpoBiS1MntBsS3LlpBkPzInkB4LzF5f-InD_gB8HvBlgBmGQndkEqCjd0CoExbegGnaV4HxV3B6H5WpDmKhX5E-L9WxGsMzRnGyJzShIgKrQrI8IjRlKoJ_P7K2IxNxKqH9O_MkIlO7N0HzM3N6GpLxNkG7L1PuGrLvQkGtKxQ2FpKhSyFxJ_RmF9JtUsFlH9P8DtIjUyEhI_UsEvH9UiE1H_WkEpGzUuDjD1K2B,
+TRJ1|5263|-42489,301,120830|-6064,-258|42|540Cy2BkorHp9BylBzlBpzBuelep4BigBxf16BkgBjf18B0fjet2B2a7Y79BkctZ32BoXrU16BgWjS9mBqNrKnwBmO9J3oBwKtGpqB4I9D7oB-FRpa6CevbyB4C1cIyE3bnBsGpZvC0H3e_E2L1WpF4KlZvH2M9TzHmKtT1I8JrTjK8JtT7L8JnShNsJzQrNuIvP_N-HhOlOkHhP_Q4H1M5PuGnNlS4G7L_RiGrL3S6FxK_SsF9M1Z0GhIxRiE9G_PyDzIrVsElDtI2B
+]=],
+	kaiser = [=[TRJ1|-8000|-54309,301,123885|-1493,-887|44|jusDub8txH7-C-I1Il4CiH9Jz-CmGxMh1CmEnNp1C2CzP5pCY1P9lCX9Q3mCvC3Tt9B5DvT7tBhEnQvzBhGvU_vBjHjVrwBhJjYtnBlJnWllB7HpXvjBmD7YnhBiFlanfsD_b3ayB7a1UAvX_SLnW5EB1FdBfDAFn2BrJ3zC7VPvhB5PI9XhNZ3TpM9BxS1MTnTpMBxS_LVjS3JD5O9IFtNhKDnPzIA_MxIA_MzHAxL3IAlNtHAnLjGAnJhGAjJhCAlD,TRJ1|8000|-54309,301,123885|-1125,-1323|44|57rD-8BmgxH9kBkX3M_tCwwB7czxCoyBrgBtrC8tBngB_8B2kBjcl5B-hBzc53BygBjejvBibzblyBoc_fvjBwT9Ylb2OpUztB0XjmB3Z-MzXxc4NjdrXwK9arWqJld1R6G7ZzR6F7d9MuD9ZvMoC7dzJQxcpHhBpchFnC7ZxFvEpflE1E5X7DzF5V_DvH9WtDpHpT1DxJhVlDpJ3R1DzM7UtDtNxTlD1OpS5ChO3PrClNrNxC3PzOvCjRlOlClQpM9B1P_K_B7RvL9BnS5K3B_R9Jb1J9E,
+TRJ1|2170|-52677,301,125277|4276,8249|44|1mlD4qBgp2H-9ByWwsB6kCmYm0BykCwX81B4kC4W24Bm_B-Ti3BqyBiPsuBi1B8Og0B4uBgMkxBkoBsJktBimB4HwuBygByFirB8f-D8uBmUwB4gB0XMwqBkXxB6vBoN1C8gB2L5DwhB8I3EqfuHnGkhBsFtHghBmDpI6fuBpMgpBI9IuZI3KsbIpMsbGjNoaI9O0aI1TkfE3L0QG9P4UG_PkTExQmSExP6PGrL4UEuG4PEsIuPEkH2OEwFmOEwDgMCkCqMEQqMEdmLAAA,
+TRJ1|894|-53540,301,127267|-2913,-9439|43|5irDokBws1HzzBkJj4B5jCoKxuC75B2H3lC52BiGrlCh0BiEnmCvrBiCl-B5jBK92B5fd9zBve5C92Bja9D9yBhWlF7vB9U_GhzBlR1IzxBxNtJ_tBxI3IlkBjHzKjnB5E7I7nBvCkC1jBJ0E3iB6B-DxiBsDoC5e0EgBnfgFV_gBsEjCxcuF3EpjBiErFra8D5CrZoDoB7UkDuBvUiDG1TsDpB_V2ClCvRyCRzQqCGrPyCZxQoCN1OoCGxO8BFjM-BD1M-BB1M4BAtLqBAnI,
+TRJ1|2550|-53596,301,125279|5031,-7494|44|ljoD6tB6uyHoH2Uh9BoP6jBntD8Ngbz1CgO2WprCgR2WjvCoSoU3qC4RiQ7_BoTqOt9B4T6L53BuU0JxzByS-GjqB8VkG1sBsXwE5qBgUsC3gB0dmB9qBgYV1eoYjCtbqb1Dzb2crFrZ6Y3FnT0Z9GtRmd7IpR4b5JtP-X7JnN2YzLxN2WhMvMyUtMpLqWhPpM2T7O5K6S1PrKkR3PtJgRlRrJ2NhPvHoPnStIoP7TrImN1SnHgN5RlHmM0C1G4LqKvG0K6I5F6L-HvG8KmG_FAAA,
+TRJ1|5072|-53596,301,125279|5660,-2837|44|tonD-6BgkzHgqB4oBn-BmsBipB9-B6qB4lBj6B6mB6gB3yBorBqiBt1BiuBmiBv1ByoBwc9sBqiBiWjjBolBqW5jBwoBqWnkBmmBmTvf2jB-P1awiB4NtXkhBwLlU2hBiKlSmjB0ItQqjB8G7N8eqE7J4lBmDhJwgBgBrFokBdjDudnCL-jB7E2BsZ7EqB0VrFmBsX7GoBuZlJsB2Y3KqB2StJgBuW_MoBiQxKa6S7NiBwQ1Nc8StRgBoQ5Qc4MrOW8OzSaoMxQUwNhUYyJvPQgM7UU2LjWWAAA]=],
+	yukimiya = [=[TRJ1|-8000|-64006,301,109665|1701,-350|44|315DqiB-70GuyBsGhVw-BuGrXuiDwH5f8hC4CjRizCaxQukC3BhJm6BhD3E8wBzEHo7BpHkD49BlK8HmrBzIsIkvBnLyMgvBXoQoiCkGudqiB8BsS4iBQkVilBrBwZomB3DiequBlH0mB4fgB2akdyBwY8eAgakdvC0YsYLwUiWB0SwXT6TqULkRwbDmXuTAsQqOAiMiSAmP4RAgPuMAuKyMA0K8JAqI0PAmN2KAgJ-JAsIkIA8GuIAiHkKAyIkIA6GiBAe,
+TRJ1|8000|-64006,301,109665|1653,-531|44|tt6DgzC220GyemXzSw0B0lB1cyiC6sBlgB87B0lB9YonC6nBrWg1BoblNg0BsXhIqsBgS9Dm3B2SOoyB0OiEwnB8IgH8lB-GgJunB8E8M62B-CwXwnBLyUsjBnCoVgb9CiSktBhI6iBuiBpI4bmerJwY0a_JyV-Z1LkVykBlU2d6TxMiQqZ1SyUiRpO8N-SzRsPuV3WuRoRhUgOuO5S4LiNxS0K8RrcwOgOpYsL-L5W2JmLlXkJuKpXuIkNxgB0K6IjLmH4IoKkH2HuLoGuI-K6GsJiK2H8E-E-D,
+TRJ1|2518|-64006,301,109665|8448,-3245|42|lk6Dg7But0G-6BiY9kBizByT7d41BwS9bq9B4Tzdi5CoX5hBogCgO1Ti9BoK1NswBwG_H-pCwF7E40BwBU8uBZmE2vBlDmI89BlH4PgvB3H8P0uBhK4TiiB_ImRyqBhNyYmsB1PybghBxN8UqnB5S-Y0gB9R4U-gB7U8Uid3UuSkYnTqP4XjOiPgaqJyQ0b6LwRiTiGkMgS8DuL8RqBqL4TfyMqQ5DsK0NlF0IiNnHqI0Q_MyKgLnEgHiLkEgH2JoDkGkKYuGsJpB-F0DpBqC,
+TRJ1|3271|-64006,301,109665|7854,-3019|42|ln6DuiCyu0G8jB0SxXwhCmfzmB47B0angBo5C6iBnoBogCyVrXo-BkSjSi7BoOxMkmC2MhI81B6GvBi1BkE2C6pBuBiFimBNuHk3B1DwPgxBvFuRwlBlGyQymB_H0TmhC5RkoBsfrKkU2e9LgUyjBjQqX0hBjSgWuclR0Ssf5VyU8XzS0P-Z9WgRiX_WkPkZ5buQyShQkM4QqHgL0VsNmO4O2H2JyP4FkKsMwCmI-OG4JyL7ByH4JvDsG-I7E8FqJ5GiGsM7MkI0JxKqGgFqBoD,
+TRJ1|5505|-64006,301,109665|5163,-2482|43|_x6DyuCuq0GogBkY7ZozC45Bn8BmnBsYpY0gB-SpSyrCooB_kB80B-YrVgvB0TnP6vBuR9LymC2UpKsuB4KzC6uBiIoB-wB0FyFmrBuCsIgvBE8MsmB7BqN6mB3DkQ-xB1HgZoxBnK-bgiBrJ4Tmd3JiRue5L8RskBpRqV-iBtTwUwanRwPoT9NqLwU3QgMkehc2R2TvUwLwTrWuLuU7agM0R1ZqK8OzX4IsNnX6HqMlXoHsLpK0GsQuQ0J2K4KoGwJgIyF4I2FkFkMwEkHgJeoF8CL2B,
+TRJ1|2359|-64006,301,109665|8543,-3317|42|3j6Dm5B8s0Gu7B-WxlBwwByRzc49B-TngB4-BuS5d8_C8WrkB-xB4JnP20BmIxMg8B6GhKs7BgElFuoCcMmqBtByD2rBpD4Gs3B_GsNq0B5IuQgzB3LqVsnBvKgT2iB7KsTq1B7TghBgoB7QgZ-YpMyPuc1P6R-kBnXiXmdxUqSsYjQmP4T8CsM-UsIiN6d4K2SiQyEgKoUsD2MsPgB0JiSjBoLoXvFyO8OjGqJwOlIiJwPpJ2JgOK4I-K4C6G4KkB4G0KpB0G4KhE4GuHtC0E,
+TRJ1|1006|-64006,301,109665|8938,-4131|43|vi6D4kB8k0G-wBkI9iB-1CsLz3B8nCqHpqB-3C0EjrBiiCcnb6zBjB5Ro0B3C3OwyBjErLkiCrIhJ2qB3GlDygCvMJmsBnKoDsqBrLiGq8B0BuNmuBiEuNs5B2DiVqdIkN0mBnBkTwvBhEuYwmBzF2T-mB1D8TmcsCuO6mBe6Tmf1B8P6YtD2MkY2BqMgbH6N8ZNmNmUJqKmSHqJqUDsKiTA2JqQAsIkMAmG0LA-FgQAkI4KAwFgMAkGqKAqFuJA6EyLA8F0DA8B,
+TRJ1|5502|-64006,301,109665|5409,-1898|43|9r6DyuCuz0Gy4BomB1iBiqBmb7XonC0qBpjB-jCmkB7awkC0hB_W6yBgWxMsvBiSjI2sBiPzE44B4PZ4tBuK0CyvBiI-G2mB0E0I01BkD4Q-yBH4UwtBrDoXmgB_D8SmkBvGoY2rBrKggB2gBzJmYgiBxMsZkW5JwQ-pBtWofkYhPgSqUrOmPwVlRgQkX9UqRmY7YgS6S1ViO-QzV0MsPzVuL6S5diOsMlVmJwMrXsJ4L9X4IoO5B0K2M0MuJ8JoKsH-H4G-F4HoF4FyJ8DkHwIesG8FbsE]=],
+	rin = [=[TRJ1|304|-53798,301,127661|-199,-9984|42|r5nD8tBqq1H6dkPxqCyiBwR_mDgd2OngD-W2Lv-C4RgJ51C8LiGt6CyF8C_hCdNt9CvUpKt-DnmBnTrvDhjB1RxnCppB5Uj9B9ezPrlBtb9N7b_f1MhgBxcyDzczTgF1TrV4FrVtHgCtHnBKpB9vBiB_vB7gBzC9gBvUxEvUzQ_FzQpPvHrPzOA1OzNyCzNtMqBtMxIJzIxM5BzM9LrD9LlHblHvJYvJxJLzJhGbhGjHFhH_JH_JjGFlGtHDtHpFArFnGAnG,TRJ1|504|-53798,301,127661|-198,-9959|42|lqoD0jB892HwLoFtYmuB-UtsD0jBgQv5C-jB8P9mD4ZkLz2C8S8HxqC6NwFtjCsK0D1oCmFW_2C9DnExnD5W_NvxD9rBzYjwD7jBvT1-BlgBnRltBlZrN3d3ZtOnc_c3B5f_WoFjZhW8FlY9PiDvRvU2CtW_Sa7U7SdxUvUpDvWtO3D5P3R9GvTrS7HjU_NqBpP3LkC7M1MgB7NvLXzMxL9C1MlKpCjL_JW_KvJJrKjJd_J9HP3IzHDrI7HDzIxGAjHvBA1B,TRJ1|805|-53798,301,127661|-197,-9899|42|zqoDsjB--2HqM2Fna07BgbvtE6fmOnzC0diNn3CqckM9iDuS0HptC2P8F_6CgH-B3qC6Bb7uCvNnJtwD7c7QhpDxiBlTvuC3oBhW3iCtclPrlBxYjNvc3Z5NpcxZQhcrYwG1apWyFvYtYoE1axRwBpTtSAjU1S7BxUjOxCtPlPtEzQxPpGhR5QrHtSrOqB3P1MmC7NpLcrM3LX9MxMnD3NhL5BjM5JY3KzJbvK1IZxJtILlJvHBnI9FBxGhGBzGnCAtC,TRJ1|1210|-53798,301,127661|-283,-9774|42|5qoD0jBw92Huf2O7nC4jBwQ53C0jBqQpgD6Z4LrqC2UmJppCgX8JhiDsMiFtmC-IoD7kC6DkBvtB1D7D_0DzX7N5yDlftRv9CzqB7WxvC5anO7nBvjBzSzqB_d3PxhB7gB9B_iB1U6DjWrd-Gzf7V6DvX3T0BnVjTUzUlGGzGfChB3pBnM9sBnZnJjb7QVlSvNiCvOzLiBvM7KR3L3KlCxLtK_CnL9JG1KvJGlKjKrB7K5HHtI5HHtI_GDvHjHB1HrGA7GAAA,TRJ1|1510|-53621,301,127411|-10,-9655|41|_9nDqlB-v2HygB8P5kCwnBoTp5CwlBoSr8CwhBmQh-CkU2J39B4VsK3wCyQ4HhsCgKyEn-B-EkCh2BMPr-C3KlGnlDzmBtUl_DjqB7Vj0C5XnMvkB1c3O_lB5hB_RxmBjiBhVzmBzUrOpX3ckBxgB7UuHzXtVgHnY5UiFxXzUiCpX9PChSlU7C5W7IrChKzSvHjV3K_FhMhPvJjRhK6CpL9JiDpLlKyBvLlMZ5N3HlC3I9HvD9ItHFtIzHO1ItHbrI1HR1I1CBhD,TRJ1|1810|-53621,301,127411|44,-9505|41|j7nD6pB8r2H4OqIhd0rBgZl-C4rBqZrnD8mB4WxlDuhBoU_rD8V6Nx4CkN6IplCoGwEvqBwFkF7rCnFOziD_WjI5uDvc_LhsCzhB7OviCxWnKvkBnWnK5d5c3N5hBjUjK9W3f_S_jBvVrOpY5XhS9azP3M3R7VhU3Y9UP1XxUoKpX5PuH5RpTqG7V3PgD5RtMcjO3Q5B7S9J3CnLhN5F7OhM3HxNjMpK3NlIzEnJhK4EtLzH4CxIhIYlJpJtBvKjFrC5F1FlDtG,TRJ1|2110|-53621,301,127411|43,-9329|42|59nDirBmy2H6OwJ1c8vBsfjnDilB0Yp0C-biT5mC8lB-alvDmYoS71C2P-MvnC8IkIv0BoH6I9oC7BqG9nDtR1B3lDjXjG5uCtgBvL5lCzZ9JlqBlW9IhgB5TpIvYrYxK3b_exP3iB9btQnfjd_TvgBzR9N3T7QjO5SlUnTzW3Zxb3cnLjNzM9S-DjVtPmJpR9N0HvP3N2FtPxNiEjPpOqB_PjJXlKpMxD5NtK3E1LhIzF_IhIlH_InK3KtLhHzB7HvHyDtIjHkC9H_FU3G,TRJ1|2410|-53621,301,127411|-57,-9128|40|3-nDwtBkz2H4UkP9pB2yBgmBrvDsiBsa3xCwhBib_6C-b-X14CuNkM3vBoNoN_6B8N8PtvCqHgM3qCzD6Ij_CzTwC9uDlSpCx9BlqBzLp2CjoBpNz9BnfzLplB5T3H7VrdxN3fncrPve7V9NzX_U1O1Whc1WperVhUhXzUxVpWzQlT9R7T5ZvVzRhP_S7MiI9NnQ6LxR3MkH3N9LiF9MvJkCnK3ME3NxItBnJ1IvDtJpJ_F_J3H9GrI_GhIzHtIpLjJ5EzBjF,TRJ1|2410|-53621,301,127411|-57,-9128|41|1-nDytBgz2HoVwP9qB0uB6iBvlDgqBygBnmDyd4XtvC8YqV_uC0PgOj3B8R8RnvCqKmMx-BiGiKh_BmB6H5gCnQ8F39Dla5Dp0C5hBxIrrC5Y1HprBhkB1MjxBrX9Ixanc1LzejbvNrdlUzL3V7elUrhBtX7RpZpUlR9VrX7WnZrW3YlYjTjY1UhN1RjOzOzC3PlOqIpPvOiKzP3NmH9O1JuDtKlOoCpPlIL7I5IjCvJtLzFrM3GhFpH_JlK3KpGlI5GlI9I7IzCgC7C,TRJ1|3010|-53621,301,127411|-54,-8651|41|n-nDmyB-z2H8gBkcjiCgnBqiB9zC8mB2jBj8C0mB6lBhpD2Y6ahyC2OkR13B0OiUxoC8IkQtiCsCmPhwC7OmNj2Dtb4Cr-ChatCj9BrpB_ItjC9f9I3oBnb5IvdpT7GrUnkBrQnmBlY5MtZxS3LxTvXnQ5YzY_T9ZlY3WvZjOhP5OnNhPhO9O7S1PpQ1WlRtM9SjNxM5UnNtNtYjO5KtOrLnK4I7K3MiNtN7I2HpJtK0G_K5I8DpJlHoBxHtJjB9J1GtChHtHtF5H7B1B_B,TRJ1|3710|-53621,301,127411|-62,-7976|41|z-nD61Bq22HoPuOxcosBksB18C8hB0iBpqC8kBioBh7C2d4iB3zCyRsXx9BoRmZ9lCmMmX_nC8F6N9tBd0W1hD5S6Q9uDrjBuF_hDxiBlClgCplB7GnyBnczG_flUtF_UvbrJlclchM5clapN5a3TxLlU3Z5RpaxO1L9O5TnRnU5S7SnT7MlOjNzWrclX3LrQhMjRravR_NrYpOrKtTzKpO3dzOrI_SxIzM1d9MlKmItK7IkMhJ7IsKjJrHiHvHvJ8F1JnFqBrFAAA,TRJ1|4184|-53621,301,127411|-13,-7450|43|59nDo4B422H4iBkjB9hCqmBqoB1uC6xBw3BzxDkS0VzuBuagiBttC2UydxnC-OmZ_hC-K-X7kCsD8Rv8BzD0Vv3CxWyO9gDndsGjvCprB9BjqCvclEjmBrT1DzWxf3HngBparI5avXpJ9X3XnLlYrV9L5VxOvJ5OjVhPxVlXpTzX3M3L9MjS7SvSlPzRtPjPvTtPzMhS7MzM5T7M7IlP_IlMpWtMxK7U3KvMzb3MnLlbvLzH3T3H1F3P3FvJ1H3JrImJvIjI2LnI7F0H_FrIgIxIbUb,TRJ1|5010|-53621,301,127411|-12,-6415|42|j-nDy6Bg52H-TyVvkB-mBurB9rCiqBmxBh5C0pB60BnlDiaqkB3pCyOkW_uBuR6elmCyKuXx5B6E-QhuB-CsTh5B1LmZ7iD5Y6P95CrlByG5wC1aA5qB3jB9D3sB9V3DjXne_GhejdnJ9c7RzG5RzcpNvchY9N9XhUjN_T3W_RzW9W7U7W5NpO1NlTvWjT7J5M5J5QhY1QhJnOhJ1N3XzN1KjUzKxK3VvKzNhfzNxJ5XtJ7GzS7G5KngB5K_G_V9G3H1W1HhGqIhGnHuOnHAAA,TRJ1|4750|-53621,301,127411|-12,-6756|41|vmnD-yC2s1H8kB6nBtmCmcogBh8BkuBu3B9qDoUmbr4B4WihB3nC-RqdrjC4LsX95BgGqOvlB6D8U7-B3Foa7gDrWiSrhD1fyHhuC1XiBprBxcpC7nBpevE3jBtY5EtZvajHxavbpJxbtYhKtY1gBvR5gBrSzLtS3WvQ3WtT5QtTxM5LzM3ShU5S_TpY_TjOvTlOlN9TlNlRldlRjJjRlJhNlbhNhKxWjKnKtZnK5Jpa7J_HpX9HvJ7ZxJlHjBnH9IwP7ItF6IvF5CiE5C,TRJ1|2550|-53621,301,127411|-119,-9025|42|xnnD8gCyi1HgzBkoBzuD0dyYlqCuhB8ch8CgUwSrgCiT0S_kCwOuO52BqDqDvMQQ_B4Fqc3hGlGgMxzD7jB5Cp0DrmBnJxsCxkBjLh3BxXlIrcjbnKjdnfzNhhBrXjM5YlX1NvYjVnOrW9VzQnXvT1QzU7SlR_TxN5OpOvV9Y5W5OhT1PjL3P3L_OzU9PjNjC7N9L4LzMjJ8H1JpKkH7K3H0EnIxM8EpNjM0B5MjJZ1JzIhDjJ_InFxJ3HxGlIxH9I_HjH3KvH1DzD_D,TRJ1|5300|-53621,301,127411|-79,-6018|42|_-nDm7Bq52H8fkkBx8B8tBq2B_9CssBk4B7lD2W2f98BsXkjBnmC2O4Yl0BgNka_6B4JyY_6BwF8Xp_BGmRpzB9QsatoDrd4Np1CtdgEh4B9bOnrBvhBhD9oBpY5DjZ1jB9HxiB7b1I9atajKvZ_ctOhc7RpKnR1WzP9VlU3PvThWxUpV3NhOnNlV_YvUxLpPlL5Q5YnQlLpS5K7KrTvKrNja9M_JvVzJzJxWpJlJpX7InIxW9H7HrXzHxHlYpHhHtY5G7G_CzGzG4LtGrBwCpB,TRJ1|6000|-53621,301,127411|-66,-5000|43|p-nDu9Bg52H4ZgezvBikB4rBvnCqkByuB_uCkjB8vBn0C0ZumBrnC-S-ft-BiP6d59B0IoUpsBuG0VlzBoCselxC5Mobt9C3gBkUrlD1pB6FhqCxbEzmBzbzChf1YtD9YxZnFpYlajH_Y9gB_LrfzSrI3RpVpLpUhT5LjSzXvRxWnRpOrQvP5O5O_P9QlPnO9QzNzN7R9M7M3SpMpQravP3JpRpJlK7T1JnK1V5J7KlZrKjJ9W1IvInXhIlHjV5GzHpYpHtG5VjGtGzWjGlC3HhCDND,TRJ1|1650|-53621,301,127411|-126,-9588|42|h_nD2mBqw2HmhBiS5nC8rBgYrnDonB2V7lD4W2MxhC6d8QrmDmYkO3nDkJ6FphC8G4ErnCnBiBj6CjQjGxtDxczM9-ClhBtPhoC5czN_vB1lBhSjyB7TzJjXpfxQliBtZrP9b9W1PlZtVrQxX9QnHzShWgGnY1O4FjQvRiGlT1SgFxUzKiC1LxSoBrUxNd7OpKhCrLnPnE3Q_KjF_LjO_IvPzK1H1LrNmC3OxI0CrJtL2BxMlILhJxKvDxL9H5E1IzHyBrI7FcvGxBA1B]=],
+	karasu = [=[TRJ1|8000|-54942,301,119074|-1469,-926|44|r9sDktC8kmH1RmW1hB9f6kBz4Bhb8dtuBrhB8hBx1B9hBwf3yB5cyYroBjeoXnnBjnBobrvB7emSlhB5S-J5SxdyNjbhkB6NxdvX6GxQ7XyFjP3XkErNxX2CtL_ZoBzKtYFlIpRJzF5CBdZAHndnGxCr2B1MnEzd_JtB9U7IXvRjJTnRpKRxUrOT7RjOR9OrNPhQlQPjN1ON_MhQN1MjRLxJhOJrM9TNjKzRJ9J5SJ5H7PH1I_SJhHvQFlIxUH3BvEB,TRJ1|-8000|-54942,301,119074|-1618,-630|44|x9sDygBopnHliB6J3lBlvBqL_wBxvBuK_vB5wBuJrvBl3B6IhzBvtB4F7nBxuBmErmBvoBqCtf_mBgBzcpmBP_Z1mB3BtY1tBhEhaxjBxElSxlBrGjR_hBnHrN5kBrJnMnhB_J9I5hBzLhH1arK3D1cpMtC7Y3IV_a0Dahb-FmCrXqEgCtXkDgC5SsB0B5YEkCtUtB4BnT7C2BhSjEwBvRvFwBvP3FsB5PoBsBpOgCmBxOaoBzLNgBpNhCmB_LvCgBxLMgBtKCepJfYpKHexEDM,TRJ1|5090|-54942,301,119074|-5777,-2529|43|7rtDioCwrmH_cmYxlBnpBogB5yB1sBihB30B51B2kBz7BtlBqX7mBpxBwbjvBziB2Rhf1fqOlajqByQ1fzcyJvTndsIlSrnB6IvVjgBsFlPta0CpK7ZmBvI3aBhHzaxBpF_Z9CpD1ZrExBtYvFI9Y_G8BrVpHiC7V9ImCxVpKmC5StK8BhRzK2BtU1OiCjQ_M0BzS7Q8B1O_OuBnPhRyB7LxOmBtOvTuB1LjRmB7KzRiB1J3QgBvJ1RezJlTe9JxVgB1J1WgBpInIaAAA,TRJ1|4207|-54942,301,119074|-6887,-2769|42|1wtD4kCgsmH7boUthB_sBwepzBl5BokB_9B5eqS7f1xBobvwB_sBkW7oB3iBuPrd3wBiTjmBjd8J7UnfsJ5U1tB-K_a9bkFzOhnB6EvR5hBiCtM1iBErKrZlB_F1YxC_DrahE1ChiBpHZxXtGkBpXzHwChYtJ8CzWrK4CtS3JmC5T7LsCjT_MqC5RxNkChRzOiClQnP-BtRrSkC9L3NuBlQ1U-BzKzOqBpN9TyBpMnUwB3MhXyBtJlSkBtIxMgBxKmGoB1J4KmB_CmDM,TRJ1|2129|-54942,301,119074|-8883,-2813|43|n_sD0nBqsnHvlByPplB_kCiZ9_B1hBwLre1nCmWr9BrqByLniB3zBmMrnBh0BsKhlBlsBmHrd1uBuFncvjB-C7ThlByB5S9jBErQ3jBpBrO3yB3E1QzfrEvI3blF3FndxGxErgB_I5CrY9HTpctKc_YpKoCzarMgEnY1M8DpZ9OkEjSzLgD7SxNkDnSpO-CtS9NiD5WgD4D7OuGuC_RmH-CpQmF0CzPmDyC5OoBuCnNNmC3MhCiCtLtD8B9LpFgC_LtH-BnJ7GwBhHzFmBAAA,TRJ1|6545|-54942,301,119074|-3929,-1351|43|z2sD42BgunHhkBgftpBtqByiBtuB5lBsd3nB9sBmhBntBn1BukBhyB7uBud9oBvrBoZxjBzjBsStazjB4QtY7vByTrdpc4JlPhiBkKrQ5ZoG3KnjBsGjM_c6DlI_f8BpGrYAlDvWjBxBjiB9DMxTvD0BhalGgE3UjG-D5V_HoE3T1I8DpSrJyDzShL0DpLvHoCpW3QsE5OzM8CjNvMyCjP9P-CjMhOsCjMtPsChLnPkC5MrTwChKxQgC3KnTkC9HnPwBxKjWiCxIlT2BjJpW6BpElLa,TRJ1|5428|-54942,301,119074|-5521,-1898|43|x3sDi1B4tnHziBoc5nBxpBkfpsBx_ButBnhCr1BmjBpzBrjB2V_f9jByU3eroBuVvgBvlBkShcvrB6S7dxdkLpSlgB2KnSvhBuJ9QnhB2H3OnemFpL5dwDnJ7c8BhHtaI1EtanB9C3ZzCjBnZ_DUlYlFmCnZ7GgE3T1G2DzV1IgE3TlJ2DhRpJmD_QtKmD_U5O-D3S_OwDnS3QuDjRzRmDnNnPuC_N3R0ClKhO-B7L3RmCrLtSkC1K7SgC5K5UgCxJ9T6BvI_SyBzJvX6BvCnGQ,TRJ1|4960|-54942,301,119074|-6115,-2146|42|53sDg0BstnHjgB8YvkBjkB0atnBt0BukBv2BhrBwchrBnqBia9nBrqBmY3lBtnB6U_gBvmBwS_dnlBmQ_avkBiOlY1jB8LtVvkBuK7TnfmH7OvnBwG1PtiB-DvL3XmBjG3aApFjgB3BlEnWtCrBjY5DFvbhGgCjV5F8C5X9HkExVzI4DnV_J4DhYnNoErS5LmDtR1MiD7NnLuCpWlU-DpO1OwC9OjR0CrN7QqClR7XiD3M1TmC_K5S-BvIpPwB5LtXiCxJrU2B7KrZ-B1EhJa,TRJ1|4648|-54942,301,119074|-6511,-2241|42|r4sDkzB0tnH7lBicjqBvxBuiBp0B51BojBl2BxyB-enwBxnBsWxjB5mBsU7gB1lBmShe3qB6S7fhlBuOrZxiB4LvVztBmNzZzgBsH3P7euFjNnjBqEzM3a-B9HtdS5GvfrB7E1e9C5CjY7DL1ZvFsBjYtG6CtXzHgE9VxI8DvUtJ2D9UhL2DjTzLuD1S9MqD9QlNgD5P3N6CxP7O6ChMzMkCtQlT-CjO_RwCxLnQiCpNpUsC5NtXuCzKvT-BjLtW-BxJ1U2B3J5N4BxD0DU,TRJ1|4102|-54942,301,119074|-7163,-2369|42|h6sD6xButnH9jBuYvmB7zBqhBj1Bh0Bsf5yBlvBuaxrB7nB6U_iBrtBgW1lBnwBoVtlBvqBwQne7kB2MnY_lBqL5WzwB2L3Z9dyF7N5fuE9MprBwDtO5aWjHndX7F3mBtD7E3d7Ef_azFUxXpGoCvXxH4DjdvLqF3V_JgE3U_K4DlT5LyD_SnNuDxR1NoDpQhO-C5PjP-CrOnP0C5O9Q2CtRxWmDtM1RqCnK1P8BhMhUmCpLvUkCxJzS2BhLnGiCnI8HwB9I2J0BAAA
+]=],}
+
+st.flow_shots = {
+	yukimiya = [=[TRJ1|322|-52414,300,127665|-9948,-845|40|plrD4e225HpuBkDuMl4ByHwanpCyK0sBxnCmOi9Bh2BkL41BpsB4IkwBztB6GqxBhsB2EqrB_4BwC0rBzlBaqVxqBlDuQltBjGwJt5BpMrB95B9R3OxpBjSlV5lBvVxcxUnLzU7diD5gBheiEnkBhRvC1T7WhCpWha7CtShW5C_JhVxB5F5QJ7D9iBDhH7RA7CpQArCnXAtCpRAvBjUApBpLAXpUApBtQAhB_OAdtMAZjNAZjQAhB3EAJ,TRJ1|1128|-52414,300,127665|-9767,-884|37|7irDmzB215HvoBuI2Kx4B-P8Y5nC0V2rBttC4b0_BvpBuQ0nBlwByWs0B1gBwM0jB31B6T80B37B4OwvB9tBwIyZp0BmEmT_3BGiGp_BpFvIvtBlJ9S1nB_L1Z_lBnQ1iBhfha5nBvUlT3bhT7SxYte7fletS1R7N3b_Z_JlazX3C7Z_DoFrViMsJ_NqKmMhOwKuQxLwJyS_HsFsO1HqDyN9IuB0M5K7BqL3L3EkIpL7GiDtMzJkB9GlHlB,TRJ1|1907|-52414,300,127665|-9417,-799|44|x4pD0vBiu5H55BqPkK7rC2Z6gB3qCybytBnsCwhBu_Bx2Bqbi3BprBoW2vBroB6VurBjoB2Q2nBzsC8Yg2BhvBmJmX58B4GoM92BOhD1kBxBrHvgB9B5JpOZpE9CFdTAF9vCnmBx0ClejTxkB5QjOpV3T7R_V7W5UvUhPnN5ItQ1NvGxShP3D5VnSqBnTnRuFrOzOgIvMhP0KxHxKqI_IlQwNzHpRwOrGhEgOhFgMyLzGyOuN9GgMyLxGoIuI_GkGyG5H0EoF9I6D8ErIkBoBxIBEAAA,TRJ1|2479|-52414,301,127665|-9046,-768|40|9grDw7Bq25Hx7B8QsSxoCsa2lBnhC0ZsuB7uConBypCl0BuZq3BnmB-SoqBvrB-VisBziC2Vk1B3-B4OqgBlzByGoQ9pB4C4Bj6BrB5Jh1BrH3WjiB9I5XhsB_RzrBvR1KjV9NhL5SxKvJpOpS7PnXjZtW5ZvShQhO1RhPhJnavV9F_YlV-B1PrOmFjOxOkIhN7PoLhL5QsN7JtUuR_FrKoN3H8NyR1FgMmMnImO2NhFwGiG1OiLkMvJ6DyElJ0BkC1IAKAAA,TRJ1|2945|-52414,300,127665|-8672,-786|41|x4pD0vBut5Hn2BoPmLngD4e8nB7kC4b0rBvsCuhBmhCp5B4eq7BxzB2Yg4Bl_B2b49B1_BqVmwB_lBuJ2S3oBuGoNzqB2D6G74BG_DlsBhDhMxb3DjM5nB_Ipb1ahK9Y9d_Q9jBtRjNrXnS9R_X9OhN3ShXrU9VlXjUrQlT_PlIpQrNlD5X5TwBxR7PoFlPtPuIlM1OwKjKhPgM7JxTuQpHxNgPrHyMwQtHuP-O9G6LwL3GqIuIrHqG6GzHsE-E1LwDoE9JeqBAAA,TRJ1|3980|-52414,300,127665|-7666,-500|38|1grDw7Bo55HrlB0JyJ_xCwb0oBl4CkgBk-BtpCqqB8sCz7Bie8jC3Z-MudriBsQwkBz0BkU6tBvtB-MyerrBuI6TtqBuFgLtvByC0DnkCrDjPhrBvG3SnW1FhPvf7K1blgBnRlkBlc1UhkB1QzO5UhOnNvPhMjItNnetbhP7chZ_K7lBrgB4D9RnRuHhPnRsL3J_NoLxN7b6XjGzQ6NrFoOmNxEgM2K1KoUwT1G0I6ItHsG-GhM-FgHrMsCmDzDAE,TRJ1|4527|-52414,301,127665|-7025,-410|39|77rD0nC6w7HnqB-O2fn5BiYq3B9jCyqBqhDl3BolB-hDvS8QujB3ZoRgvB3iB-S41BtkBiPutBxjB-JmhBxnBiHmaznBwDiRz1BA-Jj9BtFtDprBzH1LvjB7JtQ_hB5N7V_jB3SpbjZ1P9ThVlPrPjgB5XlRnX1RnI9TrP7C7SjPsBzarYiLxQ_RkMnLvPgN3KzYsXzF7UyTvC_J6N9CkPwS7CiNyNhEgNmOxG6KsN3FuF4HpK-E4IvI0BqE3LX4CAAA]=],
+    rin = [=[TRJ1|825|-47370,300,108778|-7691,6228|44|ljhDmgBwl2G54C2H-nBxyCkFuhB_sEmHq2BjuCmD2crrDsC2jBr3CMman0CjByW3xCzCiTp2B9CwKluCrFiN7lCrG8I3iC3HsF9rB9FgCv4BlJHz7BvI5Cv1BgCtFjkB2DlFlwBuDlK_0BiCtOvdOpJxtBlB9RrqB7C9TrX1CnM7jBjFtS7hBZrR1kBkC5S3WQzLpYJtMza9B1NjajBrN7XEnMrQLrIlZH9M3ZPjNvPD_HrTB9J9TAlKlNA3G1OAvH1PAhI7NAjHvNA9GrGAnD,TRJ1|1191|-47370,300,108778|-9784,-129|36|rhhDigBym2Gn-BsF2cp3DgIgzBxtE2Hk5BphDgDgjBrmD2BoiB9kEd4mBv7CvCsXxhDvF0T1uClGyM37BtGuGv_BlIqEnzClNoBvtChJ3Dj6ByH9HpiC-ElNxwB2BjN3wBXvR3wB1ClV5sB9ErWnrBhFxVnvBwCxX9jBiB7RhjB1BvR9a_BtN3iBApR5QRrIjaH_M3fH7P3OBpHvWAnL3WApLjRAxI3QApIjRAxI3NA5G,TRJ1|1737|-47370,300,108778|-9544,88|37|3hhDogB0q2G1qCmG-jBz6EgKolC7pDmFusBv9BoCqYh7DgCksBh6DV-mB38CvC-ZzkCxD-P1nDjImTvrCvHiLl6B1HgF33CpOuCt-BlHxB9pB4E_D9oCkGnLt1ByC1LrmBEzLtoBpB7O_mBrCpQnzBnGtY7vBnCxWvmB6BjSjmBK9R7pB5C3TxXXhLlaErMtfN3O_VNrK1bDhNvUBzJtXAhLpLApFjVA9J1UA3JzKA_ElKA5E,TRJ1|825|-47370,300,108778|-7519,6434|42|_ghDkgBkp2GhqCsGwjBttDkHqwB_pD2F0sBvkE2EozB7gD2BoiB3qCGsYpmChB2UvrD5D2b5qCxE2PtnC7FmMh7C_JgLluBlGuD9yBpImBt1BxIXpqC4BpFx1B4ExHnsB2C9IzwBmBhN3dDxJjhBlBzM9iBtCvPnmBjEnSxhBrEhQjgBJrPjgB-BrPzbUlN7VJvKpUpB1Jra7BzM_YG_L9gBf3PvdBjOhVDhK9TBxJzMAhG5QA_HvMA_FtXAlLpOA7G3NAzG5MAjG,TRJ1|2540|-47370,300,108778|-9033,77|43|lihDogB2q2GvgCyFsf7kC8EyflpDsGouBl7CgEqlBppDuD-oBh2CqBye5-CH2ermCduVrxB9ByMjuClE-RlgD1HwR3zBlFwHzoCjJgHphC9JkDp-BnLHjoB0B7C34B-E9FxiB6ClFhpBmCvIhrBexLx7BdjUhnB1C_Q_iB5D1QlkBtFjR3fY9O9f6BhPvcStNxdjB_NzbhC_MrgBPnP9ZInMzVVlK1VNnKlUDvJjTB_IpQA1HrRAlIrQA3HpOA3G9PAvHjTAhJAAA,TRJ1|2852|-47371,300,108778|-8787,-27|41|1hhDmgBuo2GpwC2G0lB7sDoH0vBhrD2FosB9pE0E8zBjrE0B-uBvyCdoY30BpBqOriC7C2P7sC3EyPtkC1FiL79BxGwH79B_H8El8BnJiC38B_Kf7sCqE7G_tB6D_GvuB4C3JztB-BhLhoBbtOzdjBxLtkB7C_QrcnD9NlkB5EzR5gBL_PrsB2CvV1dBtO9avBhN9Z7BzMhaK1MtTPtJpYJ5LrTLtJ7UFjKlTBpJxZAtM9TA1JlQA7HlRApI5PA1HxKAjF,TRJ1|3319|-47371,300,108778|-8368,-24|41|tihDogB6o2Gp5B6Egbt0C8FulBpkE2H83B7vDyEyrBxoE4CmwB35CFicxxCzB2WzxB1B0MpqC9DoQ3hD7HuQ_iD3KwL55BlIoDz-BvKSxnBpGvB18B4EtFtyBoErH1vB8C5J71BmBhP_vBhBrRxpBxC_Rzc1CxNvdlExOrezC7OlhB4BhQpqBwBxUnbXnN_fzCxPvUD9J1TIxJ5bjBvNzWA_KxcJ7N_NB3G3UAhKzQAjIxKAjFzVAvK5OAlHxTAvJAAA,TRJ1|6961|-47371,300,108778|-3484,77|43|zvpD2yBwr6G3_B8Cob34DqDwvBjiDmB8jB9hDhB4fngC_BoSlyC9DgVz5B5D4M5pCzGiNxsC5IiK7iCrJyFhqBnHiBv-BrHVl0B-DvD1xBmEjGplBwCnG74ByB7N_eN5J1tB5B3QnmBjDzQ1kBzE5Q9iBvD9PngBgC1OreqB5NjeB3N5ZtB3L9a_BnMpYKhL5XP5K7WTtK_SAzI5WDrK3QBzHxRA_H5RAjIhQApHjPA7GvOAzGnPA9G5KA9EtKA1E1MA5FvIA5D,TRJ1|8000|-47371,300,108778|-1734,85|44|v_gDogBsw2GtyC4GurBh-CyGqvB7sDgG6zBllD6DgtBjjDmCipBz4CK2hB_-CxBwgBvtC_CuXh1ChFoWp-BlFyN7rCjImNt0B5G-Gt5B5IgFn3BlJmCp2BVRlrBwDrC_sBwD_Eh1B2CjJnmBW7IriBL5J7uBxC9QvlBnDpPne5D1Mtf9CnN_fsBxN5fsBtNndCrMncpB_LvV1BhJhYFlKlYFnKlaLjLnPHtG3SH9HpYDpKlSAzH9RAzHtQA_G7MAtF7NA7FnOA_F3NA5FhHA_C,TRJ1|4441|-47371,300,108778|-7139,257|37|nhhDqgBiv2Gt7BiF4e3vD6H02B11CgFioBrxEgGo_BpwD0BsrB_9CA2hBxoC1BgXlsChD0VxoCrE8RhjCvF8Np6CtJ8O9nCrKyGhvCzNiDz-BblB_kCyGlHl0BuDpI78BctP78B9BvUnpBvDpRhyB1GhW1mBQ_Q3oBiC7RtfG3NlKGtEvCAjBtvBtC5U5xBjC5VpfN3NvQDnHjbD7L1WA9JvVAtJ_XAvK1PA7G_SApIAAA,TRJ1|3687|-47371,300,108778|-7999,111|39|rhhDmgBmr2G7-CsIkvBlhDgGyrBjnDyF4sB9jCyCsb3jE-CuxBrzEBmxB74C_CkYxqD5F6Y_pChGyNpd5C4El_BtHqH1jCvJkFp0B5IoBvkCzGhCt1C-H1JjyBiDrJ9zB0B5Mp0BlB_Rn6BvEpZ_hBzD5PnlBjErR_gB6BpPhhB0BrPhlBbnR5chCrN7bV_MxZC7L7cTtNrfPxO5WDzK1OA5GhRA9HvXA9KrLApFlSAtI9OA9G3NArGAAA
+]=],
 }
 
-st_styleconfig.masterykaiser = st_styleconfig.kaiser
-st_defaultconfig = {length = 60, mindist = 0, maxdist = 200, maxentry = 75}
-st_currentconfig = st_defaultconfig
-st_currentlinelength = 60
-st_pitchoffset = 3
-st_linecolors = {Color3.fromRGB(255,170,0), Color3.fromRGB(0,200,255), Color3.fromRGB(255,80,200)}
-st_autotop = false
-st_snapdist = 100
-st_requirefacing = false
-st_cornerinset = 1.5
-st_aiminset = 4
-st_aimdrop = 4
-st_locktol = 6
-st_requirereach = true
-st_wallsize = 5
-st_wallstart = 6
-st_wallend = 6
-st_wallstep = 2
-st_slowfactor = 0
-st_slowcooldown = 3
-st_hidemarkers = true
-st_autofire = true
-st_showrings = true
-st_ringthickness = 1.2
-st_ringheight = 0.5
-st_ringcolor = Color3.fromRGB(255, 255, 255)
-st_ringtransparency = 0.75
-st_firecooldown = 3
-st_firecount = 10
-st_fireduration = 1
-st_freeze = true
-st_goals = nil
-st_goalnames = {"goal"}
-st_goalexclude = {"keeper", "gk", "barri", "zone", "area", "line", "sign", "box"}
-st_goalminwidth = 10
+st.shots.masterykaiser = st.shots.kaiser
 
-st_autotop_blacklist = {
-	rin = true,
-	yukimiya = true,
+st.settings = {
+	mode = "follow",
+	line_thickness = 0.2,
+	pitch_offset = 3,
+	snap_dist = 100,
+	require_facing = false,
+	corner_inset = 1.5,
+	aim_inset = 4,
+	aim_drop = 4,
+	lock_tol = 6,
+	require_reach = true,
+	wall_size = 5,
+	wall_start = 6,
+	wall_end = 6,
+	wall_step = 2,
+	slow_factor = 0,
+	slow_cooldown = 3,
+	hide_markers = true,
+	auto_fire = true,
+	show_rings = true,
+	ring_thickness = 1.2,
+	ring_height = 0.5,
+	ring_color = Color3.fromRGB(255, 255, 255),
+	ring_transparency = 0.75,
+	fire_cooldown = 3,
+	fire_count = 10,
+	fire_duration = 1,
+	freeze = true,
+	lock_throttle = 0.07,
+	goals = nil,
+	goal_names = {"goal"},
+	goal_exclude = {"keeper", "gk", "barri", "zone", "area", "line", "sign", "box"},
+	goal_min_width = 10,
 }
 
-user_input_service = game:GetService("UserInputService")
-st_autotop_held = false
-st_autotop_bind = Enum.UserInputType.MouseButton2
-st_bind_aliases = {
+st.style_config = {
+	sae = {length = 135, min_dist = 125, max_dist = 135, max_entry = 75, skill = "skill3", aim_inset = 0.25, aim_drop = 0.75},
+	kaiser = {length = 160, min_dist = 145, max_dist = 160, max_entry = 95, skill = "skill2", aim_inset = 0.25, aim_drop = 0.5},
+	yukimiya = {length = 185, min_dist = 175, max_dist = 185, max_entry = 50, skill = "skill1", aim_inset = 0.5, aim_drop = 1},
+	rin = {length = 180, min_dist = 164, max_dist = 182, max_entry = 55, skill = "skill3", aim_inset = 1.5, aim_drop = 1},
+	karasu = {length = 125, min_dist = 115, max_dist = 125, max_entry = 100, skill = "skill3", aim_inset = 1, aim_drop = -6},
+}
+st.style_config.masterykaiser = st.style_config.kaiser
+st.default_config = {length = 60, min_dist = 0, max_dist = 200, max_entry = 75}
+st.flow_config = {yukimiya = {length = 400}}
+st.autotop_blacklist = {yukimiya = true}
+st.line_colors = {Color3.fromRGB(255, 170, 0), Color3.fromRGB(0, 200, 255), Color3.fromRGB(255, 80, 200)}
+
+st.random_state_table = {
+	autotop = false,
+	autotop_held = false,
+	bind = Enum.UserInputType.MouseButton2,
+	config = st.default_config,
+	cached_style = "",
+	cached_style_time = 0,
+	goals = {},
+	goals_time = 0,
+	fire_ready_at = 0,
+	fire_hold = nil,
+	slow_active = false,
+	slow_end = 0,
+	slow_ready_at = 0,
+	slow_base = nil,
+	slow_hum = nil,
+	was_locked = false,
+	lock_cache = nil,
+	lock_cache_time = 0,
+	last_origin = Vector3.zero,
+	last_look = Vector3.zero,
+	ring_key = nil,
+	ring_last = 0,
+	ignore = {},
+}
+local random_state_table = st.random_state_table
+local settings = st.settings
+
+st.folder = Instance.new("Folder")
+st.folder.Name = "DecodedTrajectories"
+st.folder.Parent = workspace
+
+st.ring_folder = Instance.new("Folder")
+st.ring_folder.Name = "TrajectoryRings"
+
+st.sets = {
+	base = {source = st.shots, color = st.line_colors[1], enabled = false, anchors = {}, live = nil, count = nil, length = 60},
+	flow = {source = st.flow_shots, color = st.line_colors[3], enabled = false, anchors = {}, live = nil, count = nil, length = 400},
+}
+for set_name, set in pairs(st.sets) do
+	set.folder = Instance.new("Folder")
+	set.folder.Name = set_name
+end
+
+function st.notify(title, text, duration)
+	pcall(function()
+		st.services.starter_gui:SetCore("SendNotification", {Title = title, Text = text, Duration = duration or 3})
+	end)
+end
+
+st.bind_aliases = {
 	["0"] = "Zero", ["1"] = "One", ["2"] = "Two", ["3"] = "Three", ["4"] = "Four",
 	["5"] = "Five", ["6"] = "Six", ["7"] = "Seven", ["8"] = "Eight", ["9"] = "Nine",
 	ctrl = "LeftControl", lctrl = "LeftControl", rctrl = "RightControl", control = "LeftControl",
@@ -5014,512 +5168,385 @@ st_bind_aliases = {
 	mouse3 = "MouseButton3", m3 = "MouseButton3",
 }
 
-function st_set_autotop_bind(text)
+function st.set_bind(text)
 	text = tostring(text or ""):match("^%s*(.-)%s*$"):lower()
 	if text == "" or text == "none" or text == "clear" then
-		st_autotop_bind = Enum.UserInputType.MouseButton2
-		starter_gui:SetCore("SendNotification", {
-			Title = "Auto Top Bins Bind",
-			Text = "Bind Reset To M2.",
-			Duration = 2,
-		})
+		random_state_table.bind = Enum.UserInputType.MouseButton2
+		st.notify("Auto Top Bins Bind", "Bind Reset To M2.", 2)
 		return
 	end
-	for _, item in ipairs(Enum.KeyCode:GetEnumItems()) do
-		if item.Name:lower() == text or item.Name == st_bind_aliases[text] then
-			st_autotop_bind = item
-			starter_gui:SetCore("SendNotification", {
-				Title = "Auto Top Bins Bind",
-				Text = "Bind Set To: " .. item.Name .. ".",
-				Duration = 2,
-			})
-			return
+	for _, enum_type in ipairs({Enum.KeyCode, Enum.UserInputType}) do
+		for _, item in ipairs(enum_type:GetEnumItems()) do
+			if item.Name:lower() == text or item.Name == st.bind_aliases[text] then
+				random_state_table.bind = item
+				st.notify("Auto Top Bins Bind", "Bind Set To: " .. item.Name .. ".", 2)
+				return
+			end
 		end
 	end
-	for _, item in ipairs(Enum.UserInputType:GetEnumItems()) do
-		if item.Name:lower() == text or item.Name == st_bind_aliases[text] then
-			st_autotop_bind = item
-			starter_gui:SetCore("SendNotification", {
-				Title = "Auto Top Bins Bind",
-				Text = "Bind Set To: " .. item.Name .. ".",
-				Duration = 2,
-			})
-			return
-		end
-	end
-	starter_gui:SetCore("SendNotification", {
-		Title = "Auto Top Bins Bind",
-		Text = "Invalid Key: '" .. text .. "'. Bind Not Changed.",
-		Duration = 3,
-	})
+	st.notify("Auto Top Bins Bind", "Invalid Key: '" .. text .. "'. Bind Not Changed.")
 end
 
-function st_bind_matches(input)
-	if not st_autotop_bind then return false end
-	if typeof(st_autotop_bind) == "EnumItem" then
-		if st_autotop_bind.EnumType == Enum.KeyCode then
-			return input.KeyCode == st_autotop_bind
-		elseif st_autotop_bind.EnumType == Enum.UserInputType then
-			return input.UserInputType == st_autotop_bind
-		end
+function st.bind_matches(input)
+	local bind = random_state_table.bind
+	if bind.EnumType == Enum.KeyCode then
+		return input.KeyCode == bind
 	end
-	return false
+	return input.UserInputType == bind
 end
 
-st_input_began_conn = user_input_service.InputBegan:Connect(function(input, gpe)
-	if gpe then return end
-	if st_bind_matches(input) then
-		st_autotop_held = true
-	end
-end)
+st.alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+st.alphabet_index = {}
+for i = 1, #st.alphabet do
+	st.alphabet_index[st.alphabet:sub(i, i)] = i - 1
+end
 
-st_input_ended_conn = user_input_service.InputEnded:Connect(function(input, gpe)
-	if st_bind_matches(input) then
-		st_autotop_held = false
-		st_hold_end()
-		st_slow_stop(false)
-		st_clear_rings()
-		lock_cache = nil
-	end
-end)
-
-st_shotsbystyle = {
-	sae = [=[
-TRJ1|-8000|-54383,301,127243|-1736,-7|44|7qsD2ak83H59BqG_chrCuGvhBhxCmF9hBnoCmDtcr7BsB1VxlCArX5hC5B5Tj9BrDnQztB1DxK1yBvF9J1uBvGpHltB1HnFrwB7JxDplBhCd7oB2DcpiB8CyC7hB6BiEphBK-F7elBuHnbjCgI_ejEqLxb9CkMrakB6MhXWsL5UJoKnbpCwN3SCoJ_RA8IxUVkK7SCqJlRHwIvPB2HtPAyHpOAiHlOAiHtNA0G_IAuEtMAkG_LA-FxKAmFhKAgFvJA2EAAA,
-TRJ1|8000|-41412,301,120644|-1736,-60|44|5v5C2qG08mHzuB-b1X5wB6b9W9wByapV_vBwY9SzqBuUhPpoBiS1MntBsS3LlpBkPzInkB4LzF5f-InD_gB8HvBlgBmGQndkEqCjd0CoExbegGnaV4HxV3B6H5WpDmKhX5E-L9WxGsMzRnGyJzShIgKrQrI8IjRlKoJ_P7K2IxNxKqH9O_MkIlO7N0HzM3N6GpLxNkG7L1PuGrLvQkGtKxQ2FpKhSyFxJ_RmF9JtUsFlH9P8DtIjUyEhI_UsEvH9UiE1H_WkEpGzUuDjD1K2B,
-TRJ1|5263|-42489,301,120830|-6064,-258|42|540Cy2BkorHp9BylBzlBpzBuelep4BigBxf16BkgBjf18B0fjet2B2a7Y79BkctZ32BoXrU16BgWjS9mBqNrKnwBmO9J3oBwKtGpqB4I9D7oB-FRpa6CevbyB4C1cIyE3bnBsGpZvC0H3e_E2L1WpF4KlZvH2M9TzHmKtT1I8JrTjK8JtT7L8JnShNsJzQrNuIvP_N-HhOlOkHhP_Q4H1M5PuGnNlS4G7L_RiGrL3S6FxK_SsF9M1Z0GhIxRiE9G_PyDzIrVsElDtI2B
-]=],
-	kaiser = [=[TRJ1|-8000|-54309,301,123885|-1493,-887|44|jusDub8txH7-C-I1Il4CiH9Jz-CmGxMh1CmEnNp1C2CzP5pCY1P9lCX9Q3mCvC3Tt9B5DvT7tBhEnQvzBhGvU_vBjHjVrwBhJjYtnBlJnWllB7HpXvjBmD7YnhBiFlanfsD_b3ayB7a1UAvX_SLnW5EB1FdBfDAFn2BrJ3zC7VPvhB5PI9XhNZ3TpM9BxS1MTnTpMBxS_LVjS3JD5O9IFtNhKDnPzIA_MxIA_MzHAxL3IAlNtHAnLjGAnJhGAjJhCAlD,TRJ1|8000|-54309,301,123885|-1125,-1323|44|57rD-8BmgxH9kBkX3M_tCwwB7czxCoyBrgBtrC8tBngB_8B2kBjcl5B-hBzc53BygBjejvBibzblyBoc_fvjBwT9Ylb2OpUztB0XjmB3Z-MzXxc4NjdrXwK9arWqJld1R6G7ZzR6F7d9MuD9ZvMoC7dzJQxcpHhBpchFnC7ZxFvEpflE1E5X7DzF5V_DvH9WtDpHpT1DxJhVlDpJ3R1DzM7UtDtNxTlD1OpS5ChO3PrClNrNxC3PzOvCjRlOlClQpM9B1P_K_B7RvL9BnS5K3B_R9Jb1J9E,
-TRJ1|2170|-52677,301,125277|4276,8249|44|1mlD4qBgp2H-9ByWwsB6kCmYm0BykCwX81B4kC4W24Bm_B-Ti3BqyBiPsuBi1B8Og0B4uBgMkxBkoBsJktBimB4HwuBygByFirB8f-D8uBmUwB4gB0XMwqBkXxB6vBoN1C8gB2L5DwhB8I3EqfuHnGkhBsFtHghBmDpI6fuBpMgpBI9IuZI3KsbIpMsbGjNoaI9O0aI1TkfE3L0QG9P4UG_PkTExQmSExP6PGrL4UEuG4PEsIuPEkH2OEwFmOEwDgMCkCqMEQqMEdmLAAA,
-TRJ1|894|-53540,301,127267|-2913,-9439|43|5irDokBws1HzzBkJj4B5jCoKxuC75B2H3lC52BiGrlCh0BiEnmCvrBiCl-B5jBK92B5fd9zBve5C92Bja9D9yBhWlF7vB9U_GhzBlR1IzxBxNtJ_tBxI3IlkBjHzKjnB5E7I7nBvCkC1jBJ0E3iB6B-DxiBsDoC5e0EgBnfgFV_gBsEjCxcuF3EpjBiErFra8D5CrZoDoB7UkDuBvUiDG1TsDpB_V2ClCvRyCRzQqCGrPyCZxQoCN1OoCGxO8BFjM-BD1M-BB1M4BAtLqBAnI,
-TRJ1|2550|-53596,301,125279|5031,-7494|44|ljoD6tB6uyHoH2Uh9BoP6jBntD8Ngbz1CgO2WprCgR2WjvCoSoU3qC4RiQ7_BoTqOt9B4T6L53BuU0JxzByS-GjqB8VkG1sBsXwE5qBgUsC3gB0dmB9qBgYV1eoYjCtbqb1Dzb2crFrZ6Y3FnT0Z9GtRmd7IpR4b5JtP-X7JnN2YzLxN2WhMvMyUtMpLqWhPpM2T7O5K6S1PrKkR3PtJgRlRrJ2NhPvHoPnStIoP7TrImN1SnHgN5RlHmM0C1G4LqKvG0K6I5F6L-HvG8KmG_FAAA,
-TRJ1|5072|-53596,301,125279|5660,-2837|44|tonD-6BgkzHgqB4oBn-BmsBipB9-B6qB4lBj6B6mB6gB3yBorBqiBt1BiuBmiBv1ByoBwc9sBqiBiWjjBolBqW5jBwoBqWnkBmmBmTvf2jB-P1awiB4NtXkhBwLlU2hBiKlSmjB0ItQqjB8G7N8eqE7J4lBmDhJwgBgBrFokBdjDudnCL-jB7E2BsZ7EqB0VrFmBsX7GoBuZlJsB2Y3KqB2StJgBuW_MoBiQxKa6S7NiBwQ1Nc8StRgBoQ5Qc4MrOW8OzSaoMxQUwNhUYyJvPQgM7UU2LjWWAAA]=],
-	yukimiya = [=[TRJ1|-8000|-64006,301,109665|1701,-350|44|315DqiB-70GuyBsGhVw-BuGrXuiDwH5f8hC4CjRizCaxQukC3BhJm6BhD3E8wBzEHo7BpHkD49BlK8HmrBzIsIkvBnLyMgvBXoQoiCkGudqiB8BsS4iBQkVilBrBwZomB3DiequBlH0mB4fgB2akdyBwY8eAgakdvC0YsYLwUiWB0SwXT6TqULkRwbDmXuTAsQqOAiMiSAmP4RAgPuMAuKyMA0K8JAqI0PAmN2KAgJ-JAsIkIA8GuIAiHkKAyIkIA6GiBAe,
-TRJ1|8000|-64006,301,109665|1653,-531|44|tt6DgzC220GyemXzSw0B0lB1cyiC6sBlgB87B0lB9YonC6nBrWg1BoblNg0BsXhIqsBgS9Dm3B2SOoyB0OiEwnB8IgH8lB-GgJunB8E8M62B-CwXwnBLyUsjBnCoVgb9CiSktBhI6iBuiBpI4bmerJwY0a_JyV-Z1LkVykBlU2d6TxMiQqZ1SyUiRpO8N-SzRsPuV3WuRoRhUgOuO5S4LiNxS0K8RrcwOgOpYsL-L5W2JmLlXkJuKpXuIkNxgB0K6IjLmH4IoKkH2HuLoGuI-K6GsJiK2H8E-E-D,
-TRJ1|2518|-64006,301,109665|8448,-3245|42|lk6Dg7But0G-6BiY9kBizByT7d41BwS9bq9B4Tzdi5CoX5hBogCgO1Ti9BoK1NswBwG_H-pCwF7E40BwBU8uBZmE2vBlDmI89BlH4PgvB3H8P0uBhK4TiiB_ImRyqBhNyYmsB1PybghBxN8UqnB5S-Y0gB9R4U-gB7U8Uid3UuSkYnTqP4XjOiPgaqJyQ0b6LwRiTiGkMgS8DuL8RqBqL4TfyMqQ5DsK0NlF0IiNnHqI0Q_MyKgLnEgHiLkEgH2JoDkGkKYuGsJpB-F0DpBqC,
-TRJ1|3271|-64006,301,109665|7854,-3019|42|ln6DuiCyu0G8jB0SxXwhCmfzmB47B0angBo5C6iBnoBogCyVrXo-BkSjSi7BoOxMkmC2MhI81B6GvBi1BkE2C6pBuBiFimBNuHk3B1DwPgxBvFuRwlBlGyQymB_H0TmhC5RkoBsfrKkU2e9LgUyjBjQqX0hBjSgWuclR0Ssf5VyU8XzS0P-Z9WgRiX_WkPkZ5buQyShQkM4QqHgL0VsNmO4O2H2JyP4FkKsMwCmI-OG4JyL7ByH4JvDsG-I7E8FqJ5GiGsM7MkI0JxKqGgFqBoD,
-TRJ1|5505|-64006,301,109665|5163,-2482|43|_x6DyuCuq0GogBkY7ZozC45Bn8BmnBsYpY0gB-SpSyrCooB_kB80B-YrVgvB0TnP6vBuR9LymC2UpKsuB4KzC6uBiIoB-wB0FyFmrBuCsIgvBE8MsmB7BqN6mB3DkQ-xB1HgZoxBnK-bgiBrJ4Tmd3JiRue5L8RskBpRqV-iBtTwUwanRwPoT9NqLwU3QgMkehc2R2TvUwLwTrWuLuU7agM0R1ZqK8OzX4IsNnX6HqMlXoHsLpK0GsQuQ0J2K4KoGwJgIyF4I2FkFkMwEkHgJeoF8CL2B,
-TRJ1|2359|-64006,301,109665|8543,-3317|42|3j6Dm5B8s0Gu7B-WxlBwwByRzc49B-TngB4-BuS5d8_C8WrkB-xB4JnP20BmIxMg8B6GhKs7BgElFuoCcMmqBtByD2rBpD4Gs3B_GsNq0B5IuQgzB3LqVsnBvKgT2iB7KsTq1B7TghBgoB7QgZ-YpMyPuc1P6R-kBnXiXmdxUqSsYjQmP4T8CsM-UsIiN6d4K2SiQyEgKoUsD2MsPgB0JiSjBoLoXvFyO8OjGqJwOlIiJwPpJ2JgOK4I-K4C6G4KkB4G0KpB0G4KhE4GuHtC0E,
-TRJ1|1006|-64006,301,109665|8938,-4131|43|vi6D4kB8k0G-wBkI9iB-1CsLz3B8nCqHpqB-3C0EjrBiiCcnb6zBjB5Ro0B3C3OwyBjErLkiCrIhJ2qB3GlDygCvMJmsBnKoDsqBrLiGq8B0BuNmuBiEuNs5B2DiVqdIkN0mBnBkTwvBhEuYwmBzF2T-mB1D8TmcsCuO6mBe6Tmf1B8P6YtD2MkY2BqMgbH6N8ZNmNmUJqKmSHqJqUDsKiTA2JqQAsIkMAmG0LA-FgQAkI4KAwFgMAkGqKAqFuJA6EyLA8F0DA8B,
-TRJ1|5502|-64006,301,109665|5409,-1898|43|9r6DyuCuz0Gy4BomB1iBiqBmb7XonC0qBpjB-jCmkB7awkC0hB_W6yBgWxMsvBiSjI2sBiPzE44B4PZ4tBuK0CyvBiI-G2mB0E0I01BkD4Q-yBH4UwtBrDoXmgB_D8SmkBvGoY2rBrKggB2gBzJmYgiBxMsZkW5JwQ-pBtWofkYhPgSqUrOmPwVlRgQkX9UqRmY7YgS6S1ViO-QzV0MsPzVuL6S5diOsMlVmJwMrXsJ4L9X4IoO5B0K2M0MuJ8JoKsH-H4G-F4HoF4FyJ8DkHwIesG8FbsE]=],
-	rin = [=[TRJ1|3134|-45834,301,99436|-7476,4130|43|577CqzB0yiG3rC0d4CrxCifiFjhD0jB4Jz0D0oByRtmCgYiMpHwCoBpBOIruCmVqc7lEkiB21B7gCuO0fryB2HiiBzgBmD4ajiByB8gBziBpB-oB_VxC4exRzD2cvR1FqiBvPtHykBlN_IsmBrOpN0uBhLtMokB3HnKuZzJvOufhMnVynBlHpOyXjItS2arIpVsbnG3RuU5GxVsWvGzWsVrFzUyRlF7ViRzFxXsSvEC2OjE0JwNhEkKqNlE0I6N1D2FkM1DwDiM_CiB8JlDVsKpBhBsE,TRJ1|-7988|-55163,301,104390|66,1755|43|xusD2jB4puGhWwK2yBvuB8V41DtfyOy5C3eiOqkDlW4J63CpOgG6oC9IsDm8B1G-B0qCnBP65BoCrCm4BuF9DwyBsGjEklBwNlIg4BmOpIipB0RjKkqByXnN0sBgX5M-jBgWlMigB8G5DgKoBX8Bk9BrN-9BgoB_B0oBkckE8csXqDgY-UqBwVoUP6U-SvCuTwSxEgT8ShHuT4N5GkOmOxByOyNgD-N2M8BiN-NDqOsNnC4NgJrDoJmMKwMkHSsHuIN0IsHtByHsIK0IwHL2H,TRJ1|8000|-54842,301,112978|114,1733|43|j7rDw_Bw2-GrhB-qB4gCtjBswByrC_vB8mC2zD1V2jBs9B7VopBirCxO-hBkiClJ2e2gC_D-V2xBe4W65B6C0MgjBgIgPqvB2MmMuuBmOmIsmBuRmF-iBiUkDkhBwVeydmZdyd0YxC2Y4alE6XodvGqZ0ZzHkWuX5ImUmYjL8U0T5K-Q4TvMgR2VhQ4SuQ7NmOgQrP4NoRxS8O8V_a8SwM1R4KoM5SyK4M3VgL-MvYmL6KpWqJyJxVoI8IxV0H4J_ZuIyJ3boIqF3Q0EiHxXiGmFvSuE,TRJ1|6857|-54842,301,112978|480,3622|44|v0rDm-Bs4-G7S-c0uB3lB0_BuqDrZmuB0vCpW4vBw2ClOukBilC3JiiBwkC5E4bm7BRiVowBoDiXi5BsDsQ2pBuL-N8sB-M2LqpBwRiKwqBuRsG4hBiVoE-gBkYkCmfuYA2akiBtC0fgd9DyWkhBrG-XscrHqU8cxJ2Uqa5K8S2WnLqQwVnMsPgUpNqO0S_NsN0RjP0MmRrQqMuM_M-IuU5X2O-MjRoJgP5V4K8L5SwI6NlY-JuL7VmIiLjX8HkKnXqHuK7ZwH8I5XqGuI1YiGuHtXsFAAA,TRJ1|5662|-54842,301,112978|826,5440|44|hzrDs8B-5-GpQoZwrB3b6rBksC5ZmxB07C5Q0iBiiCxR2qBi1CjNsqBs5C7DmckhCPwUgyBiD8SmyBqGuQ6vBkIiNypBwK8JykBuR8LsxBsGkEwRqBc2DIEUuyCkFyrD4hB9BkiByfpE8Z0dzFsV-fhIwW8c1JoU0bnLuT-WlLkQqY5NiR8VrOsPoX1RqQsPpN6KqRtQmMiTtUsN2Q_T4LwOnTkKuOjVmK0PrZgL2K_SuH0MvY8IsKjWqHuK9XqHkKtZkHiJtYsGmI9X4FgG_PoEAAA,TRJ1|5220|-54842,301,112978|1240,6002|43|xvrD87Bk8-GjOoZ6tB3aq0BgiD5T-rBi1C5S0yBumD_I-hByoC3DsZy5BPmc8jC0C-RuuBwF2R-wB2JkRi0BkL2M-qBmOsK4oB4SyImpBiY0GmqBiYmDgiBuba8fwbjBmbod_CwYmjBtFmZ2epG4T2gBzI2UwcvJgS-YjK6PyarM6QsbvPqRsfhV6TkT_OkMkQlOmKsQ5PsKiUzV0M6S1W-LqMtQ6H6OxVsJsOjXiJ4NpY2IwJ_RgG0MnagIiK9WsG4Kta6G6JhamG8IpN0F-DqDwC,TRJ1|2752|-54842,301,112978|1838,8676|44|turD8wB6h_GpNkS6wBlZslBupDlQibqwCnO0b82ClLwe6oDhEsS2kCSyQwmCoDsNy-BwG8IqyBkK6Hm1BiO4F00B6PiD4sB-UiB8uB-c7B0yBqU9CidygBrGqnB6WtFoXwdhImaiiBnKka8dlK-Uwc9K4TyhBvPoX2etQmVuXvOmQsVzO6O4U7PqO0fnb8V8SvSgNoQ3RqLuS3V2MmSzX0MoOvK6JkN8FiJyMgJ2I4O8JmK2N6GuJmL8D4HyJ0B0GsJGwG0J3B0G0IlD-FmI5E2F0BjBkB]=],
-	karasu = [=[TRJ1|8000|-54942,301,119074|-1469,-926|44|r9sDktC8kmH1RmW1hB9f6kBz4Bhb8dtuBrhB8hBx1B9hBwf3yB5cyYroBjeoXnnBjnBobrvB7emSlhB5S-J5SxdyNjbhkB6NxdvX6GxQ7XyFjP3XkErNxX2CtL_ZoBzKtYFlIpRJzF5CBdZAHndnGxCr2B1MnEzd_JtB9U7IXvRjJTnRpKRxUrOT7RjOR9OrNPhQlQPjN1ON_MhQN1MjRLxJhOJrM9TNjKzRJ9J5SJ5H7PH1I_SJhHvQFlIxUH3BvEB,TRJ1|-8000|-54942,301,119074|-1618,-630|44|x9sDygBopnHliB6J3lBlvBqL_wBxvBuK_vB5wBuJrvBl3B6IhzBvtB4F7nBxuBmErmBvoBqCtf_mBgBzcpmBP_Z1mB3BtY1tBhEhaxjBxElSxlBrGjR_hBnHrN5kBrJnMnhB_J9I5hBzLhH1arK3D1cpMtC7Y3IV_a0Dahb-FmCrXqEgCtXkDgC5SsB0B5YEkCtUtB4BnT7C2BhSjEwBvRvFwBvP3FsB5PoBsBpOgCmBxOaoBzLNgBpNhCmB_LvCgBxLMgBtKCepJfYpKHexEDM,TRJ1|5090|-54942,301,119074|-5777,-2529|43|7rtDioCwrmH_cmYxlBnpBogB5yB1sBihB30B51B2kBz7BtlBqX7mBpxBwbjvBziB2Rhf1fqOlajqByQ1fzcyJvTndsIlSrnB6IvVjgBsFlPta0CpK7ZmBvI3aBhHzaxBpF_Z9CpD1ZrExBtYvFI9Y_G8BrVpHiC7V9ImCxVpKmC5StK8BhRzK2BtU1OiCjQ_M0BzS7Q8B1O_OuBnPhRyB7LxOmBtOvTuB1LjRmB7KzRiB1J3QgBvJ1RezJlTe9JxVgB1J1WgBpInIaAAA,TRJ1|4207|-54942,301,119074|-6887,-2769|42|1wtD4kCgsmH7boUthB_sBwepzBl5BokB_9B5eqS7f1xBobvwB_sBkW7oB3iBuPrd3wBiTjmBjd8J7UnfsJ5U1tB-K_a9bkFzOhnB6EvR5hBiCtM1iBErKrZlB_F1YxC_DrahE1ChiBpHZxXtGkBpXzHwChYtJ8CzWrK4CtS3JmC5T7LsCjT_MqC5RxNkChRzOiClQnP-BtRrSkC9L3NuBlQ1U-BzKzOqBpN9TyBpMnUwB3MhXyBtJlSkBtIxMgBxKmGoB1J4KmB_CmDM,TRJ1|2129|-54942,301,119074|-8883,-2813|43|n_sD0nBqsnHvlByPplB_kCiZ9_B1hBwLre1nCmWr9BrqByLniB3zBmMrnBh0BsKhlBlsBmHrd1uBuFncvjB-C7ThlByB5S9jBErQ3jBpBrO3yB3E1QzfrEvI3blF3FndxGxErgB_I5CrY9HTpctKc_YpKoCzarMgEnY1M8DpZ9OkEjSzLgD7SxNkDnSpO-CtS9NiD5WgD4D7OuGuC_RmH-CpQmF0CzPmDyC5OoBuCnNNmC3MhCiCtLtD8B9LpFgC_LtH-BnJ7GwBhHzFmBAAA,TRJ1|6545|-54942,301,119074|-3929,-1351|43|z2sD42BgunHhkBgftpBtqByiBtuB5lBsd3nB9sBmhBntBn1BukBhyB7uBud9oBvrBoZxjBzjBsStazjB4QtY7vByTrdpc4JlPhiBkKrQ5ZoG3KnjBsGjM_c6DlI_f8BpGrYAlDvWjBxBjiB9DMxTvD0BhalGgE3UjG-D5V_HoE3T1I8DpSrJyDzShL0DpLvHoCpW3QsE5OzM8CjNvMyCjP9P-CjMhOsCjMtPsChLnPkC5MrTwChKxQgC3KnTkC9HnPwBxKjWiCxIlT2BjJpW6BpElLa,TRJ1|5428|-54942,301,119074|-5521,-1898|43|x3sDi1B4tnHziBoc5nBxpBkfpsBx_ButBnhCr1BmjBpzBrjB2V_f9jByU3eroBuVvgBvlBkShcvrB6S7dxdkLpSlgB2KnSvhBuJ9QnhB2H3OnemFpL5dwDnJ7c8BhHtaI1EtanB9C3ZzCjBnZ_DUlYlFmCnZ7GgE3T1G2DzV1IgE3TlJ2DhRpJmD_QtKmD_U5O-D3S_OwDnS3QuDjRzRmDnNnPuC_N3R0ClKhO-B7L3RmCrLtSkC1K7SgC5K5UgCxJ9T6BvI_SyBzJvX6BvCnGQ,TRJ1|4960|-54942,301,119074|-6115,-2146|42|53sDg0BstnHjgB8YvkBjkB0atnBt0BukBv2BhrBwchrBnqBia9nBrqBmY3lBtnB6U_gBvmBwS_dnlBmQ_avkBiOlY1jB8LtVvkBuK7TnfmH7OvnBwG1PtiB-DvL3XmBjG3aApFjgB3BlEnWtCrBjY5DFvbhGgCjV5F8C5X9HkExVzI4DnV_J4DhYnNoErS5LmDtR1MiD7NnLuCpWlU-DpO1OwC9OjR0CrN7QqClR7XiD3M1TmC_K5S-BvIpPwB5LtXiCxJrU2B7KrZ-B1EhJa,TRJ1|4648|-54942,301,119074|-6511,-2241|42|r4sDkzB0tnH7lBicjqBvxBuiBp0B51BojBl2BxyB-enwBxnBsWxjB5mBsU7gB1lBmShe3qB6S7fhlBuOrZxiB4LvVztBmNzZzgBsH3P7euFjNnjBqEzM3a-B9HtdS5GvfrB7E1e9C5CjY7DL1ZvFsBjYtG6CtXzHgE9VxI8DvUtJ2D9UhL2DjTzLuD1S9MqD9QlNgD5P3N6CxP7O6ChMzMkCtQlT-CjO_RwCxLnQiCpNpUsC5NtXuCzKvT-BjLtW-BxJ1U2B3J5N4BxD0DU,TRJ1|4102|-54942,301,119074|-7163,-2369|42|h6sD6xButnH9jBuYvmB7zBqhBj1Bh0Bsf5yBlvBuaxrB7nB6U_iBrtBgW1lBnwBoVtlBvqBwQne7kB2MnY_lBqL5WzwB2L3Z9dyF7N5fuE9MprBwDtO5aWjHndX7F3mBtD7E3d7Ef_azFUxXpGoCvXxH4DjdvLqF3V_JgE3U_K4DlT5LyD_SnNuDxR1NoDpQhO-C5PjP-CrOnP0C5O9Q2CtRxWmDtM1RqCnK1P8BhMhUmCpLvUkCxJzS2BhLnGiCnI8HwB9I2J0BAAA
-]=],
-}
-
-st_shotsbystyle.masterykaiser = st_shotsbystyle.kaiser
-
-alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
-alphabet_index = {}
-for i = 1, #alphabet do alphabet_index[alphabet:sub(i, i)] = i - 1 end
-
-function st_decode(tok)
-	p = tok:split("|")
-	n = tonumber(p[5])
-	pp = p[3]:split(",")
-	lk = p[4]:split(",")
-	if p[1] ~= "TRJ1" or not n then return end
-	pos = Vector3.new(tonumber(pp[1]), tonumber(pp[2]), tonumber(pp[3])) / 100
-	f = Vector3.new(tonumber(lk[1]) / 1e4, 0, tonumber(lk[2]) / 1e4)
+function st.decode(token)
+	local parts = token:split("|")
+	local n = tonumber(parts[5])
+	if parts[1] ~= "TRJ1" or not n then return end
+	local pp = parts[3]:split(",")
+	local lk = parts[4]:split(",")
+	local pos = Vector3.new(tonumber(pp[1]), tonumber(pp[2]), tonumber(pp[3])) / 100
+	local f = Vector3.new(tonumber(lk[1]) / 1e4, 0, tonumber(lk[2]) / 1e4)
 	f = f.Magnitude < 1e-3 and Vector3.new(0, 0, -1) or f.Unit
-	r = Vector3.new(-f.Z, 0, f.X)
-	values = {}
-	v = 0
-	m = 1
-	for c in p[6]:gmatch(".") do
-		d = alphabet_index[c]
+	local r = Vector3.new(-f.Z, 0, f.X)
+	local values, v, m = {}, 0, 1
+	for c in parts[6]:gmatch(".") do
+		local d = st.alphabet_index[c]
 		if not d then return end
-		v = v + (d % 32) * m
+		v += (d % 32) * m
 		if d >= 32 then
-			m = m * 32
+			m *= 32
 		else
-			values[#values + 1] = v % 2 == 1 and -(v + 1) / 2 or v / 2
-			v = 0
-			m = 1
+			table.insert(values, v % 2 == 1 and -(v + 1) / 2 or v / 2)
+			v, m = 0, 1
 		end
 	end
 	if m ~= 1 or #values ~= n * 3 then return end
-	w = {}
-	rel = {}
-	x = 0
-	y = 0
-	z = 0
+	local world, rel = {}, {}
+	local x, y, z = 0, 0, 0
 	for i = 1, n do
-		x = x + values[i * 3 - 2]
-		y = y + values[i * 3 - 1]
-		z = z + values[i * 3]
-		pt = Vector3.new(x, y, z) / 100
-		d = pt - pos
-		w[i] = pt
+		x += values[i * 3 - 2]
+		y += values[i * 3 - 1]
+		z += values[i * 3]
+		local point = Vector3.new(x, y, z) / 100
+		local d = point - pos
+		world[i] = point
 		rel[i] = Vector3.new(d:Dot(r), d.Y, d:Dot(f))
 	end
-	return {pitch = tonumber(p[2]) / 100, world = w, rel = rel}
+	return {pitch = tonumber(parts[2]) / 100, world = world, rel = rel}
 end
 
-folder = Instance.new("Folder")
-folder.Name = "DecodedTrajectories"
-
-function st_make_part(color, ball)
-	p = Instance.new("Part")
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Material = Enum.Material.Neon
-	p.Color = color
+function st.make_part(parent, color, ball)
+	local part = Instance.new("Part")
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CanTouch = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
 	if ball then
-		p.Shape = Enum.PartType.Ball
-		p.Size = Vector3.one * 0.8
+		part.Shape = Enum.PartType.Ball
+		part.Size = Vector3.one * 0.8
 	end
-	p.Parent = folder
-	return p
+	part.Parent = parent
+	return part
 end
 
-function st_layout(l, pts)
-	style = st_find_style()
-	hide_for_autotop = st_autotop and st_autotop_held and not st_autotop_blacklist[style]
-	line_alpha = hide_for_autotop and 1 or 0
-	for i = 1, #pts - 1 do
-		a = pts[i]
-		b = pts[i + 1]
-		d = (b - a).Magnitude
-		seg = l.segments[i]
-		seg.Transparency = line_alpha
-		seg.Size = Vector3.new(st_linethickness, st_linethickness, math.max(d, 0.01))
+function st.new_line(parent, color, count)
+	local line = {
+		segments = {},
+		start_marker = st.make_part(parent, Color3.fromRGB(0, 255, 0), true),
+		end_marker = st.make_part(parent, Color3.fromRGB(255, 0, 0), true),
+	}
+	for i = 1, count - 1 do
+		line.segments[i] = st.make_part(parent, color)
+	end
+	return line
+end
+
+function st.layout(line, points, hidden)
+	local alpha = hidden and 1 or 0
+	for i = 1, #points - 1 do
+		local a, b = points[i], points[i + 1]
+		local d = (b - a).Magnitude
+		local seg = line.segments[i]
+		seg.Transparency = alpha
+		seg.Size = Vector3.new(settings.line_thickness, settings.line_thickness, math.max(d, 0.01))
 		seg.CFrame = d > 0.01 and CFrame.lookAt(a:Lerp(b, 0.5), b) or CFrame.new(b)
 	end
-	for i = #pts, #l.segments do
-		l.segments[i].Transparency = 1
+	for i = #points, #line.segments do
+		line.segments[i].Transparency = 1
 	end
-	l.start_marker.Position = pts[1]
-	l.end_marker.Position = pts[#pts]
-	marker_alpha = (hide_for_autotop and st_hidemarkers) and 1 or 0
-	l.start_marker.Transparency = marker_alpha
-	l.end_marker.Transparency = marker_alpha
+	line.start_marker.Position = points[1]
+	line.end_marker.Position = points[#points]
+	local marker_alpha = (hidden and settings.hide_markers) and 1 or 0
+	line.start_marker.Transparency = marker_alpha
+	line.end_marker.Transparency = marker_alpha
 end
 
-ray_params = RaycastParams.new()
-ray_params.FilterType = Enum.RaycastFilterType.Exclude
-ray_params.RespectCanCollide = true
-ignore = {}
-
-function st_cast(a, b)
-	for _ = 1, 5 do
-		hit = workspace:Raycast(a, b - a, ray_params)
-		if not hit or hit.Instance.Parent ~= workspace.Terrain then return hit end
-		table.insert(ignore, hit.Instance)
-		ray_params.FilterDescendantsInstances = ignore
+function st.find_style()
+	local now = os.clock()
+	if now - random_state_table.cached_style_time < 0.4 then
+		return random_state_table.cached_style
 	end
-end
-
-anchors = {}
-live = nil
-enabled = false
-path_count = nil
-
-cached_style = ""
-cached_style_time = 0
-
-function st_find_style()
-	now = os.clock()
-	if now - cached_style_time < 0.4 then
-		return cached_style
-	end
-	cached_style_time = now
+	random_state_table.cached_style_time = now
 	for _, holder in ipairs({player, player.Character}) do
-		if holder then
-			for name, value in pairs(holder:GetAttributes()) do
-				if name:lower() == "style" then
-					cached_style = tostring(value):lower()
-					return cached_style
-				end
+		for name, value in pairs(holder:GetAttributes()) do
+			if name:lower() == "style" then
+				random_state_table.cached_style = tostring(value):lower()
+				return random_state_table.cached_style
 			end
-			for _, child in ipairs(holder:GetChildren()) do
-				if child.Name:lower() == "style" and child:IsA("ValueBase") then
-					cached_style = tostring(child.Value):lower()
-					return cached_style
-				end
+		end
+		for _, child in ipairs(holder:GetChildren()) do
+			if child.Name:lower() == "style" and child:IsA("ValueBase") then
+				random_state_table.cached_style = tostring(child.Value):lower()
+				return random_state_table.cached_style
 			end
 		end
 	end
-	cached_style = ""
-	return cached_style
+	random_state_table.cached_style = ""
+	return random_state_table.cached_style
 end
 
-function st_sample(rel, u)
-	x = u * (#rel - 1) + 1
-	i = math.min(math.floor(x), #rel - 1)
+function st.sample(rel, u)
+	local x = u * (#rel - 1) + 1
+	local i = math.min(math.floor(x), #rel - 1)
 	return rel[i]:Lerp(rel[i + 1], x - i)
 end
 
-function st_new_line(color, count)
-	l = {segments = {}, start_marker = st_make_part(Color3.fromRGB(0, 255, 0), true), end_marker = st_make_part(Color3.fromRGB(255, 0, 0), true)}
-	for i = 1, count - 1 do
-		l.segments[i] = st_make_part(color)
+function st.rebuild(set)
+	set.folder:ClearAllChildren()
+	set.anchors = {}
+	set.live = nil
+	local style = st.find_style()
+	if set == st.sets.base then
+		random_state_table.config = st.style_config[style] or st.default_config
+		set.length = random_state_table.config.length
+		random_state_table.lock_cache = nil
+	else
+		set.length = (st.flow_config[style] or {}).length or 400
 	end
-	return l
-end
-
-function st_rebuild()
-	folder:ClearAllChildren()
-	anchors = {}
-	live = nil
-	style = tostring(st_find_style()):lower()
-	st_currentconfig = st_styleconfig[style] or st_defaultconfig
-	st_currentlinelength = st_currentconfig.length
-	data = st_shotsbystyle[style]
+	local data = set.source[style]
 	if not data then
-		task.wait(1)
-		starter_gui:SetCore("SendNotification", {
-			Title = "invalid style",
-			Text = "this style doesnt have base curve shot or isnt added yet.",
-			Duration = 3,
-			Button1 = "alright fella",
-		})
-		st_clear_rings()
+		st.notify("invalid style", "this style doesnt have this shot or isnt added yet.")
 		return
 	end
 	data = data:gsub(",%s*TRJ1", "\nTRJ1")
-	count = 0
-	for tok in data:gmatch("TRJ1|[%w%-_|,]+") do
-		shot = st_decode(tok)
+	local count = 0
+	for token in data:gmatch("TRJ1|[%w%-_|,]+") do
+		local shot = st.decode(token)
 		if shot then
-			shot.pitch = math.max(shot.pitch, st_pitchoffset)
-			table.insert(anchors, shot)
+			shot.pitch = math.max(shot.pitch, settings.pitch_offset)
+			table.insert(set.anchors, shot)
 			count = math.max(count, #shot.world)
 		end
 	end
-	if #anchors == 0 then
-		st_clear_rings()
-		return
-	end
-	table.sort(anchors, function(a, b) return a.pitch < b.pitch end)
-	path_count = count
-	for _, shot in ipairs(anchors) do
+	if #set.anchors == 0 then return end
+	table.sort(set.anchors, function(a, b) return a.pitch < b.pitch end)
+	set.count = count
+	for _, shot in ipairs(set.anchors) do
 		shot.pts = {}
 		for k = 1, count do
-			shot.pts[k] = st_sample(shot.rel, (k - 1) / (count - 1))
+			shot.pts[k] = st.sample(shot.rel, (k - 1) / (count - 1))
 		end
 	end
-	if st_mode == "world" then
-		for i, shot in ipairs(anchors) do
-			st_layout(st_new_line(st_linecolors[(i - 1) % #st_linecolors + 1], #shot.world), shot.world)
+	if settings.mode == "world" then
+		for i, shot in ipairs(set.anchors) do
+			st.layout(st.new_line(set.folder, st.line_colors[(i - 1) % #st.line_colors + 1], #shot.world), shot.world)
 		end
 	else
-		live = st_new_line(st_linecolors[1], count)
+		set.live = st.new_line(set.folder, set.color, count)
 	end
 end
 
-function st_plane_hit(q, dc, h)
-	ph_best = math.huge
-	ph_bk = 1
-	ph_bs = 0
-	ph_ax = math.sqrt(q[1].X ^ 2 + q[1].Z ^ 2)
-	ph_ay = q[1].Y
+function st.plane_hit(q, dc, h)
+	local best, best_k, best_s = math.huge, 1, 0
+	local ax = math.sqrt(q[1].X ^ 2 + q[1].Z ^ 2)
+	local ay = q[1].Y
 	for k = 1, #q - 1 do
-		ph_b = q[k + 1]
-		ph_bx = math.sqrt(ph_b.X ^ 2 + ph_b.Z ^ 2)
-		ph_by = ph_b.Y
-		ph_vx = ph_bx - ph_ax
-		ph_vy = ph_by - ph_ay
-		ph_l2 = ph_vx * ph_vx + ph_vy * ph_vy
-		ph_s = ph_l2 > 1e-9 and math.clamp(((dc - ph_ax) * ph_vx + (h - ph_ay) * ph_vy) / ph_l2, 0, 1) or 0
-		ph_ex = ph_ax + ph_vx * ph_s - dc
-		ph_ey = ph_ay + ph_vy * ph_s - h
-		ph_e = ph_ex * ph_ex + ph_ey * ph_ey
-		if ph_e < ph_best then
-			ph_best = ph_e
-			ph_bk = k
-			ph_bs = ph_s
+		local b = q[k + 1]
+		local bx = math.sqrt(b.X ^ 2 + b.Z ^ 2)
+		local by = b.Y
+		local vx, vy = bx - ax, by - ay
+		local l2 = vx * vx + vy * vy
+		local s = l2 > 1e-9 and math.clamp(((dc - ax) * vx + (h - ay) * vy) / l2, 0, 1) or 0
+		local ex, ey = ax + vx * s - dc, ay + vy * s - h
+		local e = ex * ex + ey * ey
+		if e < best then
+			best, best_k, best_s = e, k, s
 		end
-		ph_ax = ph_bx
-		ph_ay = ph_by
+		ax, ay = bx, by
 	end
-	return math.sqrt(ph_best), ph_bk, ph_bs
+	return math.sqrt(best), best_k, best_s
 end
 
-function st_blend_for(pitch)
-	lo = anchors[1]
-	hi = anchors[1]
+function st.path_q(set, pitch, n)
+	local anchors = set.anchors
+	local lo, hi = anchors[1], anchors[1]
 	for i = 1, #anchors - 1 do
-		if pitch <= anchors[i + 1].pitch then
-			lo = anchors[i]
-			hi = anchors[i + 1]
-			break
-		end
+		lo, hi = anchors[i], anchors[i + 1]
+		if pitch <= hi.pitch then break end
 	end
-	t = hi.pitch > lo.pitch and (pitch - lo.pitch) / (hi.pitch - lo.pitch) or 0
-	return lo, hi, t
-end
-
-function st_path_q(pitch, n)
-	lo, hi, t = st_blend_for(pitch)
-	q = {}
+	local t = hi.pitch > lo.pitch and (pitch - lo.pitch) / (hi.pitch - lo.pitch) or 0
+	local q = {}
 	for k = 1, n do
 		q[k] = lo.pts[k]:Lerp(hi.pts[k], t)
 	end
 	return q
 end
 
-goals = {}
-goals_time = 0
-fire_ready_at = 0
-fire_hold = nil
-
-slow_active = false
-slow_end = 0
-slow_ready_at = 0
-slow_base = nil
-slow_hum = nil
-was_locked = false
-
-function st_slow_stop(start_cooldown)
-	if slow_active and slow_hum and slow_hum.Parent and slow_base then
-		slow_hum.WalkSpeed = slow_base
-	end
-	if slow_active and start_cooldown then
-		slow_ready_at = os.clock() + st_slowcooldown
-	end
-	slow_active = false
-	slow_base = nil
-	slow_hum = nil
+function st.to_world(origin, forward, offset)
+	local right = Vector3.new(-forward.Z, 0, forward.X)
+	return origin + right * offset.X + Vector3.new(0, offset.Y, 0) + forward * offset.Z
 end
 
-function st_slow_tick()
-	if not slow_active then return end
-	char = player.Character
-	hum = char and char:FindFirstChildOfClass("Humanoid")
-	if not hum or hum ~= slow_hum then
-		slow_active = false
-		slow_base = nil
-		slow_hum = nil
-		return
+function st.slow_stop(start_cooldown)
+	if random_state_table.slow_active and random_state_table.slow_hum and random_state_table.slow_hum.Parent and random_state_table.slow_base then
+		random_state_table.slow_hum.WalkSpeed = random_state_table.slow_base
 	end
-	if os.clock() >= slow_end then
-		st_slow_stop(true)
-		return
+	if random_state_table.slow_active and start_cooldown then
+		random_state_table.slow_ready_at = os.clock() + settings.slow_cooldown
 	end
-	hum.WalkSpeed = slow_base * st_slowfactor
+	random_state_table.slow_active = false
+	random_state_table.slow_base = nil
+	random_state_table.slow_hum = nil
 end
 
-function st_slow_begin()
-	if slow_active or os.clock() < slow_ready_at then return end
-	char = player.Character
-	hum = char and char:FindFirstChildOfClass("Humanoid")
+function st.slow_tick()
+	if not random_state_table.slow_active then return end
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	if not hum or hum ~= random_state_table.slow_hum then
+		random_state_table.slow_active = false
+		random_state_table.slow_base = nil
+		random_state_table.slow_hum = nil
+		return
+	end
+	if os.clock() >= random_state_table.slow_end then
+		st.slow_stop(true)
+		return
+	end
+	hum.WalkSpeed = random_state_table.slow_base * settings.slow_factor
+end
+
+function st.slow_begin()
+	if random_state_table.slow_active or os.clock() < random_state_table.slow_ready_at then return end
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
 	if not hum then return end
-	slow_active = true
-	slow_hum = hum
-	slow_base = hum.WalkSpeed
-	slow_end = os.clock() + st_fireduration
-	hum.WalkSpeed = slow_base * st_slowfactor
+	random_state_table.slow_active = true
+	random_state_table.slow_hum = hum
+	random_state_table.slow_base = hum.WalkSpeed
+	random_state_table.slow_end = os.clock() + settings.fire_duration
+	hum.WalkSpeed = random_state_table.slow_base * settings.slow_factor
 end
 
-function st_fire_skill()
-	skill = st_currentconfig.skill
-	if not skill or os.clock() < fire_ready_at then return end
+function st.fire_skill()
+	local skill = random_state_table.config.skill
+	if not skill or os.clock() < random_state_table.fire_ready_at then return end
 	if not NET or not buffers then return end
-	fire_ready_at = os.clock() + st_fireduration + st_firecooldown
+	random_state_table.fire_ready_at = os.clock() + settings.fire_duration + settings.fire_cooldown
 	task.spawn(function()
-		for i = 1, st_firecount do
+		for i = 1, settings.fire_count do
 			pcall(function()
 				NET:FireServer(buffer.fromstring(buffers["base"]), {{skill}})
 			end)
-			if i < st_firecount then task.wait(st_fireduration / st_firecount) end
+			if i < settings.fire_count then task.wait(settings.fire_duration / settings.fire_count) end
 		end
 	end)
 	return true
 end
 
-function st_hold_end()
-	fire_hold = nil
+function st.hold_end()
+	random_state_table.fire_hold = nil
 end
 
-function st_hold_freeze(h)
-	h.root.CFrame = h.cf
-	h.root.AssemblyLinearVelocity = Vector3.zero
-	h.root.AssemblyAngularVelocity = Vector3.zero
+function st.hold_freeze(hold)
+	hold.root.CFrame = hold.cf
+	hold.root.AssemblyLinearVelocity = Vector3.zero
+	hold.root.AssemblyAngularVelocity = Vector3.zero
 end
 
-function st_hold_begin(lock, root)
-	h = {lock = lock, root = root, stop_at = os.clock() + st_fireduration, cf = root.CFrame}
-	fire_hold = h
-	if st_freeze then st_hold_freeze(h) end
-	task.delay(st_fireduration, function()
-		if fire_hold == h then st_hold_end() end
+function st.hold_begin(lock, root)
+	local hold = {lock = lock, root = root, stop_at = os.clock() + settings.fire_duration, cf = root.CFrame}
+	random_state_table.fire_hold = hold
+	if settings.freeze then st.hold_freeze(hold) end
+	task.delay(settings.fire_duration, function()
+		if random_state_table.fire_hold == hold then st.hold_end() end
 	end)
 end
 
-function st_target_goal()
-	team = player.Team and player.Team.Name
-	map = workspace:FindFirstChild("map")
+function st.target_goal()
+	local team = player.Team and player.Team.Name
+	local map = workspace:FindFirstChild("map")
 	if not map then return nil end
 	if team == "A" then return map:FindFirstChild("Bgoal") end
 	if team == "B" then return map:FindFirstChild("Agoal") end
 	return nil
 end
 
-function st_goal_name_ok(name)
+function st.goal_name_ok(name)
 	name = name:lower()
-	ok = false
-	for _, k in ipairs(st_goalnames) do
+	local ok = false
+	for _, k in ipairs(settings.goal_names) do
 		if name:find(k, 1, true) then ok = true end
 	end
 	if not ok then return false end
-	for _, k in ipairs(st_goalexclude) do
+	for _, k in ipairs(settings.goal_exclude) do
 		if name:find(k, 1, true) then return false end
 	end
 	return true
 end
 
-function st_goal_info(inst)
+function st.goal_info(inst)
+	local cf, size
 	if inst:IsA("Model") then
 		cf, size = inst:GetBoundingBox()
 	else
-		cf = inst.CFrame
-		size = inst.Size
+		cf, size = inst.CFrame, inst.Size
 	end
-	axes = {{cf.RightVector, size.X}, {cf.UpVector, size.Y}, {cf.LookVector, size.Z}}
+	local axes = {{cf.RightVector, size.X}, {cf.UpVector, size.Y}, {cf.LookVector, size.Z}}
 	table.sort(axes, function(a, b) return math.abs(a[1].Y) > math.abs(b[1].Y) end)
-	wa = axes[2]
-	da = axes[3]
-	if da[2] > wa[2] then
-		wa = da
-		da = axes[2]
+	local wide, deep = axes[2], axes[3]
+	if deep[2] > wide[2] then
+		wide, deep = deep, wide
 	end
 	return {
 		inst = inst,
 		center = cf.Position,
 		height = axes[1][2],
-		width = wa[2],
-		depth = da[2],
-		wdir = Vector3.new(wa[1].X, 0, wa[1].Z).Unit,
-		ddir = Vector3.new(da[1].X, 0, da[1].Z).Unit,
+		width = wide[2],
+		depth = deep[2],
+		wdir = Vector3.new(wide[1].X, 0, wide[1].Z).Unit,
+		ddir = Vector3.new(deep[1].X, 0, deep[1].Z).Unit,
 	}
 end
 
-function st_find_goals()
-	if os.clock() - goals_time < 3 then return goals end
-	goals_time = os.clock()
-	goals = {}
-	list = {}
-	if st_goals then
-		for _, g in ipairs(st_goals) do table.insert(list, g) end
+function st.find_goals()
+	if os.clock() - random_state_table.goals_time < 3 then return random_state_table.goals end
+	random_state_table.goals_time = os.clock()
+	random_state_table.goals = {}
+	local list = {}
+	if settings.goals then
+		for _, g in ipairs(settings.goals) do table.insert(list, g) end
 	else
-		root = workspace:FindFirstChild("map") or workspace
-		picked = {}
+		local root = workspace:FindFirstChild("map") or workspace
+		local picked = {}
 		for _, d in ipairs(root:GetDescendants()) do
-			if (d:IsA("Model") or d:IsA("BasePart")) and st_goal_name_ok(d.Name) and not d:IsDescendantOf(workspace.Terrain) then
-				nested = false
-				a = d.Parent
+			if (d:IsA("Model") or d:IsA("BasePart")) and st.goal_name_ok(d.Name) and not d:IsDescendantOf(workspace.Terrain) then
+				local nested = false
+				local a = d.Parent
 				while a and a ~= root do
 					if picked[a] then nested = true end
 					a = a.Parent
 				end
-				container = false
+				local container = false
 				if d:IsA("Model") then
 					for _, c in ipairs(d:GetChildren()) do
-						if c:IsA("Model") and st_goal_name_ok(c.Name) then container = true end
+						if c:IsA("Model") and st.goal_name_ok(c.Name) then container = true end
 					end
 				end
 				if not nested and not container then
@@ -5530,78 +5557,75 @@ function st_find_goals()
 		end
 	end
 	for _, inst in ipairs(list) do
-		ok, info = pcall(st_goal_info, inst)
-		if ok and info.width >= st_goalminwidth then table.insert(goals, info) end
+		local ok, info = pcall(st.goal_info, inst)
+		if ok and info.width >= settings.goal_min_width then table.insert(random_state_table.goals, info) end
 	end
-	return goals
+	return random_state_table.goals
 end
 
-function st_goal_corners(g, from)
-	s = (from - g.center):Dot(g.ddir) >= 0 and 1 or -1
-	front = g.center + g.ddir * (s * g.depth / 2)
-	aimdrop = st_currentconfig.aimdrop or st_aimdrop
-	aiminset = st_currentconfig.aiminset or st_aiminset
-	top = Vector3.new(front.X, g.center.Y + g.height / 2 - 1 - st_cornerinset - aimdrop, front.Z)
-	w = g.width / 2 - 1 - st_cornerinset - aiminset
-	return {top + g.wdir * w, top - g.wdir * w}, front, g.ddir * -s
+function st.goal_corners(g, from)
+	local side = (from - g.center):Dot(g.ddir) >= 0 and 1 or -1
+	local front = g.center + g.ddir * (side * g.depth / 2)
+	local aim_drop = random_state_table.config.aim_drop or settings.aim_drop
+	local aim_inset = random_state_table.config.aim_inset or settings.aim_inset
+	local top = Vector3.new(front.X, g.center.Y + g.height / 2 - 1 - settings.corner_inset - aim_drop, front.Z)
+	local w = g.width / 2 - 1 - settings.corner_inset - aim_inset
+	return {top + g.wdir * w, top - g.wdir * w}, front, g.ddir * -side
 end
 
-function st_near_dist(pts, pos)
-	best = math.huge
-	for k = 1, #pts - 1 do
-		a = pts[k]
-		b = pts[k + 1]
-		v = b - a
-		l2 = v:Dot(v)
-		s = l2 > 1e-9 and math.clamp((pos - a):Dot(v) / l2, 0, 1) or 0
+function st.near_dist(points, pos)
+	local best = math.huge
+	for k = 1, #points - 1 do
+		local a, b = points[k], points[k + 1]
+		local v = b - a
+		local l2 = v:Dot(v)
+		local s = l2 > 1e-9 and math.clamp((pos - a):Dot(v) / l2, 0, 1) or 0
 		best = math.min(best, (a + v * s - pos).Magnitude)
 	end
 	return best
 end
 
-function st_build_wall_list()
-	list = {}
-	for _, v in ipairs(ignore) do table.insert(list, v) end
-	for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
+function st.wall_list()
+	local list = table.clone(random_state_table.ignore)
+	for _, p in ipairs(st.services.players:GetPlayers()) do
 		if p.Character then table.insert(list, p.Character) end
 	end
-	for _, g in ipairs(st_find_goals()) do
+	for _, g in ipairs(st.find_goals()) do
 		if g.inst then table.insert(list, g.inst) end
 	end
-	table.insert(list, ring_folder)
-	table.insert(list, folder)
+	table.insert(list, st.ring_folder)
+	table.insert(list, st.folder)
 	return list
 end
 
-function st_wall_clear(pts, pos, base_list)
-	list = {}
-	for i = 1, #base_list do list[i] = base_list[i] end
-	params = RaycastParams.new()
+function st.wall_clear(points, pos, base_list)
+	local list = table.clone(base_list)
+	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
 	params.FilterDescendantsInstances = list
-	origin = pts[1]
-	first = #pts
-	for k = 1, #pts do
-		if (pts[k] - origin).Magnitude >= st_wallstart then
+	local origin = points[1]
+	local first = #points
+	for k = 1, #points do
+		if (points[k] - origin).Magnitude >= settings.wall_start then
 			first = k
 			break
 		end
 	end
-	size = Vector3.new(st_wallsize, st_wallsize, 0.2)
-	step = math.max(1, st_wallstep)
-	k = first
-	a = pts[first]
-	while k < #pts do
-		nk = math.min(k + step, #pts)
-		b = pts[nk]
-		dir = b - a
+	local size = Vector3.new(settings.wall_size, settings.wall_size, 0.2)
+	local step = math.max(1, settings.wall_step)
+	local k = first
+	local a = points[first]
+	while k < #points do
+		local next_k = math.min(k + step, #points)
+		local b = points[next_k]
+		local dir = b - a
 		if dir.Magnitude > 0.05 then
-			cf = CFrame.lookAt(a, b)
+			local cf = CFrame.lookAt(a, b)
 			for _ = 1, 6 do
-				hit = workspace:Blockcast(cf, size, dir, params)
+				local hit = workspace:Blockcast(cf, size, dir, params)
 				if not hit then break end
-				if (hit.Position - pos).Magnitude <= st_wallend then return true end
+				if (hit.Position - pos).Magnitude <= settings.wall_end then return true end
 				if hit.Instance.Parent == workspace.Terrain or hit.Normal.Y > 0.7 then
 					table.insert(list, hit.Instance)
 					params.FilterDescendantsInstances = list
@@ -5611,202 +5635,178 @@ function st_wall_clear(pts, pos, base_list)
 			end
 		end
 		a = b
-		k = nk
+		k = next_k
 	end
 	return true
 end
 
-lock_cache = nil
-lock_cache_time = 0
-lock_throttle = 0.07
-last_origin = Vector3.zero
-last_look = Vector3.zero
-
-function st_find_lock(origin, look)
-	style = st_find_style()
-	if st_autotop_blacklist[style] then return nil end
-	if not st_shotsbystyle[style] then return nil end
-	now = os.clock()
-	look_flat = Vector3.new(look.X, 0, look.Z)
-	moved = (origin - last_origin).Magnitude > 1.2
-	turned = look_flat.Magnitude > 0.01 and last_look.Magnitude > 0.01 and look_flat.Unit:Dot(last_look.Unit) < 0.985
-	if lock_cache and (now - lock_cache_time) < lock_throttle and not moved and not turned then
-		return lock_cache
+function st.solve(ctx, pos)
+	local set = st.sets.base
+	local dc = Vector3.new(pos.X - ctx.origin.X, 0, pos.Z - ctx.origin.Z).Magnitude
+	local h = pos.Y - ctx.origin.Y
+	local best
+	local function try(pitch, q)
+		local err, k, s = st.plane_hit(q, dc, h)
+		if not best or err < best.err then
+			best = {err = err, p = pitch, k = k, s = s, q = q}
+		end
 	end
-	if #anchors == 0 or not path_count then return nil end
+	for i = 0, ctx.steps do
+		try(ctx.paths[i].p, ctx.paths[i].q)
+	end
+	local center = best.p
+	for i = -6, 6 do
+		local pitch = math.clamp(center + i * 0.15, ctx.pmin, ctx.pmax)
+		try(pitch, st.path_q(set, pitch, set.count))
+	end
+	return best
+end
+
+function st.evaluate(ctx, pos, sol, into)
+	if not sol or sol.err > settings.lock_tol then return end
+	if settings.require_facing and st.near_dist(ctx.cur_points, pos) > settings.snap_dist then return end
+	local qs = sol.q[sol.k]:Lerp(sol.q[sol.k + 1], sol.s)
+	local dx, dz = pos.X - ctx.origin.X, pos.Z - ctx.origin.Z
+	local fx = dx * qs.Z + dz * qs.X
+	local fz = dz * qs.Z - dx * qs.X
+	local magnitude = math.sqrt(fx * fx + fz * fz)
+	if magnitude < 1e-6 then return end
+	fx /= magnitude
+	fz /= magnitude
+	local f = Vector3.new(fx, 0, fz)
+	local r = Vector3.new(-fz, 0, fx)
+	local seg = sol.q[sol.k + 1] - sol.q[sol.k]
+	local heading = f * seg.Z + r * seg.X
+	local entry = heading.Magnitude > 1e-6 and heading.Unit:Dot(into) or 0
+	if entry < math.cos(math.rad(random_state_table.config.max_entry)) then return end
+	local points = {}
+	for j = 1, sol.k do
+		points[j] = st.to_world(ctx.origin, f, sol.q[j])
+	end
+	points[sol.k + 1] = pos
+	local length = 0
+	for j = 2, #points do
+		length += (points[j] - points[j - 1]).Magnitude
+	end
+	if settings.require_reach and length > st.sets.base.length then return end
+	if not st.wall_clear(points, pos, ctx.wall_list) then return end
+	local rad = math.rad(sol.p)
+	return {dir = Vector3.new(fx * math.cos(rad), math.sin(rad), fz * math.cos(rad)), k = sol.k, s = sol.s, pos = pos}
+end
+
+function st.find_lock(origin, look)
+	local set = st.sets.base
+	local style = st.find_style()
+	if st.autotop_blacklist[style] or not st.shots[style] then return nil end
+	local now = os.clock()
+	local look_flat = Vector3.new(look.X, 0, look.Z)
+	local moved = (origin - random_state_table.last_origin).Magnitude > 1.2
+	local turned = look_flat.Magnitude > 0.01 and random_state_table.last_look.Magnitude > 0.01 and look_flat.Unit:Dot(random_state_table.last_look.Unit) < 0.985
+	if random_state_table.lock_cache and (now - random_state_table.lock_cache_time) < settings.lock_throttle and not moved and not turned then
+		return random_state_table.lock_cache
+	end
+	if #set.anchors == 0 or not set.count then return nil end
 	if look_flat.Magnitude < 1e-3 then
-		if st_requirefacing then return nil end
+		if settings.require_facing then return nil end
 		look_flat = Vector3.new(0, 0, 1)
 	end
 	look_flat = look_flat.Unit
-	target_goal = st_target_goal()
-	if not target_goal then return nil end
-	corners = {}
-	mind = st_currentconfig.mindist
-	maxd = st_currentconfig.maxdist
-	for _, g in ipairs(st_find_goals()) do
-		if g.inst ~= target_goal and not g.inst:IsDescendantOf(target_goal) then continue end
-		pts, front, into = st_goal_corners(g, origin)
-		to = Vector3.new(front.X - origin.X, 0, front.Z - origin.Z)
-		dist = to.Magnitude
-		if dist > 1 and dist >= mind and dist <= maxd and (not st_requirefacing or to.Unit:Dot(look_flat) > 0.2) then
-			mid = (pts[1] + pts[2]) / 2
-			half = (pts[1] - pts[2]).Magnitude / 2
-			for _, c in ipairs(pts) do
-				inward = Vector3.new(mid.X - c.X, 0, mid.Z - c.Z)
+	local target = st.target_goal()
+	if not target then return nil end
+	local corners = {}
+	for _, g in ipairs(st.find_goals()) do
+		if g.inst ~= target and not g.inst:IsDescendantOf(target) then continue end
+		local points, front, into = st.goal_corners(g, origin)
+		local to = Vector3.new(front.X - origin.X, 0, front.Z - origin.Z)
+		local dist = to.Magnitude
+		if dist > 1 and dist >= random_state_table.config.min_dist and dist <= random_state_table.config.max_dist and (not settings.require_facing or to.Unit:Dot(look_flat) > 0.2) then
+			local mid = (points[1] + points[2]) / 2
+			local half = (points[1] - points[2]).Magnitude / 2
+			for _, c in ipairs(points) do
+				local inward = Vector3.new(mid.X - c.X, 0, mid.Z - c.Z)
 				table.insert(corners, {
 					pos = c,
 					inward = inward.Magnitude > 1e-6 and inward.Unit or Vector3.zero,
-					maxslide = math.min(half, 10),
+					max_slide = math.min(half, 10),
 					into = into,
 				})
 			end
 		end
 	end
 	if #corners == 0 then
-		lock_cache = nil
+		random_state_table.lock_cache = nil
 		return nil
 	end
-	wall_list = st_build_wall_list()
-	pmin = anchors[1].pitch
-	pmax = anchors[#anchors].pitch
-	n = path_count
-	steps = math.max(1, math.ceil((pmax - pmin) * 0.55))
-	paths = {}
-	for i = 0, steps do
-		p = pmin + (pmax - pmin) * i / steps
-		paths[i] = {p = p, q = st_path_q(p, n)}
+	local ctx = {origin = origin, wall_list = st.wall_list(), paths = {}, cur_points = {}}
+	ctx.pmin = set.anchors[1].pitch
+	ctx.pmax = set.anchors[#set.anchors].pitch
+	ctx.steps = math.max(1, math.ceil((ctx.pmax - ctx.pmin) * 0.55))
+	for i = 0, ctx.steps do
+		local p = ctx.pmin + (ctx.pmax - ctx.pmin) * i / ctx.steps
+		ctx.paths[i] = {p = p, q = st.path_q(set, p, set.count)}
 	end
-	cur_r = Vector3.new(-look_flat.Z, 0, look_flat.X)
-	cur_pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), pmin, pmax)
-	cur_q = st_path_q(cur_pitch, n)
-	cur_pts = {}
-	for k = 1, #cur_q do
-		cur_pts[k] = origin + cur_r * cur_q[k].X + Vector3.new(0, cur_q[k].Y, 0) + look_flat * cur_q[k].Z
+	local cur_pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), ctx.pmin, ctx.pmax)
+	for k, offset in ipairs(st.path_q(set, cur_pitch, set.count)) do
+		ctx.cur_points[k] = st.to_world(origin, look_flat, offset)
 	end
-	function solve(pos)
-		sv_dc = Vector3.new(pos.X - origin.X, 0, pos.Z - origin.Z).Magnitude
-		sv_h = pos.Y - origin.Y
-		sv_best = nil
-		for i = 0, steps do
-			sv_e, sv_k, sv_s = st_plane_hit(paths[i].q, sv_dc, sv_h)
-			if not sv_best or sv_e < sv_best.err then
-				sv_best = {err = sv_e, p = paths[i].p, k = sv_k, s = sv_s, q = paths[i].q}
-			end
-		end
-		if not sv_best then return nil end
-		sv_c = sv_best.p
-		for i = -6, 6 do
-			sv_p = math.clamp(sv_c + i * 0.15, pmin, pmax)
-			sv_q = st_path_q(sv_p, n)
-			sv_e, sv_k, sv_s = st_plane_hit(sv_q, sv_dc, sv_h)
-			if sv_e < sv_best.err then
-				sv_best = {err = sv_e, p = sv_p, k = sv_k, s = sv_s, q = sv_q}
-			end
-		end
-		return sv_best
-	end
-	function evaluate(pos, sol, into)
-		if not sol or sol.err > st_locktol then return end
-		if st_requirefacing and st_near_dist(cur_pts, pos) > st_snapdist then return end
-		ev_qs = sol.q[sol.k]:Lerp(sol.q[sol.k + 1], sol.s)
-		ev_dx = pos.X - origin.X
-		ev_dz = pos.Z - origin.Z
-		ev_fx = ev_dx * ev_qs.Z + ev_dz * ev_qs.X
-		ev_fz = ev_dz * ev_qs.Z - ev_dx * ev_qs.X
-		ev_m = math.sqrt(ev_fx * ev_fx + ev_fz * ev_fz)
-		if ev_m < 1e-6 then return end
-		ev_fx = ev_fx / ev_m
-		ev_fz = ev_fz / ev_m
-		ev_f = Vector3.new(ev_fx, 0, ev_fz)
-		ev_r = Vector3.new(-ev_fz, 0, ev_fx)
-		ev_seg = sol.q[sol.k + 1] - sol.q[sol.k]
-		ev_hdir = ev_f * ev_seg.Z + ev_r * ev_seg.X
-		ev_entry = ev_hdir.Magnitude > 1e-6 and ev_hdir.Unit:Dot(into) or 0
-		if ev_entry < math.cos(math.rad(st_currentconfig.maxentry)) then return end
-		ev_pts = {}
-		ev_len = 0
-		for j = 1, sol.k do
-			ev_pts[j] = origin + ev_r * sol.q[j].X + Vector3.new(0, sol.q[j].Y, 0) + ev_f * sol.q[j].Z
-		end
-		ev_pts[sol.k + 1] = pos
-		for j = 2, #ev_pts do
-			ev_len = ev_len + (ev_pts[j] - ev_pts[j - 1]).Magnitude
-		end
-		if st_requirereach and ev_len > st_currentlinelength then return end
-		if not st_wall_clear(ev_pts, pos, wall_list) then return end
-		ev_rad = math.rad(sol.p)
-		return {dir = Vector3.new(ev_fx * math.cos(ev_rad), math.sin(ev_rad), ev_fz * math.cos(ev_rad)), k = sol.k, s = sol.s, pos = pos}
-	end
-	lk_best = nil
+	local best
 	for _, c in ipairs(corners) do
-		slide = 0
-		while slide <= c.maxslide do
-			pos = c.pos + c.inward * slide
-			res = evaluate(pos, solve(pos), c.into)
-			if res then
-				res.slide = slide
-				res.near = st_near_dist(cur_pts, pos)
-				if not lk_best or res.slide < lk_best.slide - 1e-6 or (math.abs(res.slide - lk_best.slide) < 1e-6 and res.near < lk_best.near) then
-					lk_best = res
+		local slide = 0
+		while slide <= c.max_slide do
+			local pos = c.pos + c.inward * slide
+			local result = st.evaluate(ctx, pos, st.solve(ctx, pos), c.into)
+			if result then
+				result.slide = slide
+				result.near = st.near_dist(ctx.cur_points, pos)
+				if not best or result.slide < best.slide - 1e-6 or (math.abs(result.slide - best.slide) < 1e-6 and result.near < best.near) then
+					best = result
 				end
 				break
 			end
-			slide = slide + 1.8
+			slide += 1.8
 		end
 	end
-	lock_cache = lk_best
-	lock_cache_time = now
-	last_origin = origin
-	last_look = look_flat
-	return lk_best
+	random_state_table.lock_cache = best
+	random_state_table.lock_cache_time = now
+	random_state_table.last_origin = origin
+	random_state_table.last_look = look_flat
+	return best
 end
 
-ring_folder = Instance.new("Folder")
-ring_folder.Name = "TrajectoryRings"
-ring_key = nil
-
-function st_clear_rings()
-	if ring_key then
-		ring_folder:ClearAllChildren()
-		ring_key = nil
+function st.clear_rings()
+	if random_state_table.ring_key then
+		st.ring_folder:ClearAllChildren()
+		random_state_table.ring_key = nil
 	end
 end
 
-function st_make_ring(center, radius, color)
-	count = math.clamp(math.ceil(radius / 3.5), 20, 96)
-	prev = nil
+function st.make_ring(center, radius)
+	local count = math.clamp(math.ceil(radius / 3.5), 20, 96)
+	local prev
 	for i = 0, count do
-		a = i / count * math.pi * 2
-		pt = center + Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius)
+		local a = i / count * math.pi * 2
+		local point = center + Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius)
 		if prev then
-			seg = Instance.new("Part")
-			seg.Anchored = true
-			seg.CanCollide = false
-			seg.CanQuery = false
-			seg.CanTouch = false
-			seg.CastShadow = false
+			local seg = st.make_part(st.ring_folder, settings.ring_color)
 			seg.Material = Enum.Material.SmoothPlastic
-			seg.Color = color
-			seg.Transparency = st_ringtransparency
-			seg.Size = Vector3.new(st_ringthickness, st_ringthickness, (pt - prev).Magnitude + 0.15)
-			seg.CFrame = CFrame.lookAt(prev:Lerp(pt, 0.5), pt)
-			seg.Parent = ring_folder
+			seg.Transparency = settings.ring_transparency
+			seg.Size = Vector3.new(settings.ring_thickness, settings.ring_thickness, (point - prev).Magnitude + 0.15)
+			seg.CFrame = CFrame.lookAt(prev:Lerp(point, 0.5), point)
 		end
-		prev = pt
+		prev = point
 	end
 end
 
-function st_update_rings(origin)
-	style = st_find_style()
-	if not st_shotsbystyle[style] or st_autotop_blacklist[style] then
-		st_clear_rings()
+function st.update_rings(origin)
+	local style = st.find_style()
+	if not st.shots[style] or st.autotop_blacklist[style] then
+		st.clear_rings()
 		return
 	end
-	target = st_target_goal()
-	goal = nil
+	local target = st.target_goal()
+	local goal
 	if target then
-		for _, g in ipairs(st_find_goals()) do
+		for _, g in ipairs(st.find_goals()) do
 			if g.inst == target or g.inst:IsDescendantOf(target) then
 				goal = g
 				break
@@ -5814,198 +5814,243 @@ function st_update_rings(origin)
 		end
 	end
 	if not goal then
-		st_clear_rings()
+		st.clear_rings()
 		return
 	end
-	_, front = st_goal_corners(goal, origin)
-	cfg = st_styleconfig[style] or st_defaultconfig
-	ex = {ring_folder, folder, goal.inst}
-	for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
-		if p.Character then table.insert(ex, p.Character) end
+	local _, front = st.goal_corners(goal, origin)
+	local cfg = st.style_config[style] or st.default_config
+	local exclude = {st.ring_folder, st.folder, goal.inst}
+	for _, p in ipairs(st.services.players:GetPlayers()) do
+		if p.Character then table.insert(exclude, p.Character) end
 	end
-	params = RaycastParams.new()
+	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.RespectCanCollide = true
-	params.FilterDescendantsInstances = ex
-	hit = workspace:Raycast(Vector3.new(front.X, goal.center.Y + 5, front.Z), Vector3.new(0, -200, 0), params)
-	ground = hit and hit.Position.Y or (goal.center.Y - goal.height / 2)
-	center = Vector3.new(front.X, ground + st_ringheight, front.Z)
-	key = string.format("%d,%d,%d,%d,%d", math.floor(center.X + 0.5), math.floor(center.Z + 0.5), math.floor(center.Y * 10), cfg.mindist, cfg.maxdist)
-	if key ~= ring_key then
-		st_clear_rings()
-		ring_key = key
-		mind = cfg.mindist
-		maxd = cfg.maxdist
-		if mind > 0 then
-			st_make_ring(center, mind, st_ringcolor)
+	params.FilterDescendantsInstances = exclude
+	local hit = workspace:Raycast(Vector3.new(front.X, goal.center.Y + 5, front.Z), Vector3.new(0, -200, 0), params)
+	local ground = hit and hit.Position.Y or (goal.center.Y - goal.height / 2)
+	local center = Vector3.new(front.X, ground + settings.ring_height, front.Z)
+	local key = string.format("%d,%d,%d,%d,%d", math.floor(center.X + 0.5), math.floor(center.Z + 0.5), math.floor(center.Y * 10), cfg.min_dist, cfg.max_dist)
+	if key ~= random_state_table.ring_key then
+		st.clear_rings()
+		random_state_table.ring_key = key
+		if cfg.min_dist > 0 then
+			st.make_ring(center, cfg.min_dist)
 		end
-		st_make_ring(center, maxd, st_ringcolor)
+		st.make_ring(center, cfg.max_dist)
 	end
-	if ring_folder.Parent ~= workspace then
-		ring_folder.Parent = workspace
+	st.ring_folder.Parent = workspace
+end
+
+st.ray_params = RaycastParams.new()
+st.ray_params.FilterType = Enum.RaycastFilterType.Exclude
+st.ray_params.RespectCanCollide = true
+
+function st.cast(a, b)
+	for _ = 1, 5 do
+		local hit = workspace:Raycast(a, b - a, st.ray_params)
+		if not hit or hit.Instance.Parent ~= workspace.Terrain then return hit end
+		table.insert(random_state_table.ignore, hit.Instance)
+		st.ray_params.FilterDescendantsInstances = random_state_table.ignore
 	end
 end
 
-ring_last = 0
-ring_conn = run_service.Heartbeat:Connect(function()
-	if os.clock() - ring_last < 0.3 then return end
-	ring_last = os.clock()
-	if not (st_autotop and st_autotop_held and st_showrings) then
-		st_clear_rings()
-		return
+function st.draw(set, root, look, lock, hidden)
+	local f = Vector3.new(look.X, 0, look.Z)
+	if f.Magnitude < 1e-3 then return end
+	f = f.Unit
+	local pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), set.anchors[1].pitch, set.anchors[#set.anchors].pitch)
+	local points = {}
+	for k, offset in ipairs(st.path_q(set, pitch, #set.live.segments + 1)) do
+		points[k] = st.to_world(root.Position, f, offset)
 	end
-	char = player.Character
-	root = char and char:FindFirstChild("HumanoidRootPart")
-	if root then st_update_rings(root.Position) end
-end)
+	if lock then
+		points[lock.k + 1] = points[lock.k]:Lerp(points[lock.k + 1], lock.s)
+		for j = #points, lock.k + 2, -1 do
+			points[j] = nil
+		end
+	end
+	local travelled = 0
+	for k = 2, #points do
+		local step = points[k] - points[k - 1]
+		if travelled + step.Magnitude > set.length then
+			points[k] = points[k - 1] + step.Unit * (set.length - travelled)
+			for j = #points, k + 1, -1 do
+				points[j] = nil
+			end
+			break
+		end
+		travelled += step.Magnitude
+	end
+	for k = 2, #points do
+		local hit = st.cast(points[k - 1], points[k])
+		if hit then
+			for j = #points, k + 1, -1 do
+				points[j] = nil
+			end
+			points[k] = hit.Position
+			break
+		end
+	end
+	st.layout(set.live, points, hidden)
+end
 
-function st_render()
-	st_slow_tick()
-	cam = workspace.CurrentCamera
-	root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if not enabled or not live or not cam or not root then
-		was_locked = false
+function st.render()
+	st.slow_tick()
+	local base, flow = st.sets.base, st.sets.flow
+	local cam = workspace.CurrentCamera
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local base_ready = base.enabled and base.live
+	local flow_ready = flow.enabled and flow.live
+	if not cam or not root or not (base_ready or flow_ready) then
+		random_state_table.was_locked = false
 		return
 	end
-	ignore = {
-		folder,
-		ring_folder,
-		player.Character,
-	}
-	if workspace:FindFirstChild("map") and workspace.map:FindFirstChild("gkbarriar") then
-		if workspace.map.gkbarriar:FindFirstChild("Abarriar") then table.insert(ignore, workspace.map.gkbarriar.Abarriar) end
-		if workspace.map.gkbarriar:FindFirstChild("Bbarriar") then table.insert(ignore, workspace.map.gkbarriar.Bbarriar) end
+	random_state_table.ignore = {st.folder, st.ring_folder, player.Character}
+	local map = workspace:FindFirstChild("map")
+	local barriers = map and map:FindFirstChild("gkbarriar")
+	if barriers then
+		for _, name in ipairs({"Abarriar", "Bbarriar"}) do
+			local barrier = barriers:FindFirstChild(name)
+			if barrier then table.insert(random_state_table.ignore, barrier) end
+		end
 	end
-	ray_params.FilterDescendantsInstances = ignore
-	look = cam.CFrame.LookVector
-	lock = nil
-	if fire_hold and fire_hold.root.Parent and os.clock() < fire_hold.stop_at then
-		lock = fire_hold.lock
-		if st_freeze then st_hold_freeze(fire_hold) end
-	else
-		if fire_hold then st_hold_end() end
-		lock = st_autotop and st_autotop_held and st_find_lock(root.Position, look)
+	st.ray_params.FilterDescendantsInstances = random_state_table.ignore
+	local look = cam.CFrame.LookVector
+	local lock
+	if base_ready then
+		local hold = random_state_table.fire_hold
+		if hold and hold.root.Parent and os.clock() < hold.stop_at then
+			lock = hold.lock
+			if settings.freeze then st.hold_freeze(hold) end
+		else
+			if hold then st.hold_end() end
+			lock = random_state_table.autotop and random_state_table.autotop_held and st.find_lock(root.Position, look) or nil
+		end
 	end
-	rising = lock and not was_locked
-	if rising then st_slow_begin() end
-	was_locked = lock and true or false
+	local rising = lock and not random_state_table.was_locked
+	if rising then st.slow_begin() end
+	random_state_table.was_locked = lock and true or false
 	if lock then
 		look = lock.dir
 		cam.CFrame = CFrame.lookAt(cam.CFrame.Position, cam.CFrame.Position + look)
-		if rising and st_autofire and st_fire_skill() then
-			st_hold_begin(lock, root)
+		if rising and settings.auto_fire and st.fire_skill() then
+			st.hold_begin(lock, root)
 		end
 	end
-	f = Vector3.new(look.X, 0, look.Z)
-	if f.Magnitude < 1e-3 then return end
-	f = f.Unit
-	r = Vector3.new(-f.Z, 0, f.X)
-	pitch = math.clamp(math.deg(math.asin(math.clamp(look.Y, -1, 1))), anchors[1].pitch, anchors[#anchors].pitch)
-	q = st_path_q(pitch, #live.segments + 1)
-	pts = {}
-	for k = 1, #q do
-		pts[k] = root.Position + r * q[k].X + Vector3.new(0, q[k].Y, 0) + f * q[k].Z
+	if base_ready then
+		local hidden = random_state_table.autotop and random_state_table.autotop_held and not st.autotop_blacklist[st.find_style()]
+		st.draw(base, root, look, lock, hidden)
 	end
-	if lock then
-		pts[lock.k + 1] = pts[lock.k]:Lerp(pts[lock.k + 1], lock.s)
-		for j = #pts, lock.k + 2, -1 do
-			pts[j] = nil
-		end
+	if flow_ready then
+		st.draw(flow, root, look)
 	end
-	travelled = 0
-	for k = 2, #pts do
-		step = pts[k] - pts[k - 1]
-		if travelled + step.Magnitude > st_currentlinelength then
-			pts[k] = pts[k - 1] + step.Unit * (st_currentlinelength - travelled)
-			for j = #pts, k + 1, -1 do
-				pts[j] = nil
-			end
-			break
-		end
-		travelled = travelled + step.Magnitude
-	end
-	for k = 2, #pts do
-		hit = st_cast(pts[k - 1], pts[k])
-		if hit then
-			for j = #pts, k + 1, -1 do
-				pts[j] = nil
-			end
-			pts[k] = hit.Position
-			break
-		end
-	end
-	st_layout(live, pts)
 end
 
-run_service:BindToRenderStep("shot_predictor", Enum.RenderPriority.Camera.Value + 1, st_render)
-render_conn = {Disconnect = function() run_service:UnbindFromRenderStep("shot_predictor") end}
-
-connections = {}
-
-function watch(holder)
-	table.insert(connections, holder.AttributeChanged:Connect(function(name)
-		if enabled and name:lower() == "style" then
-			cached_style_time = 0
-			st_rebuild()
-		end
-	end))
-end
-
-watch(player)
-if player.Character then watch(player.Character) end
-table.insert(connections, player.CharacterAdded:Connect(function(char)
-	watch(char)
-	cached_style_time = 0
-	if enabled then st_rebuild() end
-end))
-
-_G.clear_trajectory_lines = function()
-	st_hold_end()
-	st_autotop_held = false
-	render_conn:Disconnect()
-	ring_conn:Disconnect()
-	if st_input_began_conn then st_input_began_conn:Disconnect() end
-	if st_input_ended_conn then st_input_ended_conn:Disconnect() end
-	ring_folder:Destroy()
-	st_slow_stop(false)
-	for _, c in ipairs(connections) do c:Disconnect() end
-	folder:Destroy()
-end
-
-shotfeats:Toggle("Shot Predictor", "Shows Predicted (NOT EXACT) Trajectory Of Style's Base Curve Shot.", function(state)
-	enabled = state
+function st.set_enabled(set, enabled)
+	set.enabled = enabled
 	if enabled then
-		st_rebuild()
-		folder.Parent = workspace
+		st.rebuild(set)
+		set.folder.Parent = st.folder
 	else
-		folder.Parent = nil
-		st_clear_rings()
+		set.folder.Parent = nil
 	end
-	starter_gui:SetCore("SendNotification", {Title = "Shot Predictor", Text = enabled and "Enabled." or "Disabled.", Duration = 3})
+end
+
+function st.release()
+	random_state_table.autotop_held = false
+	st.hold_end()
+	st.slow_stop(false)
+	st.clear_rings()
+	random_state_table.lock_cache = nil
+end
+
+st.connections = {}
+
+function st.connect(signal, callback)
+	table.insert(st.connections, signal:Connect(callback))
+end
+
+st.connect(st.services.input.InputBegan, function(input, processed)
+	if not processed and st.bind_matches(input) then
+		random_state_table.autotop_held = true
+	end
 end)
 
-shotfeats:Toggle("Auto Top Bins", "Req. Shot Predictor On. Hold Bind While Within Rings To Lock Onto Top Bins.", function(state)
-	st_autotop = state
-	if not state then
-		st_autotop_held = false
-		st_hold_end()
-		st_slow_stop(false)
-		st_clear_rings()
-		lock_cache = nil
+st.connect(st.services.input.InputEnded, function(input)
+	if st.bind_matches(input) then
+		st.release()
 	end
-	goals_time = 0
-	n = #st_find_goals()
-	msg = not state and "Disabled." or n == 0 and "No Goal Found. Disable The Feature, Pick A Team, & Re-Enable." or "Enabled. Hold M2 (Or Your Bind) To Use."
-	starter_gui:SetCore("SendNotification", {Title = "Auto Top Bins", Text = msg, Duration = 3})
 end)
 
-if shotfeats.Textbox or shotfeats.Input or shotfeats.Box then
-	local box_fn = shotfeats.Textbox or shotfeats.Input or shotfeats.Box
-	box_fn(shotfeats, "Auto Top Bins Bind", "Enter Key (Example: E, M1, Mouse2). Default Is M2. Blank Resets To M2.", function(text)
-		st_set_autotop_bind(text)
+st.connect(st.services.run.Heartbeat, function()
+	if os.clock() - (random_state_table.ring_last or 0) < 0.3 then return end
+	random_state_table.ring_last = os.clock()
+	if not (random_state_table.autotop and random_state_table.autotop_held and settings.show_rings) then
+		st.clear_rings()
+		return
+	end
+	local char = player.Character
+	local root = char and char:FindFirstChild("HumanoidRootPart")
+	if root then st.update_rings(root.Position) end
+end)
+
+function st.rebuild_enabled()
+	random_state_table.cached_style_time = 0
+	for _, set in pairs(st.sets) do
+		if set.enabled then st.rebuild(set) end
+	end
+end
+
+function st.watch(holder)
+	st.connect(holder.AttributeChanged, function(name)
+		if name:lower() == "style" then
+			st.rebuild_enabled()
+		end
 	end)
-else
-	_G.st_set_autotop_bind = st_set_autotop_bind
+end
+
+st.watch(player)
+if player.Character then st.watch(player.Character) end
+st.connect(player.CharacterAdded, function(char)
+	st.watch(char)
+	st.rebuild_enabled()
+end)
+
+st.services.run:BindToRenderStep("shot_predictor", Enum.RenderPriority.Camera.Value + 1, st.render)
+
+function st.cleanup()
+	st.release()
+	st.services.run:UnbindFromRenderStep("shot_predictor")
+	for _, c in ipairs(st.connections) do c:Disconnect() end
+	for _, set in pairs(st.sets) do set.folder:Destroy() end
+	st.ring_folder:Destroy()
+	st.folder:Destroy()
+end
+
+shotfeats:Toggle("Shot Predictor", "Shows Predicted (NOT EXACT) Trajectory Of Style's Base Curve Shot.", function(enabled)
+	st.set_enabled(st.sets.base, enabled)
+	if not enabled then st.release() end
+	st.notify("Shot Predictor", enabled and "Enabled." or "Disabled.")
+end)
+
+shotfeats:Toggle("Show Flow Shot Lines", "Shows Shot Prediction On Flow Required Shots.", function(enabled)
+	st.set_enabled(st.sets.flow, enabled)
+	st.notify("Flow Shot Lines", enabled and "Enabled." or "Disabled.")
+end)
+
+shotfeats:Toggle("Auto Top Bins", "Req. Shot Predictor On. Hold Bind While Within Rings To Lock Onto Top Bins.", function(enabled)
+	random_state_table.autotop = enabled
+	if not enabled then st.release() end
+	random_state_table.goals_time = 0
+	local count = #st.find_goals()
+	local msg = not enabled and "Disabled." or count == 0 and "No Goal Found. Disable The Feature, Pick A Team, & Re-Enable." or "Enabled. Hold M2 (Or Your Bind) To Use."
+	st.notify("Auto Top Bins", msg)
+end)
+
+local box_fn = shotfeats.Textbox or shotfeats.Input or shotfeats.Box
+if box_fn then
+	box_fn(shotfeats, "Auto Top Bins Bind", "Enter Key (Example: E, M1, Mouse2). Default Is M2. Blank Resets To M2.", st.set_bind)
 end
 
 local shotpredictiononenemiesthathasaverylongname = maintab2:Folder("Enemy Shot Prediction.", Color3.fromRGB(169, 5, 255), true)
@@ -6632,92 +6677,79 @@ othersil:Button("Auto QuickTimeEvent (Mobile Version)", "Automatically Does Quic
 loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/mobile%20autoqte%20thingy"))()
 end)
 
-local teamHighlightActive = false
-local highlightFolder = nil
+local highlight_folder = nil
+local run_service = game:GetService("RunService")
+local players = game:GetService("Players")
 
-local function notiy(text)
-    game:GetService("StarterGui"):SetCore("SendNotification", {
-        Title = "Team Highlighting",
-        Text = text,
-        Duration = 2
-    })
+local function notify(text)
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "Team Highlighting",
+            Text = text,
+            Duration = 2
+        })
+    end)
 end
 
-local function cleanHighlights()
-    if highlightFolder then
-        highlightFolder:Destroy()
-        highlightFolder = nil
+local function clean_highlights()
+    if getgenv().highlight_conn then
+        getgenv().highlight_conn:Disconnect()
+        getgenv().highlight_conn = nil
+    end
+    if highlight_folder then
+        highlight_folder:Destroy()
+        highlight_folder = nil
     end
 end
 
-local function applyHighlights()
-    cleanHighlights()
-    if not teamHighlightActive then return end
+local function set_color(highlight, color)
+    highlight.FillColor = color
+    highlight.OutlineColor = color
+    highlight.FillTransparency = 0.65
+    highlight.OutlineTransparency = 0.2
+end
 
-    highlightFolder = Instance.new("Folder")
-    highlightFolder.Name = "ActiveTeamHighlights"
-    highlightFolder.Parent = game:GetService("CoreGui")
+local function update_highlights()
+    local local_player = players.LocalPlayer
 
-    local localPlayer = game:GetService("Players").LocalPlayer
-    if not localPlayer then return end
-
-    for _, p in pairs(game:GetService("Players"):GetPlayers()) do
-        if p ~= localPlayer and p.Character then
-            local color = (p.Team == localPlayer.Team) and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 50, 50)
-            
-            local hl = Instance.new("Highlight")
-            hl.Name = p.Name .. "_Highlight"
-            hl.FillColor = color
-            hl.FillTransparency = 0.65
-            hl.OutlineColor = color
-            hl.OutlineTransparency = 0.2
-            hl.Adornee = p.Character
-            hl.Parent = highlightFolder
+    for _, highlight in ipairs(highlight_folder:GetChildren()) do
+        if not players:FindFirstChild(highlight.Name) then
+            highlight:Destroy()
         end
     end
-end
 
-othersil:Toggle("Team Highlighting", "Highlights Your Teammates / Enemies Accordingly.", function()
-    teamHighlightActive = not teamHighlightActive
-    notiy(teamHighlightActive and "Enabled." or "Disabled.")
-    
-    if teamHighlightActive then
-        applyHighlights()
-        
-        getgenv().HighlightConn1 = game:GetService("Players").PlayerAdded:Connect(function(p)
-            p.CharacterAdded:Connect(function()
-                task.wait(0.5)
-                applyHighlights()
-            end)
-            p:GetPropertyChangedSignal("Team"):Connect(applyHighlights)
-        end)
-        
-        for _, p in pairs(game:GetService("Players"):GetPlayers()) do
-            if p ~= game:GetService("Players").LocalPlayer then
-                p.CharacterAdded:Connect(function()
-                    task.wait(0.5)
-                    applyHighlights()
-                end)
-                p:GetPropertyChangedSignal("Team"):Connect(applyHighlights)
-            else
-                p:GetPropertyChangedSignal("Team"):Connect(applyHighlights)
+    for _, player in ipairs(players:GetPlayers()) do
+        if player ~= local_player and player.Character then
+            local color = player.Team == local_player.Team and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 50, 50)
+            local highlight = highlight_folder:FindFirstChild(player.Name)
+
+            if not highlight then
+                highlight = Instance.new("Highlight")
+                highlight.Name = player.Name
+                highlight.Parent = highlight_folder
             end
-        end
 
-        getgenv().HighlightConn2 = game:GetService("RunService").Heartbeat:Connect(function()
-            if not teamHighlightActive then return end
-            local localPlayer = game:GetService("Players").LocalPlayer
-            for _, p in pairs(game:GetService("Players"):GetPlayers()) do
-                if p ~= localPlayer and p.Character and not highlightFolder:FindFirstChild(p.Name .. "_Highlight") then
-                    applyHighlights()
-                    break
+            highlight.Adornee = player.Character
+            set_color(highlight, color)
+
+            for _, child in ipairs(player.Character:GetDescendants()) do
+                if child:IsA("Highlight") then
+                    set_color(child, color)
                 end
             end
-        end)
-    else
-        cleanHighlights()
-        if getgenv().HighlightConn1 then getgenv().HighlightConn1:Disconnect() end
-        if getgenv().HighlightConn2 then getgenv().HighlightConn2:Disconnect() end
+        end
+    end
+end
+
+othersil:Toggle("Team Highlighting", "Highlights Your Teammates / Enemies Accordingly.", function(enabled)
+    clean_highlights()
+    notify(enabled and "Enabled." or "Disabled.")
+
+    if enabled then
+        highlight_folder = Instance.new("Folder")
+        highlight_folder.Name = "ActiveTeamHighlights"
+        highlight_folder.Parent = game:GetService("CoreGui")
+        getgenv().highlight_conn = run_service.Heartbeat:Connect(update_highlights)
     end
 end)
 
@@ -7956,6 +7988,22 @@ misctab:Button("Spit", function()
     end)
 end)
 
+misctab:Label("Script Configuration.")
+
+config_input = ""
+
+misctab:Button("Save Config", "Saves Your Current Config Code To Your Clipboard.", function()
+	win.save_CFG()
+end)
+
+misctab:Textbox("Paste Config", "Paste In The Config You Want Loaded.", function(value)
+	config_input = value
+end)
+
+misctab:Button("Load Config", "Loads Pasted Config In Textbox Above. Rejoin To Use.", function()
+	win.load_CFG(config_input)
+end)
+
 exploittab:Label("Semi-Private Server: People MAY Still Join Depending On Updates.")
 
 exploittab:Button("Semi-Private Server Info", "This Comes With Instructions On How To Use The Feature Below.", function()
@@ -8264,6 +8312,10 @@ if getgenv().automatickickingpower == nil then
     getgenv().automatickickingpower = 22
 end
 
+if getgenv().savefarmstopat == nil then
+    getgenv().savefarmstopat = nil
+end
+
 exploittab:Textbox("Kick Power", "Sets The Power Of The Automatic Kicking (Default: 22)", function(text)
     local numeric_power = tonumber(text)
 
@@ -8279,10 +8331,34 @@ end)
 function stop_auto_kick_32850()
     getgenv().automatickickingenabled = false
     getgenv().automatickickingloopid = (getgenv().automatickickingloopid or 0) + 1
+    getgenv().savefarmtrackid = (getgenv().savefarmtrackid or 0) + 1
     if getgenv().automatickickingconnection then
         getgenv().automatickickingconnection:Disconnect()
         getgenv().automatickickingconnection = nil
     end
+end
+
+function stop_save_farm_target_89124()
+    if not getgenv().automatickickingenabled then return end
+    stop_auto_kick_32850()
+    notify_85613("Save Farm", "Target Reached! :3", 2)
+end
+
+function track_saves_loop_57391()
+    getgenv().savefarmtrackid = (getgenv().savefarmtrackid or 0) + 1
+    getgenv().savefarmcurrenttrackid = getgenv().savefarmtrackid
+    task.spawn(function()
+        while getgenv().automatickickingenabled and getgenv().savefarmtrackid == getgenv().savefarmcurrenttrackid do
+            task.wait(1)
+            if getgenv().savefarmstopat
+                and players_service_58214.LocalPlayer:FindFirstChild("leaderstats")
+                and players_service_58214.LocalPlayer.leaderstats:FindFirstChild("saves")
+                and players_service_58214.LocalPlayer.leaderstats.saves.Value >= getgenv().savefarmstopat then
+                stop_save_farm_target_89124()
+                return
+            end
+        end
+    end)
 end
 
 function start_auto_kick_61927(recover_first)
@@ -8344,6 +8420,8 @@ function start_auto_kick_61927(recover_first)
 
         NET:FireServer("base", {{"kick", power, false, vector.create(look.X, look.Y, look.Z)}})
     end)
+
+    track_saves_loop_57391()
 end
 
 exploittab:Button("Automatic Kicking", "Automatically Kicks The Ball Infront Of You.", function()
@@ -8353,6 +8431,16 @@ exploittab:Button("Automatic Kicking", "Automatically Kicks The Ball Infront Of 
     else
         start_auto_kick_61927(false)
         notify_85613("Automatic Kicking", "Enabled.", 1)
+    end
+end)
+
+exploittab:Textbox("Save Target", "Enter A Number Of Saves To Stop Farming At.", function(v)
+    if tonumber(v) then
+        getgenv().savefarmstopat = tonumber(v)
+        notify_85613("Save Target", "Save Target: " .. tonumber(v), 2)
+    else
+        getgenv().savefarmstopat = math.huge
+        notify_85613("Save Target", "Invalid Target, Farm Will Be Infinite.", 2)
     end
 end)
 
