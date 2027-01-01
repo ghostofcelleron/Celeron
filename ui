@@ -595,12 +595,11 @@ function Library:Create(config)
 		_CFG_DATA = decoded
 		_CFG_LOADING = false
 		_CFG_save()
-		local teleport_service = game:GetService("TeleportService")
-		if #Players:GetPlayers() <= 1 then
-			teleport_service:Teleport(game.PlaceId, LocalPlayer)
-		else
-			teleport_service:TeleportToPlaceInstance(game.PlaceId, game.JobId, LocalPlayer)
-		end
+		pcall(function()
+			game:GetService("StarterGui"):SetCore("SendNotification", {Title = "config loaded", Text = "rejoin after the game closes!", Duration = 3})
+		end)
+		task.wait(3)
+		game:Shutdown()
 		return true
 	end
 
