@@ -1,6 +1,6 @@
-local executor = identifyexecutor and string.lower(identifyexecutor()) or "" 
+executor123 = identifyexecutor and string.lower(identifyexecutor()) or "" 
 
-if string.find(executor, "xeno") or string.find(executor, "solara") or Solara or Xeno then 
+if string.find(executor123, "xeno") or string.find(executor123, "solara") or Solara or Xeno then 
     loadstring(game:HttpGet("https://raw.githubusercontent.com/ghostofcelleron/Celeron/refs/heads/main/Azure%20Latch%3A%20Solara%20Edition%20(OS)"))()
     return
 end
@@ -20,14 +20,14 @@ local win = ui:Create({
 	ToggledSideBar = true
 })
 
-local hometab = win:Tab("Home")
-local maintab = win:Tab("Blatant")
-local maintab2 = win:Tab("Silent")
-local funtab = win:Tab("Movesets")
-local teleporttab = win:Tab("Teleports")
-local exploittab = win:Tab("Exploits")
-local misctab = win:Tab("Others")
-local helptab = win:Tab("Info")
+hometab = win:Tab("Home")
+maintab = win:Tab("Blatant")
+maintab2 = win:Tab("Silent")
+funtab = win:Tab("Movesets")
+teleporttab = win:Tab("Teleports")
+exploittab = win:Tab("Exploits")
+misctab = win:Tab("Others")
+helptab = win:Tab("Info")
 
 hometab:Label("Script Made By Celeron! Check Info For Additional Credits.")
 hometab:Label("Join The Discord Server In Info For Updates / Suggestions.")
@@ -123,7 +123,7 @@ end
 
 helptab:Label("Script Configuration.")
 
-local config_input = ""
+config_input = ""
 
 helptab:Button("Save Config", "Saves Your Current Config Code To Your Clipboard.", function()
 	win.save_CFG()
@@ -140,7 +140,7 @@ end)
 notifsup = maintab2:Folder("Notification Suppression.", Color3.fromRGB(169, 5, 255), true)
 notifsup:Label("Notification Suppression: Useful When Streaming.")
 
-local suppressNotifs = false
+suppressNotifs = false
 notifsup:Toggle("Suppress Notifications", "Suppresses Notifications On Some Features, Made For Competitive Players.", function()
     suppressNotifs = not suppressNotifs
     local StarterGui = game:GetService("StarterGui")
@@ -151,7 +151,7 @@ notifsup:Toggle("Suppress Notifications", "Suppresses Notifications On Some Feat
     })
 end)
 
-local spawns = {}
+spawns = {}
 for _, obj in ipairs(workspace:GetDescendants()) do
 	if obj:IsA("SpawnLocation") then
 		table.insert(spawns, obj)
@@ -262,7 +262,7 @@ ballfolder:Toggle("Auto Goal", "Attempts To Steal The Ball And Score.", function
     end
 end)
 
-local alwaysBallState = {
+alwaysBallState = {
     enabled = false,
     conn = nil
 }
@@ -305,7 +305,7 @@ ballfolder:Toggle("Always Ball", "Attempts To Always Hold The Ball (zero gravity
     end
 end)
 
-local flowPartData = {
+flowPartData = {
     LocalPlayer = game:GetService("Players").LocalPlayer,
     ByteNetReliable = NET,
     flowPart = nil,
@@ -465,7 +465,7 @@ ballfolder:Button("Get Flow (Req. Ball)", "Click To Attempt Getting Flow. Click 
     end)
 end)
 
-local stealActive = false
+stealActive = false
 
 ballfolder:Button("Steal Ball", "Repeatedly Attempts To Get The Ball. Click Again To Cancel.", function()
     local hrp = flowPartData.LocalPlayer.Character and flowPartData.LocalPlayer.Character.HumanoidRootPart
@@ -1108,7 +1108,7 @@ local ipairs = ipairs
 local pairs = pairs
 local unpack = unpack
 
-local autoSkillState = {
+autoSkillState = {
     suppressNotifs = false,
     autoSkills = {
         ["toggleDribble"] = "dribble",
@@ -1144,8 +1144,8 @@ local StarterGui = game:GetService("StarterGui")
 local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local extraHud = playerGui:WaitForChild("ExtraHud")
-local fpsCounter = extraHud:WaitForChild("FPSCounter")
+extraHud = playerGui:WaitForChild("ExtraHud")
+fpsCounter = extraHud:WaitForChild("FPSCounter")
 local icon = fpsCounter:WaitForChild("icon")
 
 local existingGui = playerGui:FindFirstChild("cubies")
@@ -1158,12 +1158,12 @@ screenGui.Name = "cubies"
 screenGui.ResetOnSpawn = false
 screenGui.Parent = playerGui
 
-local cubesizeeee = 15
-local gapbetweenuisyesireallylikelongvariablenameshowdyouknow = 3           
-local icantrememberwhatthisisgapxtho = 10    
-local offsetfrompingui = 30 
+cubesizeeee = 15
+gapbetweenuisyesireallylikelongvariablenameshowdyouknow = 3           
+icantrememberwhatthisisgapxtho = 10    
+offsetfrompingui = 30 
 
-local layoutCounters = {
+layoutCounters = {
     {key = "toggleDribble", labelText = "Z"},
     {key = "toggleCounter1", labelText = "1"},
     {key = "toggleCounter2", labelText = "2"},
@@ -1173,11 +1173,11 @@ local layoutCounters = {
     {key = "toggleTSpecial", labelText = "L"},
 }
 
-local visualCubeElements = {}
+visualCubeElements = {}
 
 local positionCubes
 
-local function updcounterui()
+function updcounterui()
     if not autoSkillState.showActiveCounters then 
         screenGui.Enabled = false
         return 
@@ -1270,8 +1270,7 @@ end)
 
 icon:GetPropertyChangedSignal("AbsolutePosition"):Connect(positionCubes)
 
-
-local steal_anims = {
+steal_anims = {
     "rbxassetid://109744655458082",
     "rbxassetid://113088324958896",
     "rbxassetid://96801747244950",
