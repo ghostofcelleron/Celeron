@@ -2,8 +2,6 @@
 
 print("🎨 Daffy's UI: ver 1.17.4")
 
-print("🎨 Daffy's UI: ver 1.17.4")
-
 local location
 if game:GetService("RunService"):IsStudio() then
 	location = game.Players.LocalPlayer.PlayerGui
